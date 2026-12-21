@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T.S Essentials</title>
+<meta name="claude:search" content="A website for an equine bodywork business, styled like an old hand-made parchment page with a Celtic knot horse logo. It has a hero with a misty pasture photo, an about section, services, a before and after comparison of a horse's back, a mounted-photo gallery and a contact section. Similar to a rustic farm or stable website.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f3ecd6;
+  --paper2:#ebe2c6;
+  --ink:#1f1d19;
+  --soft:#4a463d;
+  --green:#4d6e5e;
+  --deep:#2b3a3f;
+  --chest:#9a5428;
+  --rule:#b9ad8a;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--paper) var(--grain);color:var(--ink);font:18px/1.6 "EB Garamond",Georgia,"Times New Roman",serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:700;line-height:1.08;margin:0 0 .4em;color:var(--ink)}
+h1{font-size:clamp(34px,5vw,54px)}
+h2{font-size:clamp(30px,4vw,44px)}
+h3{font-size:21px;font-weight:500}
+p{margin:0 0 1em;max-width:62ch}
+.fell{font-family:"IM Fell English",Georgia,serif;font-style:italic}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding-block:clamp(56px,8vw,104px)}
+.muted{color:var(--soft)}
+.soon{display:inline-block;font:italic 16px "IM Fell English",Georgia,serif;color:var(--chest);border-bottom:1px dashed var(--chest)}
+
+/* nav */
+header{position:sticky;top:0;z-index:10;background:var(--paper) var(--grain);border-bottom:3px double var(--rule)}
+header .wrap{display:flex;align-items:center;gap:18px;min-height:72px;flex-wrap:wrap;padding-block:6px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
+.brand img{width:48px;height:48px}
+.brand span{font:700 20px Cinzel,Georgia,serif;letter-spacing:.02em}
+nav{display:flex;gap:4px 20px;flex-wrap:wrap}
+nav a{text-decoration:none;font:500 15px Cinzel,Georgia,serif;padding:10px 0;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:var(--green)}
+.btn{display:inline-block;background:var(--green);color:#f7f1de;text-decoration:none;font:500 15px Cinzel,Georgia,serif;padding:13px 22px;border:1px solid var(--deep);box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 4px #e9dfbf;letter-spacing:.03em}
+.btn:hover{background:var(--deep);box-shadow:inset 0 0 0 3px var(--deep),inset 0 0 0 4px #e9dfbf}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:1px solid var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:2px solid var(--chest);outline-offset:3px}
+@media(max-width:760px){header nav{order:3;width:100%;justify-content:space-between;gap:0 12px;border-top:1px solid var(--rule)} nav a{font-size:14px} header .btn{padding:9px 12px;font-size:13px} .brand img{width:40px;height:40px} .brand span{font-size:17px}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,64px);align-items:center;padding-block:clamp(36px,6vw,80px)}
+.hero-logo{width:100%;max-width:470px;margin:0 auto 20px;filter:drop-shadow(0 2px 1px rgba(60,40,20,.15))}
+.hero-text{text-align:center}
+.hero-text p{margin:0 auto 26px;font-size:20px}
+.hero-text .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+/* mounted photo */
+.mount{position:relative;background:#fbf7ea;padding:12px 12px 14px;box-shadow:0 1px 0 #d8cca8,0 10px 24px -12px rgba(50,35,15,.55);border:1px solid #d9cfae}
+.mount img{width:100%;height:100%;object-fit:cover;filter:sepia(.12) saturate(.95)}
+.mount::before,.mount::after{content:"";position:absolute;width:30px;height:30px;background:var(--deep);opacity:.88}
+.mount::before{top:-5px;left:-5px;clip-path:polygon(0 0,100% 0,0 100%)}
+.mount::after{bottom:-5px;right:-5px;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.mount figcaption{font:italic 16px "IM Fell English",Georgia,serif;color:var(--soft);text-align:center;padding-top:10px}
+.tilt-l{transform:rotate(-1.4deg)}
+.tilt-r{transform:rotate(1.2deg)}
+.hero .mount{aspect-ratio:4/3}
+.hero .mount img{height:calc(100% - 0px)}
+
+/* divider */
+.knot{display:flex;align-items:center;gap:18px;justify-content:center;margin:0 auto;max-width:640px;padding:0 18px}
+.knot::before,.knot::after{content:"";flex:1;border-top:3px double var(--rule)}
+.knot img{width:54px;height:54px}
+
+/* section heads */
+.head{text-align:center;margin-bottom:clamp(28px,4vw,48px)}
+.head p{margin:0 auto}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,72px);align-items:center}
+.about .mount{max-width:420px;margin:0 auto}
+.lines{display:grid;gap:10px;margin:20px 0 26px;max-width:520px}
+.lines i{display:block;height:12px;border-bottom:1px solid var(--rule)}
+@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}}
+
+/* services — dark green band */
+.green{background:var(--green) var(--grain);color:#f4eddb;border-block:6px double #d7cba6}
+.green h2,.green h3{color:#f7f1de}
+.green .muted{color:#dcd3b8}
+.green .soon{color:#f1d9a8;border-color:#f1d9a8}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.card{background:rgba(20,30,28,.22);border:1px solid #c9bd97;outline:1px solid rgba(201,189,151,.45);outline-offset:-8px;padding:30px 26px 26px;text-align:center}
+.card img{width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:20px;border:6px solid #efe6cc;filter:sepia(.15)}
+.card p{margin:0 auto 6px}
+
+/* before / after */
+.ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);max-width:900px;margin:0 auto}
+.ba .mount{aspect-ratio:3/4}
+.ba .mount img{height:100%}
+.tag{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--ink);font:700 15px Cinzel,Georgia,serif;letter-spacing:.08em;padding:6px 16px;z-index:1}
+.tag.after{background:var(--green);color:#f7f1de;border-color:var(--deep)}
+.ba-note{text-align:center;margin:28px auto 0}
+@media(max-width:520px){.ba{gap:12px}.mount{padding:7px 7px 9px}.tag{font-size:13px;padding:4px 10px;top:14px}}
+
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px}
+.gal .mount{aspect-ratio:1}
+.gal .mount img{height:100%}
+.gal .a{grid-column:span 2}
+.gal .b{grid-column:span 2;transform:rotate(1.3deg)}
+.gal .c{grid-column:span 2;transform:rotate(-1deg)}
+.gal .d{grid-column:span 3;aspect-ratio:3/2;transform:rotate(-.6deg)}
+.gal .e{grid-column:span 3;aspect-ratio:3/2;transform:rotate(.8deg)}
+@media(max-width:720px){.gal{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.gal>*{grid-column:span 1!important}.gal .e{grid-column:span 2!important}}
+
+/* contact */
+.contact{position:relative;background:#2a2f2c url("img/ponies-sunrise.jpg") center 60%/cover;color:#f7f1de}
+.contact::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,32,30,.86),rgba(26,32,30,.55) 60%,rgba(26,32,30,.2))}
+.contact .wrap{position:relative}
+.ledger h2{color:var(--ink)}
+.ledger{background:var(--paper) var(--grain);color:var(--ink);max-width:520px;padding:34px 32px;border:1px solid #d7cba6;outline:1px solid var(--rule);outline-offset:-10px;box-shadow:0 18px 40px -18px #000}
+.ledger dl{margin:18px 0 26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 18px}
+.ledger dt{font:500 15px Cinzel,Georgia,serif;padding-top:3px}
+.ledger dd{margin:0;border-bottom:1px solid var(--rule)}
+
+footer{background:var(--deep);color:#e8dfc4;padding:44px 0 34px;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 28px;align-items:center}
+footer img{width:76px;height:76px}
+footer .name{font:700 20px Cinzel,Georgia,serif;color:#f7f1de;margin:0}
+footer p{margin:0 0 4px;max-width:none}
+footer small{display:block;margin-top:18px;grid-column:1/-1;color:#bfb69b;font-size:13px;line-height:1.55;border-top:1px solid #4a5a5c;padding-top:16px}
+footer small a{color:#e8dfc4}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/favicon.png" alt=""><span>T.S Essentials</span></a>
+    <nav aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#results">Results</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a class="btn" href="#contact">Book a session</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero">
+    <div class="hero-text">
+      <img class="hero-logo" src="img/logo-web.png" alt="T.S Essentials — chestnut horse in a Celtic knot ring" width="720" height="731">
+      <p class="fell">Equine bodywork, done by hand.</p>
+      <div class="btns">
+        <a class="btn" href="#contact">Book a session</a>
+        <a class="btn ghost" href="#results">See the results</a>
+      </div>
+    </div>
+    <figure class="mount tilt-r" style="margin:0">
+      <img src="img/hero-pasture.jpg" alt="A horse grazing in a misty pasture at sunrise, behind a wooden fence">
+    </figure>
+  </section>
+
+  <div class="knot"><img src="img/logo-mark-web.png" alt=""></div>
+
+  <section class="band" id="about">
+    <div class="wrap about">
+      <figure class="mount tilt-l" style="margin:0">
+        <img src="img/with-bay.jpg" alt="Holding a bay horse in a halter under the barn roof">
+      </figure>
+      <div>
+        <h2>About</h2>
+        <p class="fell muted" style="font-size:20px">Every horse carries its work in its body.</p>
+        <span class="soon">Your story will go here</span>
+        <div class="lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <a class="btn ghost" href="#contact">Get in touch</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band green" id="services">
+    <div class="wrap">
+      <div class="head">
+        <h2>Services</h2>
+        <span class="soon">Details and pricing coming soon</span>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <img src="img/chestnut-head.jpg" alt="Close-up of a chestnut horse's head and mane">
+          <h3>Bodywork sessions</h3>
+          <p class="muted">Description coming soon</p>
+        </article>
+        <article class="card">
+          <img src="img/grey-halter.jpg" alt="A grey horse in a leather halter with a long mane">
+          <h3>Follow-up visits</h3>
+          <p class="muted">Description coming soon</p>
+        </article>
+        <article class="card">
+          <img src="img/mountain-herd.jpg" alt="A herd of horses grazing in a green mountain valley">
+          <h3>Packages</h3>
+          <p class="muted">Description coming soon</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="results">
+    <div class="wrap">
+      <div class="head">
+        <h2>Before &amp; after</h2>
+        <p class="fell muted" style="font-size:20px">The back, seen from above.</p>
+      </div>
+      <div class="ba">
+        <figure class="mount tilt-l" style="margin:0">
+          <span class="tag">Before</span>
+          <img src="img/before-back.jpg" alt="A horse's back photographed from above, before bodywork">
+        </figure>
+        <figure class="mount tilt-r" style="margin:0">
+          <span class="tag after">After</span>
+          <img src="img/after-back.jpg" alt="A horse's back photographed from above, after bodywork">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="knot"><img src="img/logo-mark-web.png" alt=""></div>
+
+  <section class="band" id="gallery">
+    <div class="wrap">
+      <div class="head">
+        <h2>From the barn</h2>
+      </div>
+      <div class="gal">
+        <figure class="mount a" style="margin:0"><img src="img/with-grey-braids.jpg" alt="A grey horse with a braided mane, being stroked on the nose"></figure>
+        <figure class="mount b" style="margin:0"><img src="img/grey-tongue.jpg" alt="A grey horse in cross-ties sticking its tongue out at the camera"></figure>
+        <figure class="mount c" style="margin:0"><img src="img/chestnut-head.jpg" alt="A chestnut horse in profile against green hills" style="object-position:30% 50%"></figure>
+        <figure class="mount d" style="margin:0"><img src="img/hero-pasture.jpg" alt="Morning light over a fenced pasture" style="object-position:50% 70%"></figure>
+        <figure class="mount e" style="margin:0"><img src="img/ponies-sunrise.jpg" alt="Two horses walking through mist at sunrise"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band contact" id="contact">
+    <div class="wrap">
+      <div class="ledger">
+        <h2>Book a session</h2>
+        <span class="soon">Contact details coming soon</span>
+        <dl>
+          <dt>Phone</dt><dd>&nbsp;</dd>
+          <dt>Email</dt><dd>&nbsp;</dd>
+          <dt>Area</dt><dd>&nbsp;</dd>
+          <dt>Hours</dt><dd>&nbsp;</dd>
+        </dl>
+        <a class="btn" href="#top">Back to top</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="img/logo-mark-web.png" alt="">
+    <div>
+      <p class="name">T.S Essentials</p>
+      <p>Equine bodywork</p>
+      <p>&copy; <span id="yr">2026</span> T.S Essentials</p>
+    </div>
+    <small>Stock photos from Wikimedia Commons, used under CC BY-SA:
+      pasture by Dietmar Rabich (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>),
+      chestnut head by Basotxerri (CC BY-SA 4.0),
+      grey horse by Alvesgaspar (CC BY-SA 4.0),
+      ponies at sunrise by Joana Kruse (CC BY-SA 4.0),
+      mountain herd by Myrabella (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>).</small>
+  </div>
+</footer>
+
+<script>{document.getElementById('yr').textContent=new Date().getFullYear()}</script>
+</body>
+</html>
