@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Unwritten</title>
+<meta name="claude:search" content="The Unwritten is a vertical top-down space shooter roguelike with a feudal far-future story of betrayed noble houses, a desert world and a substance that folds space. Pilot a ship through formation waves, bosses and a branching star map, drafting from 139 upgrades across six elements, fifteen elemental reactions, accords and named convergences. Painted character portraits carry the dialogue between battles. Plays like Galaxy Attack or Phoenix 2 crossed with Slay the Spire style run structure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sand:#e8b35a;--sand2:#c98a3a;--ink:#efe4cc;--dim:#a79c86;--bg:#0b0806;--panel:rgba(18,12,8,.9);--line:rgba(232,179,90,.35);--scale:1;
+--common:#c9c2b2;--rare:#5ab0ff;--epic:#c27bff;--legendary:#ffb648}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#050302;color:var(--ink);overflow:hidden;font-family:Rajdhani,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#frame{position:relative;font-size:calc(16px * var(--scale));overflow:hidden;box-shadow:0 0 0 1px rgba(232,179,90,.15),0 30px 80px rgba(0,0,0,.8)}
+#game{display:block;image-rendering:pixelated;touch-action:none}
+#ui{position:absolute;inset:0;pointer-events:none}
+.screen{position:absolute;inset:0;display:none;pointer-events:auto;flex-direction:column}
+.screen.on{display:flex}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn{background:linear-gradient(#2a1c10,#170f08);border:1px solid var(--line);color:var(--ink);padding:.7em 1.3em;font-family:Cinzel,serif;font-weight:700;font-size:1em;letter-spacing:.04em;min-height:2.75em;transition:transform .08s,border-color .15s}
+.btn:hover,.btn:focus-visible{border-color:var(--sand);outline:none;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(#8a5a22,#4a2c0e);border-color:var(--sand);color:#fff4dc}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.btn.small{font-size:.8em;padding:.45em .8em;min-height:2.4em}
+h1,h2,h3{font-family:Cinzel,serif;margin:0;line-height:1.05;font-weight:700}
+.muted{color:var(--dim)}
+/* Title */
+#title{justify-content:flex-end;align-items:center;padding:2em 1.5em 3.5em;background:radial-gradient(ellipse at 50% 35%,rgba(79,184,255,.18),transparent 55%),linear-gradient(transparent 30%,rgba(5,3,2,.85) 75%)}
+#title h1{font-size:3.1em;font-weight:900;letter-spacing:.06em;text-align:center;color:#f6e7c8;text-shadow:0 0 30px rgba(79,184,255,.5),0 2px 0 #000}
+#title .tag{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15em;text-align:center;max-width:24em;margin:.8em 0 1.8em;color:#d8cbb0;line-height:1.35}
+#title .col{display:flex;flex-direction:column;gap:.6em;width:min(18em,100%)}
+#title .foot{position:absolute;bottom:.8em;font-size:.7em;color:var(--dim);text-align:center;left:0;right:0}
+/* Generic panel screens */
+.panelscreen{background:rgba(6,4,3,.78);backdrop-filter:blur(2px);padding:1.2em 1em;overflow-y:auto;align-items:center}
+.panelscreen h2{font-size:1.7em;text-align:center;color:#f6e7c8}
+.panelscreen .sub{text-align:center;color:var(--dim);margin:.35em 0 1em;font-size:.95em}
+.cards{display:flex;flex-direction:column;gap:.7em;width:100%;max-width:30em}
+.card{position:relative;text-align:left;background:linear-gradient(135deg,rgba(40,27,15,.95),rgba(16,11,7,.95));border:1px solid var(--line);border-left:4px solid var(--c,var(--common));padding:.8em .9em;color:var(--ink);font-size:1em;width:100%}
+.card:hover,.card:focus-visible{outline:none;border-color:var(--c);box-shadow:0 0 20px color-mix(in srgb,var(--c) 35%,transparent)}
+.card .nm{font-family:Cinzel,serif;font-weight:700;font-size:1.1em;color:var(--c)}
+.card .rar{float:right;font-size:.72em;letter-spacing:.06em;color:var(--c);opacity:.9}
+.card .ds{font-size:.95em;line-height:1.3;margin-top:.3em;color:#e6dcc6}
+.chips{display:flex;flex-wrap:wrap;gap:.3em;margin-top:.45em}
+.chip{font-size:.7em;padding:.12em .5em;border:1px solid currentColor;border-radius:1em;opacity:.95}
+.hint{margin-top:.4em;font-size:.8em;color:#ffd36a}
+.hint.done{color:#fff;text-shadow:0 0 8px #ffd36a}
+.row{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap;margin-top:1em}
+/* Dialogue */
+#dialogue{justify-content:flex-end;background:linear-gradient(transparent 25%,rgba(4,3,2,.9) 70%)}
+#dialogue .portrait{position:absolute;left:4%;bottom:30%;width:58%;aspect-ratio:1;image-rendering:pixelated;border:2px solid var(--pc,#9fc4ff);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--pc) 35%,#000),#000 75%);box-shadow:0 0 40px color-mix(in srgb,var(--pc) 40%,transparent);transition:opacity .2s}
+#dialogue .portrait.right{left:auto;right:4%}
+#dialogue .box{margin:0 .8em 1.2em;background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--pc,var(--sand));padding:1em 1.1em 1.1em;min-height:28%;position:relative}
+#dialogue .who{font-family:Cinzel,serif;font-weight:700;font-size:1.25em;color:var(--pc)}
+#dialogue .ttl{font-size:.8em;color:var(--dim);margin-left:.5em;font-family:Rajdhani,sans-serif;letter-spacing:.03em}
+#dialogue .txt{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.3em;line-height:1.38;margin-top:.35em;color:#f1e6cf;min-height:3.5em}
+#dialogue .txt.narr{font-style:italic;color:#d8cbb0}
+#dialogue .more{position:absolute;right:1em;bottom:.6em;font-size:.8em;color:var(--sand);animation:pulse 1s infinite}
+#dialogue .choices{display:flex;flex-direction:column;gap:.5em;margin-top:.8em}
+#dialogue .skip{position:absolute;top:.8em;right:.8em}
+@keyframes pulse{50%{opacity:.3}}
+/* Map */
+#map{background:rgba(5,3,2,.55)}
+#map .top{display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.7em .8em;background:linear-gradient(rgba(5,3,2,.95),rgba(5,3,2,.6));border-bottom:1px solid var(--line)}
+#map .top .stat{font-weight:700;font-size:.95em}
+#map .act{text-align:center;padding:.5em 0 0}
+#map .act h2{font-size:1.4em;color:#f6e7c8}
+#map .act div{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--dim)}
+#mapsvg{flex:1;width:100%}
+.node{cursor:pointer}
+.node circle{transition:r .15s}
+.node.avail circle.ring{animation:pulse 1.2s infinite}
+#map .legend{display:flex;flex-wrap:wrap;gap:.25em .8em;justify-content:center;font-size:.75em;color:var(--dim);padding:.4em .6em .8em}
+/* Toast & banners */
+#toasts{position:absolute;top:12%;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:.3em;pointer-events:none}
+.toast{font-family:Cinzel,serif;font-weight:700;font-size:.95em;padding:.35em .9em;background:rgba(10,7,4,.85);border:1px solid currentColor;animation:tin 2.6s forwards;text-align:center}
+@keyframes tin{0%{opacity:0;transform:translateY(-8px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+#banner{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none;opacity:0}
+#banner.on{animation:ban 3s forwards}
+#banner h2{font-size:2.3em;color:#fff;letter-spacing:.08em;text-shadow:0 0 20px #ff5a4a}
+#banner div{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2em;color:#ffcfb8}
+@keyframes ban{0%{opacity:0;transform:scale(1.2)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+#pausebtn{position:absolute;top:2.6em;right:.6em;pointer-events:auto;display:none;width:2.75em;height:2.75em;background:rgba(10,7,4,.7);border:1px solid var(--line);color:var(--ink);font-size:.9em}
+/* Build/pause */
+.tabs{display:flex;gap:.3em;overflow-x:auto;width:100%;max-width:32em;padding-bottom:.3em;margin:.6em 0}
+.tabs button{flex:none;background:none;border:1px solid var(--line);color:var(--dim);padding:.45em .8em;font-family:Cinzel,serif;font-size:.8em;min-height:2.6em}
+.tabs button.on{color:#fff;border-color:var(--sand);background:rgba(232,179,90,.15)}
+.list{width:100%;max-width:32em;display:flex;flex-direction:column;gap:.45em}
+.li{background:rgba(25,17,10,.85);border:1px solid rgba(232,179,90,.18);padding:.55em .7em;font-size:.92em;line-height:1.3}
+.li b{font-family:Cinzel,serif}
+.li.active{border-color:var(--sand);box-shadow:inset 3px 0 0 var(--sand)}
+.li.locked{opacity:.45}
+.bar{height:.4em;background:rgba(255,255,255,.08);margin-top:.35em;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c,var(--sand))}
+.tier{font-size:.85em;color:var(--dim)}.tier.on{color:#fff}
+.hullcards{display:grid;grid-template-columns:1fr 1fr;gap:.6em;width:100%;max-width:32em}
+.hullcard{background:linear-gradient(160deg,rgba(40,27,15,.95),rgba(14,10,6,.95));border:1px solid var(--line);padding:.6em;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:.3em}
+.hullcard canvas{width:100%;aspect-ratio:1.3;background:radial-gradient(circle,rgba(79,184,255,.12),transparent 70%);image-rendering:pixelated}
+.hullcard.sel{border-color:var(--sand);box-shadow:0 0 18px rgba(232,179,90,.35)}
+.hullcard.lock{opacity:.5}
+.hullcard .nm{font-family:Cinzel,serif;font-weight:700}
+.hullcard .hs{font-size:.78em;color:var(--dim)}
+.hullcard .ds{font-size:.8em;line-height:1.25}
+.evhead{display:flex;gap:.8em;align-items:center;width:100%;max-width:30em;margin-bottom:.6em}
+.evhead img{width:5em;height:5em;image-rendering:pixelated;border:1px solid var(--line)}
+.price{float:right;color:#ffd36a;font-weight:700}
+.slider{display:flex;align-items:center;gap:.6em;width:100%;max-width:22em;margin:.5em 0}
+.slider input{flex:1;accent-color:var(--sand);height:2.75em}
+.lore p{font-family:'Cormorant Garamond',serif;font-size:1.08em;margin:.3em 0 0;color:#e6dcc6}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="frame">
+    <canvas id="game" width="540" height="960" aria-label="Game view"></canvas>
+    <div id="ui">
+      <section id="title" class="screen on">
+        <h1>THE UNWRITTEN</h1>
+        <div class="tag" id="tagline">Ten thousand worlds hang upon a thread of blue.</div>
+        <div class="col">
+          <button class="btn primary" id="b-new">Begin a New Run</button>
+          <button class="btn" id="b-cont" style="display:none">Continue</button>
+          <button class="btn" id="b-codex">Codex</button>
+          <button class="btn" id="b-settings">Settings</button>
+        </div>
+        <div class="foot">Move: drag, WASD or arrows · Fire is automatic · P / Esc: build &amp; pause<br>Art: Foozle (Void series, CC0), Copperhill (portraits, CC0), ansimuz, srg774 &amp; others — see credits in Codex</div>
+      </section>
+      <section id="hull" class="screen panelscreen">
+        <h2>Choose Your Ship</h2>
+        <div class="sub">Each hull carries a different weapon and a passive born of its house.</div>
+        <div class="hullcards" id="hullcards"></div>
+        <div class="row"><button class="btn" id="b-hullback">Back</button><button class="btn primary" id="b-launch">Launch</button></div>
+      </section>
+      <section id="dialogue" class="screen">
+        <img class="portrait" id="dl-face" alt="">
+        <button class="btn small skip" id="dl-skip">Skip ›</button>
+        <div class="box" id="dl-box">
+          <div><span class="who" id="dl-who"></span><span class="ttl" id="dl-title"></span></div>
+          <div class="txt" id="dl-txt"></div>
+          <div class="choices" id="dl-choices"></div>
+          <div class="more" id="dl-more">▼</div>
+        </div>
+      </section>
+      <section id="map" class="screen">
+        <div class="top">
+          <span class="stat" id="m-hull"></span><span class="stat" id="m-salt" style="color:#ffd36a"></span><span class="stat" id="m-lv"></span>
+          <button class="btn small" id="b-build">Build</button>
+        </div>
+        <div class="act"><h2 id="m-act"></h2><div id="m-sub"></div></div>
+        <svg id="mapsvg" viewBox="0 0 540 700" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="legend" id="m-legend"></div>
+      </section>
+      <section id="draft" class="screen panelscreen">
+        <h2 id="dr-title">Level Up</h2>
+        <div class="sub" id="dr-sub">Choose one.</div>
+        <div class="cards" id="dr-cards"></div>
+        <div class="row" id="dr-row"></div>
+      </section>
+      <section id="panel" class="screen panelscreen"></section>
+    </div>
+    <div id="toasts"></div>
+    <div id="banner"><h2 id="bn-t"></h2><div id="bn-s"></div></div>
+    <button id="pausebtn" aria-label="Pause and view build">❚❚</button>
+  </div>
+</div>
+<script src="js/data_elements.js"></script>
+<script src="js/data_weapons.js"></script>
+<script src="js/data_upgrades.js"></script>
+<script src="js/data_synergies.js"></script>
+<script src="js/story.js"></script>
+<script src="js/core.js"></script>
+<script src="js/player.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

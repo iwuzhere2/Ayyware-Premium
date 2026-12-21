@@ -1,0 +1,1559 @@
+{
+ "boss_klaed_battlecruiser": {
+  "file": "boss_klaed_battlecruiser.png",
+  "w": 128,
+  "h": 128,
+  "frames": 1,
+  "role": "boss battlecruiser, faction Kla'ed: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_klaed_battlecruiser_destroy": {
+  "file": "boss_klaed_battlecruiser_destroy.png",
+  "w": 128,
+  "h": 128,
+  "frames": 14,
+  "role": "boss battlecruiser, faction Kla'ed: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_klaed_battlecruiser_engine": {
+  "file": "boss_klaed_battlecruiser_engine.png",
+  "w": 128,
+  "h": 128,
+  "frames": 12,
+  "role": "boss battlecruiser, faction Kla'ed: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_klaed_battlecruiser_shield": {
+  "file": "boss_klaed_battlecruiser_shield.png",
+  "w": 128,
+  "h": 128,
+  "frames": 16,
+  "role": "boss battlecruiser, faction Kla'ed: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_klaed_battlecruiser_weapons": {
+  "file": "boss_klaed_battlecruiser_weapons.png",
+  "w": 128,
+  "h": 128,
+  "frames": 30,
+  "role": "boss battlecruiser, faction Kla'ed: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_klaed_dreadnought": {
+  "file": "boss_klaed_dreadnought.png",
+  "w": 128,
+  "h": 128,
+  "frames": 1,
+  "role": "boss dreadnought, faction Kla'ed: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_klaed_dreadnought_destroy": {
+  "file": "boss_klaed_dreadnought_destroy.png",
+  "w": 128,
+  "h": 128,
+  "frames": 12,
+  "role": "boss dreadnought, faction Kla'ed: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_klaed_dreadnought_engine": {
+  "file": "boss_klaed_dreadnought_engine.png",
+  "w": 128,
+  "h": 128,
+  "frames": 12,
+  "role": "boss dreadnought, faction Kla'ed: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_klaed_dreadnought_shield": {
+  "file": "boss_klaed_dreadnought_shield.png",
+  "w": 128,
+  "h": 128,
+  "frames": 10,
+  "role": "boss dreadnought, faction Kla'ed: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_klaed_dreadnought_weapons": {
+  "file": "boss_klaed_dreadnought_weapons.png",
+  "w": 128,
+  "h": 128,
+  "frames": 60,
+  "role": "boss dreadnought, faction Kla'ed: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "boss_nairan_battlecruiser": {
+  "file": "boss_nairan_battlecruiser.png",
+  "w": 128,
+  "h": 128,
+  "frames": 1,
+  "role": "boss battlecruiser, faction Nairan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nairan_battlecruiser_destroy": {
+  "file": "boss_nairan_battlecruiser_destroy.png",
+  "w": 128,
+  "h": 128,
+  "frames": 18,
+  "role": "boss battlecruiser, faction Nairan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nairan_battlecruiser_engine": {
+  "file": "boss_nairan_battlecruiser_engine.png",
+  "w": 128,
+  "h": 128,
+  "frames": 8,
+  "role": "boss battlecruiser, faction Nairan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nairan_battlecruiser_shield": {
+  "file": "boss_nairan_battlecruiser_shield.png",
+  "w": 128,
+  "h": 128,
+  "frames": 8,
+  "role": "boss battlecruiser, faction Nairan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nairan_battlecruiser_weapons": {
+  "file": "boss_nairan_battlecruiser_weapons.png",
+  "w": 128,
+  "h": 128,
+  "frames": 9,
+  "role": "boss battlecruiser, faction Nairan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nairan_dreadnought": {
+  "file": "boss_nairan_dreadnought.png",
+  "w": 128,
+  "h": 128,
+  "frames": 1,
+  "role": "boss dreadnought, faction Nairan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nairan_dreadnought_destroy": {
+  "file": "boss_nairan_dreadnought_destroy.png",
+  "w": 128,
+  "h": 128,
+  "frames": 18,
+  "role": "boss dreadnought, faction Nairan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nairan_dreadnought_engine": {
+  "file": "boss_nairan_dreadnought_engine.png",
+  "w": 128,
+  "h": 128,
+  "frames": 8,
+  "role": "boss dreadnought, faction Nairan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nairan_dreadnought_shield": {
+  "file": "boss_nairan_dreadnought_shield.png",
+  "w": 128,
+  "h": 128,
+  "frames": 8,
+  "role": "boss dreadnought, faction Nairan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nairan_dreadnought_weapons": {
+  "file": "boss_nairan_dreadnought_weapons.png",
+  "w": 128,
+  "h": 128,
+  "frames": 34,
+  "role": "boss dreadnought, faction Nairan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "boss_nautolan_battlecruiser": {
+  "file": "boss_nautolan_battlecruiser.png",
+  "w": 128,
+  "h": 128,
+  "frames": 1,
+  "role": "boss battlecruiser, faction Nautolan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "boss_nautolan_battlecruiser_destroy": {
+  "file": "boss_nautolan_battlecruiser_destroy.png",
+  "w": 128,
+  "h": 128,
+  "frames": 13,
+  "role": "boss battlecruiser, faction Nautolan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "boss_nautolan_battlecruiser_engine": {
+  "file": "boss_nautolan_battlecruiser_engine.png",
+  "w": 128,
+  "h": 128,
+  "frames": 8,
+  "role": "boss battlecruiser, faction Nautolan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "boss_nautolan_battlecruiser_shield": {
+  "file": "boss_nautolan_battlecruiser_shield.png",
+  "w": 128,
+  "h": 128,
+  "frames": 11,
+  "role": "boss battlecruiser, faction Nautolan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "boss_nautolan_battlecruiser_weapons": {
+  "file": "boss_nautolan_battlecruiser_weapons.png",
+  "w": 128,
+  "h": 128,
+  "frames": 9,
+  "role": "boss battlecruiser, faction Nautolan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "boss_nautolan_dreadnought": {
+  "file": "boss_nautolan_dreadnought.png",
+  "w": 128,
+  "h": 128,
+  "frames": 1,
+  "role": "boss dreadnought, faction Nautolan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "boss_nautolan_dreadnought_destroy": {
+  "file": "boss_nautolan_dreadnought_destroy.png",
+  "w": 128,
+  "h": 128,
+  "frames": 12,
+  "role": "boss dreadnought, faction Nautolan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "boss_nautolan_dreadnought_engine": {
+  "file": "boss_nautolan_dreadnought_engine.png",
+  "w": 128,
+  "h": 128,
+  "frames": 8,
+  "role": "boss dreadnought, faction Nautolan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "boss_nautolan_dreadnought_shield": {
+  "file": "boss_nautolan_dreadnought_shield.png",
+  "w": 128,
+  "h": 128,
+  "frames": 20,
+  "role": "boss dreadnought, faction Nautolan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "boss_nautolan_dreadnought_weapons": {
+  "file": "boss_nautolan_dreadnought_weapons.png",
+  "w": 128,
+  "h": 128,
+  "frames": 35,
+  "role": "boss dreadnought, faction Nautolan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_klaed_bomber": {
+  "file": "enemy_klaed_bomber.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy bomber, faction Kla'ed: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_bomber_destroy": {
+  "file": "enemy_klaed_bomber_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy bomber, faction Kla'ed: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_bomber_engine": {
+  "file": "enemy_klaed_bomber_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy bomber, faction Kla'ed: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_bomber_shield": {
+  "file": "enemy_klaed_bomber_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 6,
+  "role": "enemy bomber, faction Kla'ed: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_fighter": {
+  "file": "enemy_klaed_fighter.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy fighter, faction Kla'ed: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_fighter_destroy": {
+  "file": "enemy_klaed_fighter_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 9,
+  "role": "enemy fighter, faction Kla'ed: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_fighter_engine": {
+  "file": "enemy_klaed_fighter_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy fighter, faction Kla'ed: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_fighter_shield": {
+  "file": "enemy_klaed_fighter_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy fighter, faction Kla'ed: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_fighter_weapons": {
+  "file": "enemy_klaed_fighter_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 6,
+  "role": "enemy fighter, faction Kla'ed: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_frigate": {
+  "file": "enemy_klaed_frigate.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy frigate, faction Kla'ed: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_frigate_destroy": {
+  "file": "enemy_klaed_frigate_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 9,
+  "role": "enemy frigate, faction Kla'ed: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_frigate_engine": {
+  "file": "enemy_klaed_frigate_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 12,
+  "role": "enemy frigate, faction Kla'ed: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_frigate_shield": {
+  "file": "enemy_klaed_frigate_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 40,
+  "role": "enemy frigate, faction Kla'ed: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_frigate_weapons": {
+  "file": "enemy_klaed_frigate_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 6,
+  "role": "enemy frigate, faction Kla'ed: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_scout": {
+  "file": "enemy_klaed_scout.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy scout, faction Kla'ed: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_scout_destroy": {
+  "file": "enemy_klaed_scout_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy scout, faction Kla'ed: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_scout_engine": {
+  "file": "enemy_klaed_scout_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy scout, faction Kla'ed: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_scout_shield": {
+  "file": "enemy_klaed_scout_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 14,
+  "role": "enemy scout, faction Kla'ed: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_scout_weapons": {
+  "file": "enemy_klaed_scout_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 6,
+  "role": "enemy scout, faction Kla'ed: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_support": {
+  "file": "enemy_klaed_support.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy support, faction Kla'ed: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_support_destroy": {
+  "file": "enemy_klaed_support_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy support, faction Kla'ed: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_support_engine": {
+  "file": "enemy_klaed_support_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy support, faction Kla'ed: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_torpedo": {
+  "file": "enemy_klaed_torpedo.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy torpedo, faction Kla'ed: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_torpedo_destroy": {
+  "file": "enemy_klaed_torpedo_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy torpedo, faction Kla'ed: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_torpedo_engine": {
+  "file": "enemy_klaed_torpedo_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy torpedo, faction Kla'ed: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_torpedo_shield": {
+  "file": "enemy_klaed_torpedo_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy torpedo, faction Kla'ed: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_klaed_torpedo_weapons": {
+  "file": "enemy_klaed_torpedo_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 16,
+  "role": "enemy torpedo, faction Kla'ed: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "enemy_nairan_bomber": {
+  "file": "enemy_nairan_bomber.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy bomber, faction Nairan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_bomber_destroy": {
+  "file": "enemy_nairan_bomber_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 16,
+  "role": "enemy bomber, faction Nairan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_bomber_engine": {
+  "file": "enemy_nairan_bomber_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy bomber, faction Nairan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_bomber_shield": {
+  "file": "enemy_nairan_bomber_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy bomber, faction Nairan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_fighter": {
+  "file": "enemy_nairan_fighter.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy fighter, faction Nairan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_fighter_destroy": {
+  "file": "enemy_nairan_fighter_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 18,
+  "role": "enemy fighter, faction Nairan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_fighter_engine": {
+  "file": "enemy_nairan_fighter_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy fighter, faction Nairan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_fighter_shield": {
+  "file": "enemy_nairan_fighter_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 20,
+  "role": "enemy fighter, faction Nairan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_fighter_weapons": {
+  "file": "enemy_nairan_fighter_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 28,
+  "role": "enemy fighter, faction Nairan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_frigate": {
+  "file": "enemy_nairan_frigate.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy frigate, faction Nairan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_frigate_destroy": {
+  "file": "enemy_nairan_frigate_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 16,
+  "role": "enemy frigate, faction Nairan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_frigate_engine": {
+  "file": "enemy_nairan_frigate_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy frigate, faction Nairan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_frigate_shield": {
+  "file": "enemy_nairan_frigate_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy frigate, faction Nairan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_frigate_weapons": {
+  "file": "enemy_nairan_frigate_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 5,
+  "role": "enemy frigate, faction Nairan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_scout": {
+  "file": "enemy_nairan_scout.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy scout, faction Nairan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_scout_destroy": {
+  "file": "enemy_nairan_scout_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 16,
+  "role": "enemy scout, faction Nairan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_scout_engine": {
+  "file": "enemy_nairan_scout_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy scout, faction Nairan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_scout_shield": {
+  "file": "enemy_nairan_scout_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 18,
+  "role": "enemy scout, faction Nairan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_scout_weapons": {
+  "file": "enemy_nairan_scout_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 6,
+  "role": "enemy scout, faction Nairan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_support": {
+  "file": "enemy_nairan_support.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy support, faction Nairan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_support_destroy": {
+  "file": "enemy_nairan_support_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 16,
+  "role": "enemy support, faction Nairan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_support_engine": {
+  "file": "enemy_nairan_support_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy support, faction Nairan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_torpedo": {
+  "file": "enemy_nairan_torpedo.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy torpedo, faction Nairan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_torpedo_destroy": {
+  "file": "enemy_nairan_torpedo_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 16,
+  "role": "enemy torpedo, faction Nairan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_torpedo_engine": {
+  "file": "enemy_nairan_torpedo_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy torpedo, faction Nairan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_torpedo_shield": {
+  "file": "enemy_nairan_torpedo_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy torpedo, faction Nairan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nairan_torpedo_weapons": {
+  "file": "enemy_nairan_torpedo_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 12,
+  "role": "enemy torpedo, faction Nairan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "enemy_nautolan_bomber": {
+  "file": "enemy_nautolan_bomber.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy bomber, faction Nautolan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_bomber_destroy": {
+  "file": "enemy_nautolan_bomber_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy bomber, faction Nautolan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_bomber_engine": {
+  "file": "enemy_nautolan_bomber_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy bomber, faction Nautolan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_bomber_shield": {
+  "file": "enemy_nautolan_bomber_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy bomber, faction Nautolan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_fighter": {
+  "file": "enemy_nautolan_fighter.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy fighter, faction Nautolan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_fighter_destroy": {
+  "file": "enemy_nautolan_fighter_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 9,
+  "role": "enemy fighter, faction Nautolan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_fighter_engine": {
+  "file": "enemy_nautolan_fighter_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy fighter, faction Nautolan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_fighter_shield": {
+  "file": "enemy_nautolan_fighter_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "enemy fighter, faction Nautolan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_fighter_weapons": {
+  "file": "enemy_nautolan_fighter_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 9,
+  "role": "enemy fighter, faction Nautolan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_frigate": {
+  "file": "enemy_nautolan_frigate.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy frigate, faction Nautolan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_frigate_destroy": {
+  "file": "enemy_nautolan_frigate_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 9,
+  "role": "enemy frigate, faction Nautolan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_frigate_engine": {
+  "file": "enemy_nautolan_frigate_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy frigate, faction Nautolan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_frigate_shield": {
+  "file": "enemy_nautolan_frigate_shield.png",
+  "w": 63,
+  "h": 63,
+  "frames": 36,
+  "role": "enemy frigate, faction Nautolan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_frigate_weapons": {
+  "file": "enemy_nautolan_frigate_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 9,
+  "role": "enemy frigate, faction Nautolan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_scout": {
+  "file": "enemy_nautolan_scout.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy scout, faction Nautolan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_scout_destroy": {
+  "file": "enemy_nautolan_scout_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 9,
+  "role": "enemy scout, faction Nautolan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_scout_engine": {
+  "file": "enemy_nautolan_scout_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy scout, faction Nautolan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_scout_shield": {
+  "file": "enemy_nautolan_scout_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 13,
+  "role": "enemy scout, faction Nautolan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_scout_weapons": {
+  "file": "enemy_nautolan_scout_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 7,
+  "role": "enemy scout, faction Nautolan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_support": {
+  "file": "enemy_nautolan_support.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy support, faction Nautolan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_support_destroy": {
+  "file": "enemy_nautolan_support_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy support, faction Nautolan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_support_engine": {
+  "file": "enemy_nautolan_support_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy support, faction Nautolan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_torpedo": {
+  "file": "enemy_nautolan_torpedo.png",
+  "w": 64,
+  "h": 64,
+  "frames": 1,
+  "role": "enemy torpedo, faction Nautolan: hull (static)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_torpedo_destroy": {
+  "file": "enemy_nautolan_torpedo_destroy.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy torpedo, faction Nautolan: destruction/explosion (replaces hull, play once)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_torpedo_engine": {
+  "file": "enemy_nautolan_torpedo_engine.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy torpedo, faction Nautolan: engine flame loop (draw under hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_torpedo_shield": {
+  "file": "enemy_nautolan_torpedo_shield.png",
+  "w": 64,
+  "h": 64,
+  "frames": 8,
+  "role": "enemy torpedo, faction Nautolan: shield hit/up animation (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "enemy_nautolan_torpedo_weapons": {
+  "file": "enemy_nautolan_torpedo_weapons.png",
+  "w": 64,
+  "h": 64,
+  "frames": 16,
+  "role": "enemy torpedo, faction Nautolan: weapon firing overlay (draw over hull)",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "engine_player_base_idle": {
+  "file": "engine_player_base_idle.png",
+  "w": 48,
+  "h": 48,
+  "frames": 3,
+  "role": "player engine flame Base Engine, idle loop (draw under hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "engine_player_base_powering": {
+  "file": "engine_player_base_powering.png",
+  "w": 48,
+  "h": 48,
+  "frames": 4,
+  "role": "player engine flame Base Engine, thrusting/boost loop",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "engine_player_big_pulse_idle": {
+  "file": "engine_player_big_pulse_idle.png",
+  "w": 48,
+  "h": 48,
+  "frames": 4,
+  "role": "player engine flame Big Pulse Engine, idle loop (draw under hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "engine_player_big_pulse_powering": {
+  "file": "engine_player_big_pulse_powering.png",
+  "w": 48,
+  "h": 48,
+  "frames": 4,
+  "role": "player engine flame Big Pulse Engine, thrusting/boost loop",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "engine_player_burst_idle": {
+  "file": "engine_player_burst_idle.png",
+  "w": 48,
+  "h": 48,
+  "frames": 7,
+  "role": "player engine flame Burst Engine, idle loop (draw under hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "engine_player_burst_powering": {
+  "file": "engine_player_burst_powering.png",
+  "w": 48,
+  "h": 48,
+  "frames": 6,
+  "role": "player engine flame Burst Engine, thrusting/boost loop",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "engine_player_supercharged_idle": {
+  "file": "engine_player_supercharged_idle.png",
+  "w": 48,
+  "h": 48,
+  "frames": 4,
+  "role": "player engine flame Supercharged Engine, idle loop (draw under hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "engine_player_supercharged_powering": {
+  "file": "engine_player_supercharged_powering.png",
+  "w": 48,
+  "h": 48,
+  "frames": 4,
+  "role": "player engine flame Supercharged Engine, thrusting/boost loop",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "fx_asteroid": {
+  "file": "fx_asteroid.png",
+  "w": 96,
+  "h": 96,
+  "frames": 1,
+  "role": "asteroid hazard (static)",
+  "facing": "none",
+  "source": "Foozle Void - Environment Pack (CC0)"
+ },
+ "fx_asteroid_explode": {
+  "file": "fx_asteroid_explode.png",
+  "w": 96,
+  "h": 96,
+  "frames": 8,
+  "role": "asteroid breaking apart, play once",
+  "facing": "none",
+  "source": "Foozle Void - Environment Pack (CC0)"
+ },
+ "fx_asteroid_flame": {
+  "file": "fx_asteroid_flame.png",
+  "w": 96,
+  "h": 96,
+  "frames": 3,
+  "role": "burning trail for a falling asteroid, loop",
+  "facing": "none",
+  "source": "Foozle Void - Environment Pack (CC0)"
+ },
+ "fx_explosion": {
+  "file": "fx_explosion.png",
+  "w": 64,
+  "h": 64,
+  "frames": 7,
+  "role": "generic explosion / player death / hit burst, play once",
+  "facing": "none",
+  "source": "Foozle Pixel Magic Sprite Effects (CC0)"
+ },
+ "fx_planet_earthlike": {
+  "file": "fx_planet_earthlike.png",
+  "w": 96,
+  "h": 96,
+  "frames": 77,
+  "role": "rotating planet backdrop, loop",
+  "facing": "none",
+  "source": "Foozle Void - Environment Pack (CC0)"
+ },
+ "fx_warp_portal": {
+  "file": "fx_warp_portal.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "warp portal: frames 0-4 swirl loop, 5-9 open/flash (enemy warp-in)",
+  "facing": "none",
+  "source": "Foozle Pixel Magic Sprite Effects (CC0)"
+ },
+ "pickup_engines_base_engine": {
+  "file": "pickup_engines_base_engine.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Engines - Base Engine, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_engines_big_pulse_engine": {
+  "file": "pickup_engines_big_pulse_engine.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Engines - Big Pulse Engine, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_engines_burst_engine": {
+  "file": "pickup_engines_burst_engine.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Engines - Burst Engine, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_engines_supercharged_engine": {
+  "file": "pickup_engines_supercharged_engine.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Engines - Supercharged Engine, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_shield_generator_all_around_shield": {
+  "file": "pickup_shield_generator_all_around_shield.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Shield Generator - All around shield, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_shield_generator_front_and_side_shield": {
+  "file": "pickup_shield_generator_front_and_side_shield.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Shield Generator - Front and Side Shield, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_shield_generator_front_shield": {
+  "file": "pickup_shield_generator_front_shield.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Shield Generator - Front Shield, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_shield_generator_invincibility_shield": {
+  "file": "pickup_shield_generator_invincibility_shield.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Shield Generator - Invincibility Shield, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_weapons_auto_cannons": {
+  "file": "pickup_weapons_auto_cannons.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Weapons - Auto Cannons, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_weapons_big_space_gun_2000": {
+  "file": "pickup_weapons_big_space_gun_2000.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Weapons - Big Space Gun 2000, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_weapons_rocket": {
+  "file": "pickup_weapons_rocket.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Weapons - Rocket, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "pickup_weapons_zapper": {
+  "file": "pickup_weapons_zapper.png",
+  "w": 32,
+  "h": 32,
+  "frames": 15,
+  "role": "power-up pickup icon: Weapons - Zapper, loop",
+  "facing": "none",
+  "source": "Foozle Void - Pickups Pack (CC0)"
+ },
+ "player_engine_base": {
+  "file": "player_engine_base.png",
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "role": "player engine module Base Engine (static, draw under hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_engine_big_pulse": {
+  "file": "player_engine_big_pulse.png",
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "role": "player engine module Big Pulse Engine (static, draw under hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_engine_burst": {
+  "file": "player_engine_burst.png",
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "role": "player engine module Burst Engine (static, draw under hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_engine_supercharged": {
+  "file": "player_engine_supercharged.png",
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "role": "player engine module Supercharged Engine (static, draw under hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_ship_damaged": {
+  "file": "player_ship_damaged.png",
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "role": "player hull, damaged (draw over engine module, under weapon overlay)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_ship_full": {
+  "file": "player_ship_full.png",
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "role": "player hull, full health (draw over engine module, under weapon overlay)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_ship_slight_damage": {
+  "file": "player_ship_slight_damage.png",
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "role": "player hull, slight damage (draw over engine module, under weapon overlay)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_ship_very_damaged": {
+  "file": "player_ship_very_damaged.png",
+  "w": 48,
+  "h": 48,
+  "frames": 1,
+  "role": "player hull, very damaged (draw over engine module, under weapon overlay)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_weapon_auto_cannon": {
+  "file": "player_weapon_auto_cannon.png",
+  "w": 48,
+  "h": 48,
+  "frames": 7,
+  "role": "player weapon overlay Auto Cannon, firing animation (draw over hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_weapon_big_space_gun": {
+  "file": "player_weapon_big_space_gun.png",
+  "w": 48,
+  "h": 48,
+  "frames": 12,
+  "role": "player weapon overlay Big Space Gun, firing animation (draw over hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_weapon_rockets": {
+  "file": "player_weapon_rockets.png",
+  "w": 48,
+  "h": 48,
+  "frames": 17,
+  "role": "player weapon overlay Rockets, firing animation (draw over hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "player_weapon_zapper": {
+  "file": "player_weapon_zapper.png",
+  "w": 48,
+  "h": 48,
+  "frames": 14,
+  "role": "player weapon overlay Zapper, firing animation (draw over hull)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "proj_boss_fireball": {
+  "file": "proj_boss_fireball.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "boss plasma fireball: frames 0-4 flight loop, 5-9 impact (rotated to travel down)",
+  "facing": "down",
+  "source": "Foozle Pixel Magic Sprite Effects (CC0)"
+ },
+ "proj_klaed_big_bullet": {
+  "file": "proj_klaed_big_bullet.png",
+  "w": 8,
+  "h": 16,
+  "frames": 4,
+  "role": "enemy projectile, faction klaed: big bullet, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "proj_klaed_bullet": {
+  "file": "proj_klaed_bullet.png",
+  "w": 4,
+  "h": 16,
+  "frames": 4,
+  "role": "enemy projectile, faction klaed: small bullet, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "proj_klaed_ray": {
+  "file": "proj_klaed_ray.png",
+  "w": 18,
+  "h": 38,
+  "frames": 4,
+  "role": "enemy projectile, faction klaed: beam segment (tile vertically), loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "proj_klaed_torpedo": {
+  "file": "proj_klaed_torpedo.png",
+  "w": 11,
+  "h": 32,
+  "frames": 3,
+  "role": "enemy projectile, faction klaed: torpedo, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "proj_klaed_wave": {
+  "file": "proj_klaed_wave.png",
+  "w": 64,
+  "h": 64,
+  "frames": 6,
+  "role": "enemy projectile, faction klaed: energy wave, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 1 Kla'ed (CC0)"
+ },
+ "proj_nairan_bolt": {
+  "file": "proj_nairan_bolt.png",
+  "w": 9,
+  "h": 9,
+  "frames": 5,
+  "role": "enemy projectile, faction nairan: bolt, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "proj_nairan_ray": {
+  "file": "proj_nairan_ray.png",
+  "w": 18,
+  "h": 38,
+  "frames": 4,
+  "role": "enemy projectile, faction nairan: beam segment (tile vertically), loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "proj_nairan_rocket": {
+  "file": "proj_nairan_rocket.png",
+  "w": 9,
+  "h": 16,
+  "frames": 4,
+  "role": "enemy projectile, faction nairan: rocket, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "proj_nairan_torpedo": {
+  "file": "proj_nairan_torpedo.png",
+  "w": 9,
+  "h": 24,
+  "frames": 3,
+  "role": "enemy projectile, faction nairan: torpedo, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 2 Nairan (CC0)"
+ },
+ "proj_nautolan_bomb": {
+  "file": "proj_nautolan_bomb.png",
+  "w": 16,
+  "h": 16,
+  "frames": 16,
+  "role": "enemy projectile, faction nautolan: spinning bomb, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "proj_nautolan_bullet": {
+  "file": "proj_nautolan_bullet.png",
+  "w": 9,
+  "h": 12,
+  "frames": 8,
+  "role": "enemy projectile, faction nautolan: bullet, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "proj_nautolan_ray": {
+  "file": "proj_nautolan_ray.png",
+  "w": 18,
+  "h": 38,
+  "frames": 4,
+  "role": "enemy projectile, faction nautolan: beam segment (tile vertically), loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "proj_nautolan_rocket": {
+  "file": "proj_nautolan_rocket.png",
+  "w": 16,
+  "h": 32,
+  "frames": 6,
+  "role": "enemy projectile, faction nautolan: rocket, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "proj_nautolan_spinning_bullet": {
+  "file": "proj_nautolan_spinning_bullet.png",
+  "w": 8,
+  "h": 8,
+  "frames": 8,
+  "role": "enemy projectile, faction nautolan: spinning bullet, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "proj_nautolan_wave": {
+  "file": "proj_nautolan_wave.png",
+  "w": 64,
+  "h": 64,
+  "frames": 6,
+  "role": "enemy projectile, faction nautolan: energy wave, loop",
+  "facing": "down",
+  "source": "Foozle Void - Fleet Pack 3 Nautolan (CC0)"
+ },
+ "proj_player_auto_cannon": {
+  "file": "proj_player_auto_cannon.png",
+  "w": 32,
+  "h": 32,
+  "frames": 4,
+  "role": "player projectile Auto cannon bullet, flight loop",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "proj_player_big_space_gun": {
+  "file": "proj_player_big_space_gun.png",
+  "w": 32,
+  "h": 32,
+  "frames": 10,
+  "role": "player projectile Big Space Gun, flight loop",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "proj_player_rocket": {
+  "file": "proj_player_rocket.png",
+  "w": 32,
+  "h": 32,
+  "frames": 3,
+  "role": "player projectile Rocket, flight loop",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "proj_player_zapper": {
+  "file": "proj_player_zapper.png",
+  "w": 32,
+  "h": 32,
+  "frames": 8,
+  "role": "player projectile Zapper, flight loop",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "shield_player_front": {
+  "file": "shield_player_front.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "player shield Front Shield loop (centre on ship)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "shield_player_front_side": {
+  "file": "shield_player_front_side.png",
+  "w": 64,
+  "h": 64,
+  "frames": 6,
+  "role": "player shield Front and Side Shield loop (centre on ship)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "shield_player_invincibility": {
+  "file": "shield_player_invincibility.png",
+  "w": 64,
+  "h": 64,
+  "frames": 10,
+  "role": "player shield Invincibility Shield loop (centre on ship)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ },
+ "shield_player_round": {
+  "file": "shield_player_round.png",
+  "w": 64,
+  "h": 64,
+  "frames": 12,
+  "role": "player shield Round Shield loop (centre on ship)",
+  "facing": "up",
+  "source": "Foozle Void - Main Ship (CC0)"
+ }
+}
