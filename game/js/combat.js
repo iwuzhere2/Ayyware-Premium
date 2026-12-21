@@ -127,8 +127,8 @@ const ELITE_NAMES = {
 };
 const BOSSES = {
   1: { name: 'HARROWCROWN', sub: 'Dreadnought of House Corvane', hp: 28000, size: 220, sprite: 'boss_1' },
-  2: { name: 'SUNSPEAR', sub: 'Battlecruiser of the Ashguard', hp: 120000, size: 230, sprite: 'boss_2' },
-  3: { name: 'THE VOICE OF THE LATTICE', sub: 'What sleeps beneath the sand', hp: 300000, size: 240, sprite: 'boss_3' },
+  2: { name: 'SUNSPEAR', sub: 'Battlecruiser of the Ashguard', hp: 100000, size: 230, sprite: 'boss_2' },
+  3: { name: 'THE VOICE OF THE LATTICE', sub: 'What sleeps beneath the sand', hp: 240000, size: 240, sprite: 'boss_3' },
 };
 function spawnBoss(act) {
   const B = BOSSES[act];
@@ -353,7 +353,7 @@ function hitEnemy(e, base, o = {}) {
   dmg *= 1 - clamp(arm, 0, 0.75);
   if (e.shieldHp > 0 && o.src !== 'dot') {
     const sd = dmg * (o.el === 'kinetic' ? 2 : 1);
-    C.dmgDone = (C.dmgDone || 0) + Math.min(sd, e.shieldHp); e.shieldHp -= sd; if (e.shieldHp < 0) { dmg = -e.shieldHp / (o.el === 'kinetic' ? 2 : 1); e.shieldHp = 0; spark(e.x, e.y, '#9fe8ff', 14); } else dmg = 0;
+    C.dmgDone = (C.dmgDone || 0) + Math.min(sd, e.shieldHp); e.shieldFlash = 0.35; e.shieldHp -= sd; if (e.shieldHp < 0) { dmg = -e.shieldHp / (o.el === 'kinetic' ? 2 : 1); e.shieldHp = 0; spark(e.x, e.y, '#9fe8ff', 14); } else dmg = 0;
   }
   if (e.stasis > 0) { e.stasisStore += dmg; return dmg; }
   if (e.ghost && !o.el) dmg *= 0.5;
@@ -568,7 +568,7 @@ function updateEnemy(e, dt) {
   if (e.delay > 0) { e.delay -= dt; return; }
   updateStatuses(e, dt);
   if (e.dead) return;
-  e.flash -= dt; e.anim += dt; e.noFireT -= dt;
+  e.flash -= dt; e.anim += dt; e.noFireT -= dt; e.shieldFlash = (e.shieldFlash || 0) - dt;
   const slowF = 1 - Math.min(0.6, (stAct(e, 'cryo') ? e.st.cryo.stacks * 0.08 * P.S.pot.cryo : 0));
   const held = e.frozen > 0 || e.stun > 0 || e.stasis > 0;
   if (e.stun > 0) e.stun -= dt;
@@ -685,7 +685,7 @@ function boom(x, y, size) {
 }
 function addText(x, y, s, color, scale = 1, label = false) {
   if (C.texts.length > 60 && !label) return;
-  C.texts.push({ x, y, s: String(s), color, t: label ? 0.9 : 0.6, t0: label ? 0.9 : 0.6, scale, label });
+  C.texts.push({ x, y: Math.max(label ? 96 : 84, y), s: String(s), color, t: label ? 0.9 : 0.6, t0: label ? 0.9 : 0.6, scale, label });
 }
 
 // ---------- Player update ----------
@@ -956,12 +956,13 @@ function drawEnemy(e) {
   if (e.ghost) ctx.globalAlpha = 0.55;
   if (e.turned > 0) ctx.filter = 'hue-rotate(160deg) saturate(2)';
   const rot = e.ang != null && !e.boss && !e.elite ? e.ang - Math.PI / 2 : 0;
-  const ok = drawLayered(base, e.x, e.y, 2, e.anim, e.shieldHp > 0, rot, e.ghost ? 0.55 : 1);
+  const big = e.boss || e.elite;
+  const ok = drawLayered(base, e.x, e.y, 2, e.anim, !big && e.shieldHp > 0 && e.shieldFlash > 0, rot, e.ghost ? 0.55 : 1);
   if (!ok) { const col = { corvane: '#8a2c22', ashguard: '#4d6b3a', lattice: '#7a6a5a' }[e.f]; drawVectorShip(e.x, e.y, e.size, col, true, ETYPE[e.type]?.style || 2); }
   ctx.restore();
   if (e.flash > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45; ctx.drawImage(glow('#ffffff', e.r), e.x - e.r * 2, e.y - e.r * 2); ctx.restore(); }
   if (e.frozen > 0 || e.stasis > 0) { ctx.fillStyle = e.stasis > 0 ? 'rgba(154,169,255,.35)' : 'rgba(170,235,255,.35)'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 1.1, 0, TAU); ctx.fill(); }
-  if (e.shieldHp > 0 && !Sprites.resolve(base + '_shield')) { ctx.strokeStyle = 'rgba(127,227,255,' + (0.3 + 0.5 * e.shieldHp / e.shieldMax) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 1.25, 0, TAU); ctx.stroke(); }
+  if (e.shieldHp > 0 && (big || !(e.shieldFlash > 0 && Sprites.resolve(base + '_shield')))) { const a = 0.18 + 0.25 * e.shieldHp / e.shieldMax + (e.shieldFlash > 0 ? 0.2 : 0); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(127,227,255,' + a + ')'; ctx.lineWidth = big ? 3 : 2; ctx.beginPath(); ctx.ellipse(e.x, e.y, e.r * (big ? 1.5 : 1.25), e.r * (big ? 1.2 : 1.25), 0, 0, TAU); ctx.stroke(); ctx.restore(); }
   let ix = e.x - 18;
   for (const el of ELEMENT_IDS) if (stAct(e, el)) { ctx.fillStyle = ELEMENTS[el].color; ctx.beginPath(); ctx.arc(ix, e.y - e.r - 6, 3.2, 0, TAU); ctx.fill(); ix += 8; }
   if (!e.boss && e.hp < e.maxHp && (e.elite || e.maxHp > 60)) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - 22, e.y + e.r + 4, 44, 4); ctx.fillStyle = '#ff6a3d'; ctx.fillRect(e.x - 22, e.y + e.r + 4, 44 * Math.max(0, e.hp / e.maxHp), 4); }

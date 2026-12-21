@@ -11,7 +11,7 @@
 :root{color-scheme:dark;--sand:#e8b35a;--sand2:#c98a3a;--ink:#efe4cc;--dim:#a79c86;--bg:#0b0806;--panel:rgba(18,12,8,.9);--line:rgba(232,179,90,.35);--scale:1;
 --common:#c9c2b2;--rare:#5ab0ff;--epic:#c27bff;--legendary:#ffb648}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#050302;color:var(--ink);overflow:hidden;font-family:Rajdhani,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 30%,#2a1a0c,#0a0604 60%,#030201);color:var(--ink);overflow:hidden;font-family:Rajdhani,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #stage{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #frame{position:relative;font-size:calc(16px * var(--scale));overflow:hidden;box-shadow:0 0 0 1px rgba(232,179,90,.15),0 30px 80px rgba(0,0,0,.8)}
 #game{display:block;image-rendering:pixelated;touch-action:none}
@@ -81,7 +81,7 @@ h1,h2,h3{font-family:Cinzel,serif;margin:0;line-height:1.05;font-weight:700}
 #banner h2{font-size:2.3em;color:#fff;letter-spacing:.08em;text-shadow:0 0 20px #ff5a4a}
 #banner div{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.2em;color:#ffcfb8}
 @keyframes ban{0%{opacity:0;transform:scale(1.2)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
-#pausebtn{position:absolute;top:2.6em;right:.6em;pointer-events:auto;display:none;width:2.75em;height:2.75em;background:rgba(10,7,4,.7);border:1px solid var(--line);color:var(--ink);font-size:.9em}
+#pausebtn{position:absolute;top:4.6em;right:.6em;pointer-events:auto;display:none;width:2.75em;height:2.75em;background:rgba(10,7,4,.7);border:1px solid var(--line);color:var(--ink);font-size:.9em}
 /* Build/pause */
 .tabs{display:flex;gap:.3em;overflow-x:auto;width:100%;max-width:32em;padding-bottom:.3em;margin:.6em 0}
 .tabs button{flex:none;background:none;border:1px solid var(--line);color:var(--dim);padding:.45em .8em;font-family:Cinzel,serif;font-size:.8em;min-height:2.6em}
