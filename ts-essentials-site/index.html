@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>T.S Essentials</title>
-<meta name="claude:search" content="A website for an equine bodywork business, styled like an old hand-made parchment page with a Celtic knot horse logo. It has a hero with a misty pasture photo, an about section, services, a before and after comparison of a horse's back, a mounted-photo gallery and a contact section. Similar to a rustic farm or stable website.">
+<meta name="claude:search" content="A website for an equine bodywork business, styled like an old hand-made parchment page with a Celtic knot horse logo. It has a hero with a misty pasture photo, an about section, services, two photos of horses' backs seen from above, a mounted-photo gallery and a contact section. Similar to a rustic farm or stable website.">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,25 +100,23 @@ nav a:hover,nav a:focus-visible{border-color:var(--green)}
 .card img{width:100%;aspect-ratio:3/2;object-fit:cover;margin-bottom:20px;border:6px solid #efe6cc;filter:sepia(.15)}
 .card p{margin:0 auto 6px}
 
-/* before / after */
+/* results */
 .ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);max-width:900px;margin:0 auto}
 .ba .mount{aspect-ratio:3/4}
 .ba .mount img{height:100%}
-.tag{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--ink);font:700 15px Cinzel,Georgia,serif;letter-spacing:.08em;padding:6px 16px;z-index:1}
-.tag.after{background:var(--green);color:#f7f1de;border-color:var(--deep)}
 .ba-note{text-align:center;margin:28px auto 0}
-@media(max-width:520px){.ba{gap:12px}.mount{padding:7px 7px 9px}.tag{font-size:13px;padding:4px 10px;top:14px}}
+@media(max-width:520px){.ba{gap:12px}.mount{padding:7px 7px 9px}}
 
 /* gallery */
-.gal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px}
-.gal .mount{aspect-ratio:1}
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.gal .mount{aspect-ratio:3/4}
 .gal .mount img{height:100%}
-.gal .a{grid-column:span 2}
-.gal .b{grid-column:span 2;transform:rotate(1.3deg)}
-.gal .c{grid-column:span 2;transform:rotate(-1deg)}
-.gal .d{grid-column:span 3;aspect-ratio:3/2;transform:rotate(-.6deg)}
-.gal .e{grid-column:span 3;aspect-ratio:3/2;transform:rotate(.8deg)}
-@media(max-width:720px){.gal{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.gal>*{grid-column:span 1!important}.gal .e{grid-column:span 2!important}}
+.gal .a{transform:rotate(-1deg)}
+.gal .b{transform:rotate(1.3deg)}
+.gal .c{transform:rotate(-.7deg)}
+.gal .d{transform:rotate(1deg)}
+.gal .e{grid-column:1/-1;aspect-ratio:21/8;transform:rotate(-.4deg)}
+@media(max-width:860px){.gal{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.gal .e{aspect-ratio:3/2}}
 
 /* contact */
 .contact{position:relative;background:#2a2f2c url("img/ponies-sunrise.jpg") center 60%/cover;color:#f7f1de}
@@ -176,7 +174,7 @@ footer small a{color:#e8dfc4}
   <section class="band" id="about">
     <div class="wrap about">
       <figure class="mount tilt-l" style="margin:0">
-        <img src="img/with-bay.jpg" alt="Holding a bay horse in a halter under the barn roof">
+        <img src="img/sitting-dark-horse.jpg" alt="Sitting on a mounting block and talking with a dark bay horse under a barn overhang">
       </figure>
       <div>
         <h2>About</h2>
@@ -217,17 +215,15 @@ footer small a{color:#e8dfc4}
   <section class="band" id="results">
     <div class="wrap">
       <div class="head">
-        <h2>Before &amp; after</h2>
+        <h2>Results</h2>
         <p class="fell muted" style="font-size:20px">The back, seen from above.</p>
       </div>
       <div class="ba">
         <figure class="mount tilt-l" style="margin:0">
-          <span class="tag">Before</span>
-          <img src="img/before-back.jpg" alt="A horse's back photographed from above, before bodywork">
+          <img src="img/back-1.jpg" alt="A dark bay horse's back photographed from above">
         </figure>
         <figure class="mount tilt-r" style="margin:0">
-          <span class="tag after">After</span>
-          <img src="img/after-back.jpg" alt="A horse's back photographed from above, after bodywork">
+          <img src="img/back-2.jpg" alt="A dark horse's straight back photographed from above in the sun">
         </figure>
       </div>
     </div>
@@ -243,8 +239,8 @@ footer small a{color:#e8dfc4}
       <div class="gal">
         <figure class="mount a" style="margin:0"><img src="img/with-grey-braids.jpg" alt="A grey horse with a braided mane, being stroked on the nose"></figure>
         <figure class="mount b" style="margin:0"><img src="img/grey-tongue.jpg" alt="A grey horse in cross-ties sticking its tongue out at the camera"></figure>
-        <figure class="mount c" style="margin:0"><img src="img/chestnut-head.jpg" alt="A chestnut horse in profile against green hills" style="object-position:30% 50%"></figure>
-        <figure class="mount d" style="margin:0"><img src="img/hero-pasture.jpg" alt="Morning light over a fenced pasture" style="object-position:50% 70%"></figure>
+        <figure class="mount c" style="margin:0"><img src="img/grey-leg.jpg" alt="Kneeling to work on a grey horse's raised front leg"></figure>
+        <figure class="mount d" style="margin:0"><img src="img/buckskin.jpg" alt="Hands on the chest of a buckskin horse in a barn aisle"></figure>
         <figure class="mount e" style="margin:0"><img src="img/ponies-sunrise.jpg" alt="Two horses walking through mist at sunrise"></figure>
       </div>
     </div>
