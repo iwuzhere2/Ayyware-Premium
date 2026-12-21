@@ -1,0 +1,27 @@
+HD art used by The Unwritten. Files were cropped, rotated, resized, hue-shifted and re-encoded to WebP.
+
+ships/ (players, enemies, elites, mini-bosses, bosses)
+  Ships by MillionthVector — http://millionthvector.blogspot.de
+  License: CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  Sources (uploaded to OpenGameArt by bonsaiheldin):
+    https://opengameart.org/content/set-faction1-spaceships  … set-faction10-spaceships
+    https://opengameart.org/content/pack-4-random-spaceships
+  Changes: cropped, rotated to face up/down, resized; boss_2, mini_2, elite_lattice,
+  e_lattice_carrier and e_riftborn_carrier are hue-shifted.
+
+bg/neb_purple, neb_blue, neb_green, stars, stars2
+  "Seamless Space Backgrounds" by Screaming Brain Studios — CC0
+  https://opengameart.org/content/seamless-space-backgrounds
+bg/neb_gold, neb_red
+  "Space Backgrounds & Planets" (SpaceCC0) by dog-eared — CC0
+  https://opengameart.org/content/space-backgrounds-planets
+planets/
+  "2D Planet Pack 2" by Screaming Brain Studios — CC0
+  https://opengameart.org/content/2d-planet-pack-2
+fx/boom1-4
+  "2D Explosion Animations" 1 and 2 by Sinestesia — CC0
+  https://opengameart.org/content/2d-explosion-animations-frame-by-frame
+  https://opengameart.org/content/2d-explosion-animations-2-frame-by-frame
+proj/
+  "Assets Free Laser Bullets Pack 2020" by Wenrexa — CC0
+  https://opengameart.org/content/assets-free-laser-bullets-pack-2020

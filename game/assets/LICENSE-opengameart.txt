@@ -3,8 +3,6 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 portraits/face00-23.png  — "Cyberpunk portraits" by Copperhill: https://opengameart.org/content/cyberpunk-portraits
   (sliced from Cyber_Faces_001-003.png into 96x96 faces)
-bg/nebula_a.jpg, bg/nebula_c.jpg — "3 layer parallax star and nebula field":
-  https://opengameart.org/content/3-layer-parallax-star-and-nebula-field (downscaled to 1024px)
 music/title.mp3, sector.mp3, urgent.mp3, transmission.mp3, pulse.mp3; sfx/victory.mp3, sfx/hover.mp3 — "Dark Sci-Fi Audio Pack" by srg774:
   https://opengameart.org/content/dark-sci-fi-audio-pack (re-encoded to MP3; title.mp3 trimmed to 150s)
 music/combat.mp3 — "Space Shooter Loop": https://opengameart.org/content/space-shooter-loop
@@ -12,3 +10,5 @@ music/combat2.mp3, sfx/shoot.mp3, sfx/hit.mp3, sfx/explode.mp3 — "Warped Space
   https://opengameart.org/content/warped-space-shooter (see LICENSE-ansimuz.txt)
 sfx/zap.mp3, click.mp3, pickup.mp3, boom.mp3, warp.mp3, blip.mp3, power.mp3, reaction.mp3 — "60 CC0 Sci-Fi SFX" by rubberduck:
   https://opengameart.org/content/60-cc0-sci-fi-sfx
+
+HD ships, nebulae, planets, explosions and lasers: see hd/CREDITS.txt (ships are CC-BY 3.0 by MillionthVector).

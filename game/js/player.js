@@ -23,7 +23,7 @@ const Player = {
       base: newStats(hull), S: null, hp: hull.hp, shield: 0, shieldT: 0,
       x: W / 2, y: H - 140, vx: 0, inv: 0, salt: 40, xp: 0, level: 1, xpNext: 10, kills: 0,
       resolveUsed: false, lastWordUses: 0, foldCd: 0, blinkCd: 0, curses: [], storyFlags: {},
-      accordsActive: {}, convActive: [], cores: 0, overchargeBonus: 0,
+      accordsActive: {}, convActive: [], cores: 0, overchargeBonus: 0, maxHpBonus: 0,
       hasElem(e) { return WEAPONS[this.weapon].elem === e || this.S.infuse[e] > 0 || this.aux.some((a) => AUX[a].tags.includes(e)); },
       heal(n) { this.hp = Math.min(this.S ? this.S.maxHp : this.base.maxHp, this.hp + n); },
     };
@@ -107,6 +107,7 @@ const Player = {
     if (P.hull.passive === 'siege') P.base.armor += 4;
     if (P.hull.passive === 'stormwalker') P.base.crit += 0.15;
     if (P.hull.passive === 'fold') P.base.reactDmg += 0.2;
+    P.base.maxHp += P.maxHpBonus || 0;
     const fakeP = Object.assign({}, P, { aux: [], heal() {} });
     for (const id of P.upOrder) UPG[id].apply(P.base, fakeP);
     P.aux = aux; P.hp = hp;
@@ -176,3 +177,4 @@ const Codex = {
   },
   save() { store.set('vf_codex', this.data); },
 };
+for (const k of ['reaction', 'conv', 'aux', 'weapon', 'ending', 'unlocked']) if (!Codex.data[k] || typeof Codex.data[k] !== 'object') Codex.data[k] = {};

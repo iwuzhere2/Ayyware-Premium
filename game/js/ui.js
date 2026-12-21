@@ -2,14 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const RARC = { common: 'var(--common)', rare: 'var(--rare)', epic: 'var(--epic)', legendary: 'var(--legendary)' };
 const TAGC = Object.assign({ reaction: '#ffd36a', rapid: '#e6dcc6', precision: '#ffcf9a', hull: '#e8b35a', shield: '#7fe3ff', mobility: '#9fc4ff', utility: '#c9c2b2', pierce: '#e6dcc6', spread: '#e6dcc6', area: '#ffb38a', drone: '#9fc4ff', heavy: '#e6dcc6', split: '#bfe9ff', chain: '#ffe95a', homing: '#ff9b5a', control: '#b9a6ff', defense: '#7fe3ff', orbit: '#e8e2d0', aura: '#bfe9ff', beam: '#4fb8ff' }, Object.fromEntries(Object.entries(ELEMENTS).map(([k, v]) => [k, v.color])));
-const NODE = {
-  battle: { name: 'Battle', color: '#e8b35a', icon: '⚔' },
-  elite: { name: 'Elite', color: '#ff5a4a', icon: '☠' },
-  event: { name: 'Encounter', color: '#c79bff', icon: '?' },
-  market: { name: 'Smuggler', color: '#ffd36a', icon: '◆' },
-  haven: { name: 'Haven', color: '#8dff9a', icon: '✚' },
-  boss: { name: 'Boss', color: '#ff2a2a', icon: '♛' },
-};
+const NODE = PLACES;
 const facePath = (f) => 'assets/portraits/face' + String(f).padStart(2, '0') + '.png';
 
 const UI = {
@@ -45,12 +38,12 @@ const UI = {
       const b = document.createElement('button');
       b.className = 'hullcard' + (locked ? ' lock' : ''); b.dataset.id = id;
       const W0 = WEAPONS[h.weapon];
-      b.innerHTML = `<canvas width="160" height="123"></canvas><div class="nm">${esc(h.name)}</div><div class="hs">${esc(h.house)} · Hull ${h.hp} · Speed ${Math.round(h.speed * 100)}%</div>
+      b.innerHTML = `<canvas width="320" height="246"></canvas><div class="nm">${esc(h.name)}</div><div class="hs">${esc(h.house)} · Hull ${h.hp} · Speed ${Math.round(h.speed * 100)}%</div>
         <div class="ds" style="color:${ELEMENTS[W0.elem].color}">${esc(W0.name)} (${ELEMENTS[W0.elem].name})</div><div class="ds">${esc(locked ? 'Locked — ' + h.unlock : h.desc)}</div>`;
       b.onclick = () => { if (locked) return; sel = id; for (const c of box.children) c.classList.toggle('sel', c.dataset.id === id); Audio2.play('click', 0.4); };
       box.appendChild(b);
       const c = b.querySelector('canvas'), g = c.getContext('2d');
-      const draw = () => { g.imageSmoothingEnabled = false; g.clearRect(0, 0, 160, 123); swapCtx(g, () => drawPlayerShip(80, 66, 2, performance.now() / 1000, id, 1, true, W0.kind)); };
+      const draw = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 320, 246); g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; swapCtx(g, () => drawPlayerShip(80, 62, 2.3, performance.now() / 1000, id, 1, true)); };
       draw(); b._draw = draw;
     }
     for (const c of box.children) c.classList.toggle('sel', c.dataset.id === sel);
@@ -126,28 +119,56 @@ const UI = {
   map() {
     Game.state = 'map'; this.show('map'); Audio2.playMusic('sector');
     const run = Game.run, A = STORY.acts[run.act - 1];
-    $('m-act').textContent = 'Act ' + ['I', 'II', 'III'][run.act - 1] + ' — ' + A.name;
+    $('m-act').textContent = 'Act ' + ['I', 'II', 'III'][run.act - 1] + ' · ' + A.name;
     $('m-sub').textContent = A.subtitle || '';
-    $('m-hull').textContent = 'Hull ' + Math.ceil(P.hp) + '/' + P.S.maxHp;
-    $('m-salt').textContent = '◆ ' + P.salt;
-    $('m-lv').textContent = 'Lv ' + P.level + ' · ' + WEAPONS[P.weapon].name + ' ' + P.wlevel;
+    const hf = P.hp / P.S.maxHp;
+    $('m-hull').innerHTML = `<i class="hb"><i style="width:${Math.round(hf * 100)}%;background:${hf < 0.3 ? '#ff4a3a' : '#e8b35a'}"></i></i>${Math.ceil(P.hp)}/${P.S.maxHp}`;
+    $('m-salt').textContent = '◆ ' + P.salt + (run.keys ? '   ⚿ ' + run.keys : '');
+    $('m-lv').textContent = 'LV ' + P.level;
     $('b-build').onclick = () => this.build(() => this.map());
     const svg = $('mapsvg'); const M = run.map;
     const avail = Game.availableNodes();
-    const pos = (n) => ({ x: 70 + n.lane * 133, y: 660 - n.row * 80 });
-    let h = '';
-    for (const n of M.nodes) for (const t of n.next) { const a = pos(n), b = pos(M.nodes[t]); const used = run.path.includes(n.id) && run.path.includes(t); h += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${used ? '#e8b35a' : 'rgba(232,179,90,.22)'}" stroke-width="${used ? 3 : 2}" stroke-dasharray="${used ? '' : '4 6'}"/>`; }
+    const top = 70, step = 82, VH = top + MAP_ROWS * step + 60;
+    svg.setAttribute('viewBox', `0 0 540 ${VH}`);
+    const pos = (n) => ({ x: 78 + n.lane * 128 + (n.jx || 0), y: VH - 50 - n.row * step + (n.jy || 0) - (n.type === 'boss' ? 20 : 0) });
+    let h = '<defs><clipPath id="cp"><circle r="1"/></clipPath><radialGradient id="shade" cx=".35" cy=".35" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs>';
+    for (const n of M.nodes) for (const t of n.next) {
+      const a = pos(n), b = pos(M.nodes[t]); const used = run.path.includes(n.id) && run.path.includes(t);
+      const open = run.pos === n.id || (run.pos == null && false);
+      const my = (a.y + b.y) / 2;
+      h += `<path d="M${a.x},${a.y} C${a.x},${my} ${b.x},${my} ${b.x},${b.y}" fill="none" stroke="${used ? '#e8b35a' : open ? 'rgba(241,230,207,.7)' : 'rgba(232,179,90,.22)'}" stroke-width="${used ? 3 : 2}" stroke-dasharray="${used ? '' : '2 7'}" stroke-linecap="round"/>`;
+    }
     for (const n of M.nodes) {
-      const p = pos(n), T = NODE[n.type], isAv = avail.includes(n.id), done = run.path.includes(n.id);
-      const r = n.type === 'boss' ? 30 : 21;
-      h += `<g class="node${isAv ? ' avail' : ''}" data-id="${n.id}" transform="translate(${p.x},${p.y})" opacity="${isAv || done ? 1 : 0.5}" role="button" tabindex="${isAv ? 0 : -1}" aria-label="${T.name}">
-        ${isAv ? `<circle class="ring" r="${r + 7}" fill="none" stroke="${T.color}" stroke-width="2"/>` : ''}
-        <circle r="${r}" fill="${done ? T.color : '#140d07'}" stroke="${T.color}" stroke-width="2.5"/>
-        <text y="${r * 0.36}" text-anchor="middle" font-size="${r * 1.05}" fill="${done ? '#140d07' : T.color}" font-family="Cinzel,serif" font-weight="700">${T.icon}</text></g>`;
+      const p = pos(n), T = NODE[n.type], isAv = avail.includes(n.id), done = run.path.includes(n.id), here = run.pos === n.id;
+      const r = n.type === 'boss' ? 38 : 22;
+      const planet = n.type === 'boss' ? BOSS_PLANET[run.act] : T.planet;
+      const op = isAv || here ? 1 : done ? 0.55 : n.row < (run.pos == null ? 0 : M.nodes[run.pos].row) ? 0.3 : 0.8;
+      h += `<g class="node${isAv ? ' avail' : ''}${here ? ' here' : ''}" data-id="${n.id}" transform="translate(${p.x},${p.y})" opacity="${op}" role="button" tabindex="0" aria-label="${T.name}">
+        ${isAv ? `<circle class="ring" r="${r + 9}" fill="none" stroke="${T.color}" stroke-width="2"/>` : ''}
+        <circle r="${r + 3}" fill="#07060c" stroke="${T.color}" stroke-width="${isAv ? 2.5 : 1.5}" stroke-opacity="${isAv ? 1 : 0.6}"/>
+        <image href="assets/hd/planets/${planet}.webp" x="${-r}" y="${-r}" width="${r * 2}" height="${r * 2}"/>
+        <circle r="${r}" fill="url(#shade)"/>
+        ${done && !here ? `<path d="M${-r * 0.45},0 L${-r * 0.1},${r * 0.35} L${r * 0.5},${-r * 0.35}" fill="none" stroke="#f1e6cf" stroke-width="3.5" stroke-linecap="round"/>` : ''}
+        <g transform="translate(${r * 0.72},${r * 0.72})"><circle r="${n.type === 'boss' ? 13 : 10}" fill="#0c0a12" stroke="${T.color}" stroke-width="1.5"/><text y="${n.type === 'boss' ? 5 : 4}" text-anchor="middle" font-size="${n.type === 'boss' ? 15 : 12}" fill="${T.color}">${T.icon}</text></g>
+        ${here ? `<polygon points="0,${-r - 16} -7,${-r - 27} 7,${-r - 27}" fill="#46e0ff"/>` : ''}</g>`;
     }
     svg.innerHTML = h;
-    for (const g of svg.querySelectorAll('.node.avail')) { const go = () => { Audio2.play('click', 0.5); Game.enterNode(+g.dataset.id); }; g.onclick = go; g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') go(); }; }
-    $('m-legend').innerHTML = Object.values(NODE).map((n) => `<span style="color:${n.color}">${n.icon} ${n.name}</span>`).join('');
+    let sel = null;
+    const info = (id) => {
+      const n = M.nodes[id], T = NODE[n.type], isAv = avail.includes(id);
+      const nm = n.type === 'boss' ? A.boss.name : T.name;
+      const bl = n.type === 'boss' ? A.boss.title + '. The end of the act.' : T.blurb;
+      $('m-info').innerHTML = `<div class="mi-t" style="color:${T.color}"><span>${T.icon}</span> ${esc(nm)}</div><div class="mi-d">${esc(bl)}</div>${isAv ? `<button class="btn primary" id="m-go">Set Course</button>` : `<div class="mi-n">${run.path.includes(id) ? 'Already visited.' : 'Not reachable from here yet.'}</div>`}`;
+      if (isAv) $('m-go').onclick = () => { Audio2.play('click', 0.5); Game.enterNode(id); };
+      for (const g of svg.querySelectorAll('.node')) g.classList.toggle('sel', +g.dataset.id === id);
+    };
+    for (const g of svg.querySelectorAll('.node')) {
+      const id = +g.dataset.id;
+      const tap = () => { if (sel === id && avail.includes(id)) { Audio2.play('click', 0.5); return Game.enterNode(id); } sel = id; Audio2.play('click', 0.25, 1.6); info(id); };
+      g.onclick = tap; g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') tap(); };
+    }
+    $('m-info').innerHTML = `<div class="mi-d">${avail.length > 1 ? 'Choose your course. Tap a world to scout it.' : 'Tap a world to scout it.'}</div>`;
+    if (avail.length === 1) { sel = avail[0]; info(avail[0]); }
   },
 
   // ---------------- Drafts ----------------
@@ -162,8 +183,9 @@ const UI = {
     this.show('draft');
     $('dr-title').textContent = title; $('dr-sub').textContent = sub;
     const box = $('dr-cards'); box.innerHTML = '';
+    let shown = ups;
     const render = (list) => {
-      box.innerHTML = '';
+      shown = list; box.innerHTML = '';
       if (!list.length) { box.innerHTML = '<div class="li">Nothing left to learn here. Take some salt instead.</div>'; }
       for (const u of list) {
         const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', RARC[u.rarity]); b.innerHTML = this.cardHTML(u);
@@ -173,8 +195,8 @@ const UI = {
     };
     render(ups);
     const row = $('dr-row'); row.innerHTML = '';
+    let cost = extra.rerollCost || 15;
     if (extra.reroll !== false) {
-      let cost = extra.rerollCost || 15;
       const rb = document.createElement('button'); rb.className = 'btn small';
       const upd = () => { rb.textContent = `Reroll (◆ ${cost})`; rb.disabled = P.salt < cost; };
       upd();
@@ -184,7 +206,7 @@ const UI = {
     const sk = document.createElement('button'); sk.className = 'btn small'; sk.textContent = `Skip (+◆ ${extra.skipSalt ?? 10})`;
     sk.onclick = () => { P.salt += extra.skipSalt ?? 10; Game.state = prev === 'draft' ? 'map' : prev; onPick(null); };
     row.appendChild(sk);
-    if (extra.buildBtn !== false) { const bb = document.createElement('button'); bb.className = 'btn small'; bb.textContent = 'View Build'; bb.onclick = () => this.build(() => this.draft(title, sub, ups, onPick, extra), true); row.appendChild(bb); }
+    if (extra.buildBtn !== false) { const bb = document.createElement('button'); bb.className = 'btn small'; bb.textContent = 'View Build'; bb.onclick = () => this.build(() => this.draft(title, sub, shown, onPick, Object.assign({}, extra, { rerollCost: cost })), true); row.appendChild(bb); }
   },
   weaponChoice(onDone) {
     const prev = Game.state; Game.state = 'draft';
@@ -248,6 +270,7 @@ const UI = {
         <div class="cards">${items}</div><div class="row"><button class="btn" id="mk-build">View Build</button><button class="btn primary" id="mk-leave">Leave</button></div>`, (p) => {
         for (const b of p.querySelectorAll('.card')) b.onclick = () => {
           const it = stock[+b.dataset.i]; if (it.sold || P.salt < it.price) return;
+          if (it.kind === 'up' && !Player.eligible(P, UPG[it.id])) { UI.toast('Your ship cannot mount that', '#ff5a4a'); return; }
           P.salt -= it.price; Audio2.play('pickup', 0.6);
           if (it.kind !== 'repair' && it.kind !== 'core') it.sold = true;
           if (it.kind === 'up') Player.grant(P, it.id);
@@ -324,7 +347,7 @@ const UI = {
         for (const b of p.querySelectorAll('.tabs button')) b.onclick = () => { tab = b.dataset.t; render(); };
         UI.bindSettings();
         $('bd-back').onclick = () => { if (prev === 'play') { Game.state = 'play'; this.hideAll(); } else back(); };
-        if ($('bd-quit')) $('bd-quit').onclick = () => { if ($('bd-quit').dataset.sure) { Game.clearSave(); Game.run = null; P = null; this.title(); } else { $('bd-quit').dataset.sure = 1; $('bd-quit').textContent = 'Tap again to abandon'; } };
+        if ($('bd-quit')) $('bd-quit').onclick = () => { if ($('bd-quit').dataset.sure) { Game.clearSave(); Game.run = null; C.battle = null; C.sched = []; Game.state = 'title'; P = null; this.title(); } else { $('bd-quit').dataset.sure = 1; $('bd-quit').textContent = 'Tap again to abandon'; } };
       });
     };
     render();
@@ -366,13 +389,14 @@ const UI = {
   },
 };
 const CREDITS = [
-  ['Ships, enemies, bosses, projectiles, pickups', 'Foozle — Void Main Ship, Fleet Packs 1–3, Environment & Pickups packs', 'CC0 · foozlecc.itch.io'],
-  ['Explosion & warp effects', 'lordfitoi via Foozle — Pixel Magic Sprite Effects', 'CC0 · foozlecc.itch.io'],
+  ['Ships, enemies, bosses', 'MillionthVector — Faction spaceship packs 1–10 and "Random spaceships" (millionthvector.blogspot.com)', 'CC-BY 3.0 · opengameart.org'],
+  ['Nebulae, starfields, planets, suns', 'Screaming Brain Studios — Seamless Space Backgrounds, 2D Planet Pack 2; dog-eared — Space Backgrounds & Planets', 'CC0 · opengameart.org'],
+  ['Explosions', 'Sinestesia — 2D Explosion Animations 1 & 2', 'CC0 · opengameart.org'],
+  ['Lasers, plasma, missiles', 'Wenrexa — Laser Bullets Pack 2020', 'CC0 · opengameart.org'],
   ['Character portraits', 'Copperhill — Cyberpunk Portraits', 'CC0 · opengameart.org'],
-  ['Nebula backgrounds', '3 layer parallax star and nebula field', 'CC0 · opengameart.org'],
   ['Music', 'srg774 — Dark Sci-Fi Audio Pack; space shooter loop; ansimuz — Warped Space Shooter', 'CC0 · opengameart.org'],
   ['Sound effects', 'rubberduck — 60 CC0 Sci-Fi SFX; ansimuz — Warped Space Shooter', 'CC0 · opengameart.org'],
-  ['Fonts', 'Cinzel, Cormorant Garamond, Rajdhani', 'SIL Open Font License · Google Fonts'],
+  ['Fonts', 'Michroma (Vernon Adams), Cormorant Garamond (Christian Thalmann), Saira Condensed (Omnibus-Type)', 'SIL Open Font License'],
 ];
 // Run a drawing function against another 2D context (for previews).
 function swapCtx(g, fn) { const old = ctx; try { ctxRef.set(g); fn(); } finally { ctxRef.set(old); } }

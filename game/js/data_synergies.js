@@ -5,7 +5,7 @@
 window.ACCORDS = {
   thermal: { name: 'Accord of the Pyre', tiers: [
     [3, 'Burn +25% potency', (S) => { S.pot.thermal += 0.25; }],
-    [6, 'Burn spreads to 1 enemy on death', (S) => { S.flags.wildfire = Math.max(S.flags.wildfire || 0, 1); }],
+    [6, 'Burn spreads to 1 enemy on death', (S) => { S.flags.wildfireAccord = 1; }],
     [9, 'Burn ticks twice as fast', (S) => { S.flags.fastburn = 1; }]] },
   cryo: { name: 'Accord of Winter', tiers: [
     [3, 'Chill applies 2 stacks', (S) => { S.flags.doublechill = 1; }],

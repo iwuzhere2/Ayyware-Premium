@@ -25,41 +25,7 @@ const Game = {
     if (this.run.pos == null) return M.nodes.filter((n) => n.row === 0).map((n) => n.id);
     return M.nodes[this.run.pos].next.slice();
   },
-  genMap(act) {
-    const nodes = [];
-    const ROWS = 7; // rows 0..6 then boss row 7
-    const rows = [];
-    for (let r = 0; r < ROWS; r++) {
-      const lanes = shuffle([0, 1, 2, 3]).slice(0, r === 0 ? 3 : randi(2, 4)).sort();
-      rows.push(lanes.map((lane) => { const n = { id: nodes.length, row: r, lane, type: 'battle', next: [] }; nodes.push(n); return n; }));
-    }
-    const boss = { id: nodes.length, row: ROWS, lane: 1.5, type: 'boss', next: [] }; nodes.push(boss);
-    for (let r = 0; r < ROWS - 1; r++) {
-      const A = rows[r], B = rows[r + 1];
-      for (const n of A) {
-        const sorted = B.slice().sort((x, y) => Math.abs(x.lane - n.lane) - Math.abs(y.lane - n.lane));
-        n.next.push(sorted[0].id);
-        if (sorted[1] && Math.abs(sorted[1].lane - n.lane) <= 1 && Math.random() < 0.55) n.next.push(sorted[1].id);
-      }
-      for (const m of B) if (!A.some((n) => n.next.includes(m.id))) { const near = A.slice().sort((x, y) => Math.abs(x.lane - m.lane) - Math.abs(y.lane - m.lane))[0]; near.next.push(m.id); }
-    }
-    for (const n of rows[ROWS - 1]) n.next.push(boss.id);
-    // node types
-    for (const n of nodes) {
-      if (n.type === 'boss') continue;
-      if (n.row === 0) { n.type = 'battle'; continue; }
-      if (n.row === ROWS - 1) { n.type = 'haven'; continue; }
-      const w = [['battle', 42], ['event', 26], ['elite', n.row >= 2 ? 14 : 0], ['market', n.row >= 2 ? 10 : 0], ['haven', n.row >= 3 ? 7 : 0]];
-      let t = Math.random() * w.reduce((a, b) => a + b[1], 0);
-      for (const [k, v] of w) { if ((t -= v) <= 0) { n.type = k; break; } }
-    }
-    // guarantee at least one market and one elite reachable somewhere in rows 2..5
-    const mid = nodes.filter((n) => n.row >= 2 && n.row <= 5);
-    if (!mid.some((n) => n.type === 'market')) { const b = mid.filter((n) => n.type === 'battle'); pick(b.length ? b : mid).type = 'market'; }
-    if (!mid.some((n) => n.type === 'elite')) { const b = mid.filter((n) => n.type === 'battle'); if (b.length) pick(b).type = 'elite'; }
-    for (const n of nodes) if (n.next.length) n.next = [...new Set(n.next)];
-    return { nodes };
-  },
+  genMap(act) { return genActMap(act); },
   enterNode(id) {
     const run = this.run, n = run.map.nodes[id];
     run.pos = id; run.path.push(id);
@@ -77,6 +43,7 @@ const Game = {
       }
       case 'market': UI.market(after); break;
       case 'haven': UI.haven(after); break;
+      default: enterPlace(n, after);
     }
   },
   afterNode(n) {
@@ -95,9 +62,8 @@ const Game = {
   // ---------------- Battles ----------------
   battle(cfg) {
     this.state = 'play'; UI.hideAll();
-    Audio2.playMusic(cfg.kind === 'boss' || cfg.kind === 'elite' ? 'urgent' : pick(['combat', 'combat2']));
+    Audio2.playMusic(cfg.kind === 'boss' || cfg.kind === 'elite' || cfg.kind === 'bounty' ? 'urgent' : pick(['combat', 'combat2']));
     startBattle(cfg);
-    if (cfg.kind === 'boss') { const A = STORY.acts[cfg.act - 1]; if (C.bossRef) { C.bossRef.name = A.boss.name; C.bossRef.sub = A.boss.title; } }
     $('pausebtn').style.display = 'block';
   },
   onBattleWon() {
@@ -123,6 +89,7 @@ const Game = {
       }));
     }
     flushLevels(() => {
+      if (stageReward(b, earned, () => this.afterNode(run.map.nodes[run.pos]))) return;
       if (b.kind === 'elite') {
         const ups = Player.draft(P, 3, 'rare');
         UI.draft('Elite Destroyed', `Salvage recovered: ◆ ${earned}. Claim a rare prize.`, ups, () => this.afterNode(run.map.nodes[run.pos]), { skipSalt: 25 });
@@ -161,7 +128,7 @@ const Game = {
         UI.panel(`<h2 style="margin-top:20%">The Thread Is Cut</h2><div class="sub">Act ${run.act} · Level ${P.level} · ${P.kills} ships destroyed · ${Object.values(P.ups).reduce((a, b) => a + b, 0)} upgrades · ${P.convActive.length} convergences</div>
           <div class="list">${P.convActive.map((c) => `<div class="li active">★ ${esc(CONVERGENCES.find((x) => x.id === c).name)}</div>`).join('')}</div>
           <div class="row"><button class="btn primary" id="go-again">Rise Again</button><button class="btn" id="go-title">Title</button></div>`, () => {
-          $('go-again').onclick = () => UI.hullSelect();
+          $('go-again').onclick = () => { Game.state = 'title'; UI.hullSelect(); };
           $('go-title').onclick = () => UI.title();
         });
         this.run = null;
@@ -195,14 +162,14 @@ const Game = {
   applyFx(fx, done) {
     const q = [];
     if (fx.salt) { P.salt = Math.max(0, P.salt + fx.salt); UI.toast((fx.salt > 0 ? '+' : '') + fx.salt + ' Veyl-salt', '#ffd36a'); }
-    if (fx.maxHp) { P.base.maxHp = Math.max(20, P.base.maxHp + fx.maxHp); Player.recompute(P); if (fx.maxHp > 0) P.heal(fx.maxHp); UI.toast((fx.maxHp > 0 ? '+' : '') + fx.maxHp + ' max hull', '#e8b35a'); }
+    if (fx.maxHp) { const nb = Math.max(20, P.base.maxHp + fx.maxHp); P.maxHpBonus = (P.maxHpBonus || 0) + (nb - P.base.maxHp); P.base.maxHp = nb; Player.recompute(P); if (fx.maxHp > 0) P.heal(fx.maxHp); UI.toast((fx.maxHp > 0 ? '+' : '') + fx.maxHp + ' max hull', '#e8b35a'); }
     if (fx.hp) { P.hp = Math.max(1, Math.min(P.S.maxHp, P.hp + fx.hp)); UI.toast((fx.hp > 0 ? '+' : '') + fx.hp + ' hull', fx.hp > 0 ? '#8dff9a' : '#ff5a4a'); }
     if (fx.healPct) P.heal(Math.round(P.S.maxHp * fx.healPct));
     if (fx.flag) P.storyFlags[fx.flag] = 1;
     if (fx.curse && !P.curses.includes(fx.curse)) { P.curses.push(fx.curse); Player.recompute(P); UI.toast('Cursed: ' + fx.curse, '#ff5a4a'); }
     if (fx.removeUpgrade) { const lost = Player.removeRandom(P); if (lost) UI.toast('Lost: ' + lost, '#ff5a4a'); }
     if (fx.core) for (let i = 0; i < fx.core; i++) gainCore();
-    if (fx.infuse) { const id = fx.infuse + '_infuse'; if (UPG[id] && (P.ups[id] || 0) < UPG[id].max) { Player.grant(P, id); UI.toast(UPG[id].name, ELEMENTS[fx.infuse].color); } }
+    if (fx.infuse) { const id = fx.infuse + '_infuse'; if (UPG[id] && (P.ups[id] || 0) < UPG[id].max) { Player.grant(P, id); UI.toast(UPG[id].name, ELEMENTS[fx.infuse].color); } else { const u = Player.draft(P, 1)[0]; if (u) { Player.grant(P, u.id); UI.toast('Gained: ' + u.name, '#ffd36a'); } else { P.salt += 40; UI.toast('+40 Veyl-salt', '#ffd36a'); } } }
     if (fx.upgrade) { const u = Player.draft(P, 1, null, fx.upgrade)[0] || Player.draft(P, 1)[0]; if (u) { Player.grant(P, u.id); UI.toast('Gained: ' + u.name, '#ffd36a'); } }
     if (fx.aux) { const opts = Object.keys(AUX).filter((a) => !P.aux.includes(a)); if (P.aux.length < 3 && opts.length) { const a = pick(opts); Player.grant(P, 'aux_' + a); UI.toast('Auxiliary: ' + AUX[a].name, '#9fc4ff'); } else { P.salt += 40; UI.toast('Auxiliary bays full: +40 Veyl-salt', '#ffd36a'); } }
     if (fx.upgradeChoice) q.push((cb) => { const ups = Player.draft(P, 3, null, fx.upgradeChoice); if (ups.length < 3) ups.push(...Player.draft(P, 3 - ups.length, fx.upgradeChoice).filter((u) => !ups.includes(u))); UI.draft('A Rare Gift', 'Choose one.', ups, cb, { reroll: false, skipSalt: 20, regen: null }); });
@@ -227,7 +194,7 @@ const Game = {
   // ---------------- Save / load ----------------
   serialize() {
     if (!this.run || !P) return null;
-    return { v: 1, run: this.run, p: { hullId: P.hullId, weapon: P.weapon, wlevel: P.wlevel, aux: P.aux, upOrder: P.upOrder, hp: P.hp, salt: P.salt, xp: P.xp, level: P.level, xpNext: P.xpNext, kills: P.kills, curses: P.curses, storyFlags: P.storyFlags, overchargeBonus: P.overchargeBonus, lastWordUses: P.lastWordUses } };
+    return { v: 1, run: this.run, p: { hullId: P.hullId, weapon: P.weapon, wlevel: P.wlevel, aux: P.aux, upOrder: P.upOrder, hp: P.hp, salt: P.salt, xp: P.xp, level: P.level, xpNext: P.xpNext, kills: P.kills, curses: P.curses, storyFlags: P.storyFlags, overchargeBonus: P.overchargeBonus, lastWordUses: P.lastWordUses, maxHpBonus: P.maxHpBonus || 0, resolveUsed: !!P.resolveUsed } };
   },
   save() { const d = this.serialize(); if (d) { store.set('vf_run', d); this.hotData = d; } },
   hasSave() { return !!(store.get('vf_run', null) || this.hotData); },
@@ -237,7 +204,7 @@ const Game = {
     if (!d || !HULLS[d.p.hullId]) return false;
     P = Player.create(d.p.hullId);
     const s = d.p;
-    Object.assign(P, { weapon: s.weapon, wlevel: s.wlevel, salt: s.salt, xp: s.xp, level: s.level, xpNext: s.xpNext, kills: s.kills, curses: s.curses || [], storyFlags: s.storyFlags || {}, overchargeBonus: s.overchargeBonus || 0, lastWordUses: s.lastWordUses || 0 });
+    Object.assign(P, { weapon: s.weapon, wlevel: s.wlevel, salt: s.salt, xp: s.xp, level: s.level, xpNext: s.xpNext, kills: s.kills, curses: s.curses || [], storyFlags: s.storyFlags || {}, overchargeBonus: s.overchargeBonus || 0, lastWordUses: s.lastWordUses || 0, maxHpBonus: s.maxHpBonus || 0, resolveUsed: !!s.resolveUsed });
     P.upOrder = (s.upOrder || []).filter((id) => UPG[id]);
     P.ups = {}; for (const id of P.upOrder) P.ups[id] = (P.ups[id] || 0) + 1;
     P.aux = s.aux || [];
@@ -255,8 +222,9 @@ function frame(now) {
   try {
     if (Game.state === 'play') {
       if (Game.pendingLevels > 0 && !C.done) Game.levelUpDuringPlay();
+      else if (C.hitstop > 0) C.hitstop -= dt;
       else { for (let i = 0, n = window.__speed || 1; i < n && Game.state === 'play' && C.battle; i++) stepCombat(dt); }
-      if (C.battle || Game.state === 'play') drawCombat(dt);
+      if (C.battle || Game.state === 'play') drawCombat(C.hitstop > 0 ? 0 : dt);
       else drawScene(dt, Game.run ? Game.run.act : 0);
     } else if ((Game.state === 'draft' || Game.state === 'pause') && C.battle) {
       drawCombat(0);
@@ -265,9 +233,10 @@ function frame(now) {
       for (const f of C.fx) f.t -= dt;
     } else {
       const act = Game.run ? Game.run.act : 0;
-      const menu = Game.state === 'title' || Game.state === 'boot';
-      drawScene(dt, act, { ships: menu, px: menu ? W * 0.72 : W * 0.8, py: menu ? H * 0.24 : H * 0.16, planetSize: menu ? 620 : 420 });
+      const menu = Game.state === 'title' || Game.state === 'boot' || Game.state === 'hull';
+      drawScene(dt, act, { ships: menu, dim: !menu });
     }
+    present();
   } catch (err) { console.error(err); }
   requestAnimationFrame(frame);
 }
