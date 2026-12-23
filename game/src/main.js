@@ -22,7 +22,7 @@ const chk = () => { const k = innerWidth + 'x' + innerHeight + 'x' + q + 'x' + P
 let slow = 0, last = 0; function watch(now) { const dt = now - last; last = now; if (dt > 0 && dt < 200) { slow = slow * 0.97 + (dt > 21 ? 1 : 0) * 0.03; if (slow > 0.55 && q > 0.55) { q -= 0.15; slow = 0; } } }
 // ---- biomes
 const ACTS = { 0: ['title'], 1: ['dunes', 'dunes', 'graveyard'], 2: ['basalt', 'basalt', 'glass'], 3: ['salt', 'salt', 'city'] }, BY = { storm: 'storm', asteroid: 'debris', derelict: 'graveyard', rift: 'rift', minefield: 'minefield', convoy: 'city', hunter: 'graveyard', arena: 'city', siege: 'dunes' };
-let biome = null, sky = null, bRef = null; function setBiome(b) { if (b === biome) return; biome = b; world.set(b, Math.random() * 1000 | 0); sky = skyFor(b) || {}; if (sky.shadowGround) ink.u.shG.value.set(...sky.shadowGround); if (sky.shadowObject) ink.u.shO.value.set(...sky.shadowObject); }
+let biome = null, sky = null, bRef = null; function setBiome(b, fresh = false) { if (b === biome && !fresh) return; biome = b; fleet.noShade = b === 'rift'; world.set(b, Math.random() * 1000 | 0); sky = skyFor(b) || {}; if (sky.shadowGround) ink.u.shG.value.set(...sky.shadowGround); if (sky.shadowObject) ink.u.shO.value.set(...sky.shadowObject); }
 const lsr = (h) => { const c = new T.Color(h).convertLinearToSRGB(); return [c.r, c.g, c.b]; };
 // ---- entities
 const HULLSZ = { kestrel: 84, strider: 82, bulwark: 98, wraith: 94 }, T4 = (h, a) => [...lsr(h), a], TURNED = T4('#7dff9a', .55), ICE = T4('#c8f2ff', .6), STASIS = T4('#a9a6ff', .55), RAGE = T4('#ff4a24', .28), GHOST = T4('#d9b8ff', .45), WARD = T4('#7fd4f5', .34), WARDHIT = T4('#e8fbff', .62), SHUT = T4('#ffe9a8', .5), HOLO = T4('#6fd0f5', .62);
@@ -80,7 +80,7 @@ function render() { R.setRenderTarget(rt); const c = sky && sky.clear || [0.86, 
 function begin(dt) { chk(); clock += dt; ink.u.t.value = clock; over.begin(clock); fleet.begin(); rocks.begin(); const g = document.getElementById('game').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.setTransform(DPR, 0, 0, DPR, 0, 0); return g; }
 window.drawCombat = (dt) => {
   watch(performance.now()); const g = begin(dt), b = C.battle, t = clock;
-  if (b && b !== bRef) { bRef = b; const l = b.kind === 'boss' ? [['dunes', 'basalt', 'salt'][b.act - 1]] : BY[b.stage] ? [BY[b.stage]] : ACTS[b.act] || ACTS[1]; b.biome = b.biome || l[Math.random() * l.length | 0]; setBiome(b.biome); for (const w of ['pk_xp', 'pk_salt', 'pk_heal', 'pk_core', 'missile', 'p_' + P.hullId]) fleet.want(w); }
+  if (b && b !== bRef) { bRef = b; const l = b.kind === 'boss' ? [['dunes', 'basalt', 'salt'][b.act - 1]] : BY[b.stage] ? [BY[b.stage]] : ACTS[b.act] || ACTS[1]; b.biome = b.biome || l[Math.random() * l.length | 0]; setBiome(b.biome, true); for (const w of ['pk_xp', 'pk_salt', 'pk_heal', 'pk_core', 'missile', 'p_' + P.hullId]) fleet.want(w); }
   const sp = (C.bossRef ? 9 : 15) * (P.surging > 0 && C.sfx && C.sfx.id === 'strider' ? 0.4 : 1); world.update(dt, sp * dt, { x: wx(P.x), z: wz(P.y) });
   // camera: leans with the ship, jolts with hits
   const s = Math.min(1.1, (C.shake || 0) / 16) * FEEL.shake; cam.position.set(home.x + (P.x - 270) * 0.012 + (Math.random() - 0.5) * s * 2, home.y, home.z + (Math.random() - 0.5) * s * 2); cam.updateMatrixWorld(true);

@@ -11,7 +11,7 @@ void main(){ vec3 N=normalize(n); vec3 V=normalize(cameraPosition-w); if(dot(N,V
  if(k>.5&&k<2.5) col+=vec3(1.,.95,.8)*step(.45,pow(max(dot(reflect(-L,N),V),0.),k>1.5?60.:24.))*.5;
  float rim=pow(1.-max(dot(N,V),0.),3.); col=mix(col,vT.rgb,vT.a); col=mix(col,vec3(1.,.98,.9),vF); oC=vec4(col,(k>3.5||vF>.5)?2.:l+rim*.12); oN=vec4(N*.5+.5,vI); }`;
 export const shipMat = mat3({ uniforms: { L: { value: SUN } }, vertexShader: VS, fragmentShader: FS, side: T.DoubleSide });
-const shadeMat = mat3({ uniforms: { L: { value: SUN } }, transparent: true, depthWrite: false, blending: T.CustomBlending, blendEquation: T.MinEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor,
+const shadeMat = mat3({ uniforms: { L: { value: SUN } }, transparent: true, depthWrite: false, depthTest: false, blending: T.CustomBlending, blendEquation: T.MinEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor,
   vertexShader: `uniform vec3 L; void main(){ vec4 p=modelMatrix*instanceMatrix*vec4(position,1.); float k=(p.y-(${GROUND}.))/L.y; p.xyz-=L*k; gl_Position=projectionMatrix*viewMatrix*p; }`,
   fragmentShader: `precision highp float; ${OUT} void main(){ oC=vec4(1.,1.,1.,.13); oN=vec4(1.); }` });
 let nid = 0.25; const step = () => (nid = nid > 0.94 ? 0.25 : nid + 0.0113);
@@ -49,7 +49,7 @@ export class Fleet {
     M.top = (x, z) => { const key = (x * 40 | 0) + ',' + (z * 40 | 0); if (key in M.tops) return M.tops[key]; let h = 0; for (const [a, b] of M.pts) { const ox = b.elements[12], oy = b.elements[13], oz = b.elements[14]; for (let i = 0; i < a.length; i += 3) if (Math.abs(a[i] + ox - x) < 0.05 && Math.abs(a[i + 2] + oz - z) < 0.05 && a[i + 1] + oy > h) h = a[i + 1] + oy; } return (M.tops[key] = h); };
   }
   begin() { for (const k in this.models) { const M = this.models[k]; if (M.nodes) for (const n of M.nodes) n.b.begin(); } }
-  end() { for (const k in this.models) { const M = this.models[k]; if (M.nodes) for (const n of M.nodes) n.b.end(); } }
+  end() { for (const k in this.models) { const M = this.models[k]; if (M.nodes) for (const n of M.nodes) { n.b.end(); if (n.b.s) n.b.s.visible = !this.noShade; } } }
   // mtx: world transform of a unit-length ship. t drives spinners and wings, beat = wing speed.
   put(name, mtx, t = 0, flash = 0, tint = null, beat = 7, open = 0, amp = 0.22) {
     const M = this.models[name]; if (!M) { this.want(name); return false; } if (!M.nodes) return !M.missing && false;

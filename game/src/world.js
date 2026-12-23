@@ -6,8 +6,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { SUN, OUT, mat3 } from './ink.js';
 import { BIOMES } from './world_biomes.js';
 
-export const P = 480, HW = 48; // loop length and half width of the land, in world units
-const TX = 768, TZ = 3072, Y0 = -30, Z0 = -112, Z1 = 84, CX = 0.75, CZ = 0.8; // textures, reference height, visible z range, mesh cells
+export const P = 480; // loop length in world units
+let HW = 48, TX = 768, CX = 0.75; // half width of the land; landscape screens get a wider strip (see fitWidth)
+const TZ = 3072, Y0 = -30, Z0 = -128, Z1 = 90, CZ = 0.8; // textures, reference height, visible z range, mesh cell
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return new T.Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
 const glc = (h) => { const v = hex(h); return `vec3(${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)})`; };
 export function rng(seed) { let a = (seed * 2654435761) >>> 0 || 1; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -115,19 +116,25 @@ const rtO = (count, f, type = T.HalfFloatType) => ({ count, type, format: T.RGBA
 export class World {
   constructor(scene, renderer, opt = {}) {
     this.R = renderer; this.base = opt.base || 'assets/models/'; this.group = new T.Group(); this.group.visible = false; scene.add(this.group); this.nt = noiseTex(); this.mats = {}; this.time = 0; this.scroll = 0; this.props = []; this.token = 0;
-    this.rtH = null; this.rtA = new T.WebGLRenderTarget(TX, TZ, rtO(1, T.LinearFilter)); this.rtB = null; this.rtS = new T.WebGLRenderTarget(TX, TZ, rtO(1, T.NearestFilter));
-    this.rtH = new T.WebGLRenderTarget(TX, TZ, rtO(2, T.NearestFilter)); this.rtH.textures[1].minFilter = this.rtH.textures[1].magFilter = T.LinearFilter;
     this.qs = new T.Scene(); this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs.add(this.quad); this.qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.mesh = new T.Mesh(new T.BufferGeometry(), null); this.veil = new T.Mesh(new T.BufferGeometry(), null); this.veil.visible = false; for (const [m, o] of [[this.mesh, -1], [this.veil, -0.5]]) { m.frustumCulled = false; m.renderOrder = o; this.group.add(m); }
+    this.u = { s: { value: 0 }, t: { value: 0 }, A: { value: null }, B: { value: null }, SH: { value: null }, NT: { value: this.nt }, L: { value: SUN } }; this.fitWidth();
+  }
+  // Portrait needs 96 units of land; a landscape window shows far more, so it gets a strip 240 wide. Checked on every set().
+  fitWidth() {
+    const c = this.R.domElement, wide = c.width > c.height * 0.8; if (this.wide === wide) return; this.wide = wide; HW = wide ? 120 : 48; TX = wide ? 1920 : 768; CX = wide ? 1.3 : 0.75; this.mats = {};
+    for (const k of ['rtH', 'rtA', 'rtS', 'rtC']) if (this[k]) { this[k].dispose(); this[k] = null; } this.rtA = new T.WebGLRenderTarget(TX, TZ, rtO(1, T.LinearFilter)); this.rtS = new T.WebGLRenderTarget(TX, TZ, rtO(1, T.NearestFilter));
+    this.rtH = new T.WebGLRenderTarget(TX, TZ, rtO(2, T.NearestFilter)); this.rtH.textures[1].minFilter = this.rtH.textures[1].magFilter = T.LinearFilter; this.u.A.value = this.rtA.texture; this.u.B.value = this.rtH.textures[1]; this.u.SH.value = this.rtS.texture;
     const nx = Math.round(2 * HW / CX), nz = Math.round((Z1 - Z0) / CZ), g = new T.PlaneGeometry(2 * HW, nz * CZ, nx, nz).rotateX(-Math.PI / 2); g.translate(0, 0, Z0 + nz * CZ / 2); g.deleteAttribute('normal'); g.deleteAttribute('uv');
-    this.mesh = new T.Mesh(g, null); this.mesh.frustumCulled = false; this.mesh.renderOrder = -1; this.group.add(this.mesh); this.veil = new T.Mesh(new T.PlaneGeometry(2 * HW, Z1 - Z0).rotateX(-Math.PI / 2).translate(0, 0, (Z0 + Z1) / 2), null); this.veil.frustumCulled = false; this.veil.renderOrder = -0.5; this.veil.visible = false; this.group.add(this.veil); this.u = { s: { value: 0 }, t: { value: 0 }, A: { value: this.rtA.texture }, B: { value: this.rtH.textures[1] }, SH: { value: this.rtS.texture }, NT: { value: this.nt }, L: { value: SUN } };
+    this.mesh.geometry.dispose(); this.mesh.geometry = g; this.veil.geometry.dispose(); this.veil.geometry = new T.PlaneGeometry(2 * HW, Z1 - Z0).rotateX(-Math.PI / 2).translate(0, 0, (Z0 + Z1) / 2);
     // flattens props along the sun and keeps the highest point: one map gives crisp cast shadows on land and on the props themselves
-    this.castM = mat3({ depthTest: false, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true, uniforms: { L: { value: SUN } }, vertexShader: `uniform vec3 L; out float y; void main(){ vec4 p=instanceMatrix*vec4(position,1.); y=p.y-(${Y0}.); vec2 q=p.xz-L.xz/L.y*y; gl_Position=vec4(q.x/${HW}.,q.y/${P / 2}.-1.,0.,1.); }`, fragmentShader: `precision highp float; in float y; layout(location=0) out vec4 o; void main(){ o=vec4(y,0.,0.,1.); }` });
+    if (this.castM) this.castM.dispose(); this.castM = mat3({ depthTest: false, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true, uniforms: { L: { value: SUN } }, vertexShader: `uniform vec3 L; out float y; void main(){ vec4 p=instanceMatrix*vec4(position,1.); y=p.y-(${Y0}.); vec2 q=p.xz-L.xz/L.y*y; gl_Position=vec4(q.x/${HW}.,q.y/${P / 2}.-1.,0.,1.); }`, fragmentShader: `precision highp float; in float y; layout(location=0) out vec4 o; void main(){ o=vec4(y,0.,0.,1.); }` });
   }
   // Call behind a transition: loads this biome's props, paints the land, then swaps. Resolves when it is on screen.
   async set(biome, seed = 1) {
     const k = ++this.token, b = BIOMES[biome] || BIOMES.dunes; this.biome = biome; const r = rng(seed * 31 + 7), geo = {};
     await Promise.all([...new Set(Object.keys(b.props || {}))].map(async (n) => { try { geo[n] = await getProp(this.base + 'prop_' + (b.props[n].model || n) + '.glb'); } catch (e) { geo[n] = null; } }));
-    if (k !== this.token) return; const W = this.layout(b, r, geo); this.paint(b, seed, W); this.b = b; this.group.visible = true; this.update(0, this.scroll);
+    if (k !== this.token) return; this.fitWidth(); const W = this.layout(b, r, geo); this.paint(b, seed, W); this.b = b; this.group.visible = true; this.scroll = r() * P; this.update(0, 0);
   }
   get palette() { return skyFor(this.biome); }
   layout(b, r, geo) {
@@ -136,7 +143,7 @@ export class World {
     const rx = (z, j) => { const a = rivers[j], w = 6.2831853 * z / P; return a[0] + a[1] * Math.sin(w * a[4] + a[2]) + a[3] * Math.sin(w * a[5] + a[6]) + a[7] * Math.sin(w * (a[5] * 2 + 1) + a[2] * 3); };
     const items = [], stamps = [], taken = [];
     const dz = (a, c) => { const d = a - c; return Math.abs(d - P * Math.round(d / P)); };
-    const L = { r, rx, P, items, stamps,
+    const L = { r, rx, P, HW, k: HW / 48, m: r() < 0.5 ? -1 : 1, items, stamps,
       free: (x, z, rad) => taken.every(([a, c, q]) => Math.hypot(a - x, dz(z, c)) > rad + q), take: (x, z, rad) => taken.push([x, z, rad]),
       put: (name, x, z, o = {}) => { z = ((z % P) + P) % P; items.push({ name, x, z, y: o.y ?? null, s: o.s || 1, ry: o.ry ?? 0, rx: o.rx || 0, rz: o.rz || 0, sink: o.sink || 0, bob: o.bob || 0, spin: o.spin || 0, sy: o.sy || 1, sx: o.sx || 1, sz: o.sz || 1 }); if (o.rad) taken.push([x, z, o.rad]); if (o.mound) stamps.push([x, z, o.mr || (o.rad || 6), o.mound, 0, r()]); if (o.flat !== undefined) stamps.push([x, z, o.rad || 8, o.flat, 1, 0]); },
       stamp: (x, z, rad, h, type = 0) => stamps.push([x, ((z % P) + P) % P, rad, h, type, r()]) };
@@ -156,14 +163,14 @@ export class World {
   }
   // Heights are needed on the CPU to stand props on the land: read back a coarse copy.
   heights() {
-    if (!this.rtC) { this.rtC = new T.WebGLRenderTarget(96, 480, rtO(1, T.NearestFilter, T.UnsignedByteType)); this.cpM = mat3({ depthTest: false, depthWrite: false, uniforms: { H: { value: null } }, vertexShader: VQ, fragmentShader: `precision highp float; in vec2 u; uniform sampler2D H; layout(location=0) out vec4 o; void main(){ vec2 v=texture(H,u).xy; float h=clamp((v.x+v.y+40.)/80.,0.,.9999)*255.; o=vec4(floor(h)/255.,fract(h),0.,1.); }` }); }
-    this.cpM.uniforms.H.value = this.rtH.textures[0]; this.pass(this.cpM, this.rtC); const d = new Uint8Array(96 * 480 * 4); this.R.readRenderTargetPixels(this.rtC, 0, 0, 96, 480, d);
-    return (x, z) => { const i = Math.max(0, Math.min(95, Math.floor(x + HW))), j = ((Math.floor(z) % P) + P) % P, k = (j * 96 + i) * 4; return (d[k] + d[k + 1] / 255) / 255 * 80 - 40 + Y0; };
+    if (!this.rtC) { this.rtC = new T.WebGLRenderTarget(2 * HW, 480, rtO(1, T.NearestFilter, T.UnsignedByteType)); this.cpM = mat3({ depthTest: false, depthWrite: false, uniforms: { H: { value: null } }, vertexShader: VQ, fragmentShader: `precision highp float; in vec2 u; uniform sampler2D H; layout(location=0) out vec4 o; void main(){ vec2 v=texture(H,u).xy; float h=clamp((v.x+v.y+40.)/80.,0.,.9999)*255.; o=vec4(floor(h)/255.,fract(h),0.,1.); }` }); }
+    this.cpM.uniforms.H.value = this.rtH.textures[0]; this.pass(this.cpM, this.rtC); const d = new Uint8Array(2 * HW * 480 * 4); this.R.readRenderTargetPixels(this.rtC, 0, 0, 2 * HW, 480, d);
+    return (x, z) => { const i = Math.max(0, Math.min(2 * HW - 1, Math.floor(x + HW))), j = ((Math.floor(z) % P) + P) % P, k = (j * 2 * HW + i) * 4; return (d[k] + d[k + 1] / 255) / 255 * 80 - 40 + Y0; };
   }
   build(b, W) {
     for (const p of this.props) { this.group.remove(p.mesh); p.mesh.geometry.dispose(); p.mesh.dispose(); } this.props = []; const hAt = this.heights(); this.hAt = hAt; this.stats = { terrain: this.mesh.geometry.index.count / 3, props: 0, calls: 1 };
     const by = {}; for (const i of W.items) (by[i.name] = by[i.name] || []).push(i);
-    for (const n in by) { const def = b.props[n], G = def.make ? def.make() : W.geo[n]; if (!G) continue; const its = by[n].sort((a, c) => a.z - c.z), cnt = G.slot.length, col = new Float32Array(cnt * 3), pal = G.mats.map((m) => hex((def.col && def.col[m]) || b.mat[m] || DEF[m] || '#ff00ff')); for (let i = 0; i < cnt; i++) { const c = pal[G.slot[i]]; col[i * 3] = c.x; col[i * 3 + 1] = c.y; col[i * 3 + 2] = c.z; }
+    for (const n in by) { const def = b.props[n], G = def.make ? def.make() : W.geo[n]; if (!G) continue; const its = by[n].sort((a, c) => a.z - c.z), cnt = G.slot.length, col = new Float32Array(cnt * 3), pal = G.mats.map((m) => hex((def.col && def.col[m]) || b.mat[m] || DEF[m] || b.mat.rock || '#b5694a')); for (let i = 0; i < cnt; i++) { const c = pal[G.slot[i]]; col[i * 3] = c.x; col[i * 3 + 1] = c.y; col[i * 3 + 2] = c.z; }
       const g = new T.BufferGeometry(); for (const k of ['position', 'normal', 'aI']) g.setAttribute(k, G.g.attributes[k]); g.setAttribute('aC', new T.BufferAttribute(col, 3)); const rcv = !def.float;
       const m = mat3({ uniforms: { ...this.u, rcv: { value: rcv ? 1 : 0 }, dust: { value: hex(def.dust || b.dust || '#e6b06e') }, dusty: { value: def.dusty ?? b.dusty ?? 0.8 }, haze: { value: hex(b.haze || '#e6b06e') }, hz0: { value: b.hz0 ?? -99 }, hz1: { value: b.hz1 ?? 10 } }, vertexShader: VP, fragmentShader: FP, side: T.DoubleSide });
       const cap = its.length, mesh = new T.InstancedMesh(g, m, cap); mesh.frustumCulled = false; mesh.renderOrder = -1; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); this.group.add(mesh);
@@ -171,9 +178,9 @@ export class World {
       const p = { mesh, base, cast: def.shadow !== false, capS: cap * 2, tris: G.tris, moving: its.some((i) => i.bob || i.spin), fill: () => { const a = []; for (const q of base) { a.push(q.m); for (const [t, d] of [[q.i.z < 60, P], [q.i.z > P - 60, -P]]) if (t) { const c = q.m.clone(); c.elements[14] += d; a.push(c); } } p.nCast = a.length; const f = new Float32Array(a.length * 16); a.forEach((c, i) => c.toArray(f, i * 16)); p.castMtx = new T.InstancedBufferAttribute(f, 16); } };
       this.props.push(p); this.stats.calls++; this.stats.props += G.tris * cap; }
   }
-  // scroll = total distance flown, in world units (any size). focus.x leans the land slightly against the player's drift.
-  update(dt, scroll = this.scroll, focus) {
-    this.time += dt; this.scroll = scroll; if (!this.group.visible) return; const s = ((scroll % P) + P) % P; this.u.s.value = s; this.u.t.value = this.time; if (focus) this.group.position.x = -(focus.x || 0) * 0.05; let live = 0; const t = this.time;
+  // fly = distance flown since the last call, in world units. focus.x leans the land slightly against the player's drift.
+  update(dt, fly = 0, focus) {
+    this.time += dt; this.scroll = (((this.scroll + fly) % P) + P) % P; if (!this.group.visible) return; const s = this.scroll; this.u.s.value = s; this.u.t.value = this.time; if (focus) this.group.position.x = -(focus.x || 0) * 0.05; let live = 0; const t = this.time;
     for (const p of this.props) { let n = 0; const A = p.mesh.instanceMatrix.array; for (const q of p.base) { let z = q.i.z + s; z -= P * Math.floor((z - Z0 + q.rad + 6) / P); if (z > Z1 + q.rad) continue; // wraps far above the screen
         const o = n * 16; if (p.moving) { MM.copy(q.m); if (q.i.spin) MM.multiply(RR.makeRotationFromEuler(EE.set(t * q.i.spin * 0.6, t * q.i.spin, 0))); MM.toArray(A, o); A[o + 13] = q.y + Math.sin(t * 0.7 + q.i.x) * q.i.bob; } else q.m.toArray(A, o); A[o + 14] = z; n++; }
       p.mesh.count = n; p.mesh.visible = n > 0; live += n * p.tris; if (n) { p.mesh.instanceMatrix.clearUpdateRanges(); p.mesh.instanceMatrix.addUpdateRange(0, n * 16); p.mesh.instanceMatrix.needsUpdate = true; } }
@@ -183,5 +190,5 @@ export class World {
 const MM = new T.Matrix4(), RR = new T.Matrix4(), EE = new T.Euler();
 const DEF = { pale2: '#d9c096', cloth2: '#3f7f86', iron: '#5c5260', iron2: '#7a6f7c',  rock: '#b5694a', rock2: '#cf8a5f', rock3: '#8e4b3d', pale: '#efdcb4', dark: '#4a3b46', cloth: '#2f8f8a', rust: '#b5502c', brass: '#d8a94c', bone: '#eadfc4', hot: '#ffb35c', glow: '#c8ffa0', glass: '#a9cfc4', glass2: '#d4ecdc' };
 // Colours other parts need: clear colour, shadow tints for makeInk (shG ground, shO objects), ink, and the biome's main hues.
-export function skyFor(biome) { const b = BIOMES[biome] || BIOMES.dunes; const c = (h) => { const v = hex(h); return new T.Color(v.x, v.y, v.z); }; return { sky: c(b.sky), shG: new T.Color(...b.shG), shO: new T.Color(...(b.shO || [0.42, 0.38, 0.58])), ink: c(b.inkPost || '#1a1117'), accent: b.accent, pal: b.pal }; }
+export function skyFor(biome) { const b = BIOMES[biome] || BIOMES.dunes; const c = (h) => { const v = hex(h); return new T.Color(v.x, v.y, v.z); }; return { sky: c(b.sky), clear: c(b.sky).toArray(), shadowGround: b.shG, shadowObject: b.shO || [0.42, 0.38, 0.58], shG: new T.Color(...b.shG), shO: new T.Color(...(b.shO || [0.42, 0.38, 0.58])), ink: c(b.inkPost || '#1a1117'), accent: b.accent, pal: b.pal }; }
 export const BIOME_NAMES = Object.keys(BIOMES);
