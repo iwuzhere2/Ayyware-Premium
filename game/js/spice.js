@@ -234,25 +234,3 @@ function spiceUpdate(dt) { surgeUpdate(dt); chainUpdate(dt); boonUpdate(dt); ner
 function oathState(b) { const O = b.oath && OATHS[b.oath]; if (!O) return null; return O.fail && O.fail(b) ? 'broken' : O.ok(b) ? 'kept' : 'open'; }
 
 // ---------- HUD layer (native units, called from drawHUD) ----------
-function drawSpiceHUD(g) {
-  const b = C.battle; if (!b) return;
-  if (C.chain >= 4) {
-    const t = C.tier || 0, col = ['#d8c8a4', '#f3e6c8', '#ffd36a', '#ff9b3a', '#ff5a3a'][t];
-    const x = PX.fx + FW - 7, y = PX.fy + (PX.overlay ? 70 : 62), next = WRATH[t + 1];
-    pText(g, C.chain + '×', x, y, col, 17 + t * 2, 'right', FONT_HEAD);
-    if (t) pText(g, WRATH_NAME[t], x, y + 11, col, 8.5, 'right', FONT_HEAD);
-    const w = 40, f = clamp(C.chainT / 3.4, 0, 1); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x - w, y + 15, w, 2); g.fillStyle = col; g.fillRect(x - w * f, y + 15, w * f, 2);
-  }
-  if (P.boon) { const B = BOONS[P.boon.id], x = PX.fx + 7, y = PX.fy + (PX.overlay ? 70 : 62); pText(g, B.name, x, y, B.color, 10, 'left', FONT_HEAD); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x, y + 4, 46, 2); g.fillStyle = B.color; g.fillRect(x, y + 4, 46 * P.boon.t / P.boon.t0, 2); }
-  const O = b.oath && OATHS[b.oath];
-  if (O && !C.done) { const st = oathState(b); pText(g, O.name + ': ' + O.show(b), PX.fx + 7, PX.fy + (PX.overlay ? 86 : 78), st === 'broken' ? '#a08a80' : st === 'kept' ? '#ffd98a' : '#d8c8a4', 9.5, 'left'); }
-}
-// World-space layer for ghosts, twin shadow and champion marks (540x960 units)
-function drawSpiceWorld() {
-  if (P.surging > 0 && C.sfx) {
-    if (C.sfx.id === 'kestrel') for (const g of C.sfx.ghosts) { glowAt(g.x, g.y, 62, '#3fb4e6', 0.55); Sprites.draw(hullSprite('kestrel'), g.x, g.y, 78, 0, 0, 0.6); glowAt(g.x, g.y + 40, 26, '#9ad8ff', 0.8); }
-    else if (C.sfx.id === 'bulwark') { glowAt(P.x, P.y, 96, '#ffb347', 0.35 + 0.1 * Math.sin(C.t * 30)); ctx.strokeStyle = 'rgba(255,208,138,.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.x, P.y, 72, 0, TAU); ctx.stroke(); }
-    else if (C.sfx.id === 'strider') { ctx.fillStyle = 'rgba(226,160,70,.10)'; ctx.fillRect(0, 0, W, H); glowAt(P.x, P.y, 110, '#ffd08a', 0.35); }
-  }
-  if (P.boon && P.boon.id === 'twin') { glowAt(P.twinX, P.y, 50, '#3fb4e6', 0.5); Sprites.draw(hullSprite(P.hullId), P.twinX, P.y, 76, 0, 0, 0.6); }
-}

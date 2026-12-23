@@ -46,6 +46,8 @@ function enemy(e, t, dt) {
     const q = size * 5.4, n = 16; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + t * 0.5, k = q * (1.05 + 0.08 * Math.sin(t * 9 + i * 2)); over.put(K.SPEED, x + Math.sin(a) * k, y - Math.cos(a) * k * 0.9, 3, size * 0.75, a, i % 2 ? '#1a1117' : '#ffc648'); }
   } else if (big && e.open > 0) { const k = 1 + 0.06 * Math.sin(t * 12); over.put(K.TARGET, x, y, e.r * 0.85 * k, e.r * 0.85 * k, t, '#ffc648', 1, 0); }
   if (e.grav && !(e.broken > 0)) for (let i = 0; i < 18; i++) { const a = i * 2.4 + (i % 3) * 0.3, u = (t * 0.7 + i * 0.137) % 1, k = 90 + 330 * (e.grav > 0 ? 1 - u : u); over.put(K.SPEED, x + Math.sin(a) * k, y - Math.cos(a) * k, 2.4, 26, a, e.grav > 0 ? '#5b2f8f' : '#f3e6cb', Math.sin(u * 3.14)); }
+  if (e.leader && !big && !(e.mode === 'path' && e.y < 0)) { const q = e.r * 1.5; for (const d of [-1, 1]) over.put(K.SHARD, x + d * 9, y - q, 8, 11, d * 0.6, '#ffc648'); }
+  if (e.tell > 0 && !big) { const k = 1 + 0.25 * Math.sin(t * 40); over.put(K.STAR, x, y + e.r * 0.6, e.r * 0.5 * k, e.r * 0.5 * k, t * 6, '#ffe9a8', 1, 0, 0.35); }
   if (e.champ) { const c = CHAMPS[e.champ].color; over.put(K.RING, x, y, size * 6.2, size * 6.2, t, c, 1, 0, 0.07); }
   if (e.shieldHp > 0 && !big) { const r = big && e.vis ? e.vis * 0.53 : e.r * 1.45; over.put(K.BUBBLE, x, y, r, big ? r * 0.8 : r, 0, e.shieldFlash > 0 ? '#ffffff' : '#8fdcf5', 0.45 + 0.5 * e.shieldHp / e.shieldMax); }
   let ix = x - 14; for (const el of ELEMENT_IDS) if (window.stAct ? stAct(e, el) : false) { over.put(K.DOT, ix, y - e.r - 14, 6, 6, 0, ELEMENTS[el].color); ix += 13; }

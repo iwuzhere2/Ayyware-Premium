@@ -440,8 +440,9 @@ Ink.watch($('frame'));
 const CREDITS = [
   ['Drawing', 'Ships, people, places, map, emblems and lettering drawn for this game', 'Original'],
   ['Type', 'Based on Chela One (LatinoType), Shantell Sans (Shantell Martin, Arrow Type) and Londrina Solid (Marcelo Magalhães)', 'SIL Open Font License'],
-  ['Music', 'srg774: Dark Sci-Fi Audio Pack; space shooter loop; ansimuz: Warped Space Shooter', 'CC0, opengameart.org'],
-  ['Sound effects', 'rubberduck: 60 CC0 Sci-Fi SFX; ansimuz: Warped Space Shooter', 'CC0, opengameart.org'],
+  ['Music and sound', 'Composed and synthesised for this game', 'Original'],
+  ['Portraits', 'Posed on the MakeHuman base mesh, then drawn for this game', 'CC0, makehumancommunity.org'],
+  ['Engine', 'three.js by the three.js authors', 'MIT License'],
 ];
 // Run a drawing function against another 2D context (for previews).
 function swapCtx(g, fn) { const old = ctx; try { ctxRef.set(g); fn(); } finally { ctxRef.set(old); } }

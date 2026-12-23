@@ -88,6 +88,8 @@ const Game = {
     C.battle = null;
     if (P.S.flags.interest) { const g = Math.min(40, Math.round(P.salt * 0.1)); if (g > 0) { P.salt += g; UI.toast('Guild interest +◆' + g, '#ffd36a'); } }
     if (P.S.flags.resolveeach) P.resolveUsed = false;
+    const D = DIFFS.indexOf(diff()), mend = b.kind === 'boss' ? 0 : [0.16, run.act === 1 ? 0.13 : 0.09, 0][D] || 0; // the crew patches what it can between fights
+    if (mend && P.hp < P.S.maxHp) { const h0 = P.hp; P.heal(P.S.maxHp * mend); if (P.hp - h0 >= 1) UI.toast('Crew repairs +' + Math.round(P.hp - h0) + ' hull', '#8dd6a0'); }
     const earned = P.salt - b.salt0;
     const kept = oathState(b) === 'kept'; if (b.oath) SX('play', kept ? 'oath_kept' : 'oath_broken'); if (b.oath && !kept) UI.toast(OATHS[b.oath].name + ' broken', '#a08a80');
     const finish = () => { const nd = run.map.nodes[run.pos], end = () => this.afterNode(nd); if (cond('ironlaw') && b.kind === 'elite' && b.stage !== 'hunter') { run.keys = (run.keys || 0) + 1; UI.toast('Vault Key taken from the wreck', '#ffe08a'); } if (!kept) return end(); P.salt += 35; UI.draft('Oath Kept', OATHS[b.oath].name + '. ◆ 35, and something for your honour.', Player.draft(P, 3, 'rare'), end, { skipSalt: 20 }); };

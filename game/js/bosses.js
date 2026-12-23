@@ -408,7 +408,7 @@ function specialistFire(e) {
   const act = C.battle.act;
   switch (e.type) {
     case 'lancer': ray({ src: e, x: e.x, y: e.y, oy: 20, ang: aimAt(e), w: 12, warn: 1.25, t: 1.75, track: 1.5 }); return true;
-    case 'warder': { let n = 0; for (const o of C.enemies) if (o !== e && !o.dead && !o.part && !o.elite && o.delay <= 0 && o.shieldHp <= 0 && dist2(o, e) < 190 * 190 && n < 4) { n++; o.shieldHp = o.shieldMax = Math.max(o.maxHp * 0.6, 8); C.bolts.push({ pts: [{ x: e.x, y: e.y }, { x: o.x, y: o.y }], t: 0.18, color: '#ffd36a' }); } if (!n) eShoot(e, aimAt(e), 240, 3, 0.4); return true; }
+    case 'warder': { let n = 0; for (const o of C.enemies) if (o !== e && o.type !== 'warder' && (o.wards || 0) < 3 && !o.dead && !o.part && !o.elite && o.delay <= 0 && o.shieldHp <= 0 && dist2(o, e) < 190 * 190 && n < 4) { n++; o.wards = (o.wards || 0) + 1; o.shieldHp = o.shieldMax = Math.max(o.maxHp * 0.6, 8); C.bolts.push({ pts: [{ x: e.x, y: e.y }, { x: o.x, y: o.y }], t: 0.18, color: '#ffd36a' }); } if (!n) eShoot(e, aimAt(e), 240, 3, 0.4); return true; }
     case 'sapper': spawnMine(e.x, e.y + 20, rand(70, 110)); if (act > 1) spawnMine(e.x + rand(-60, 60), e.y, rand(60, 100)); return true;
     case 'ram': e.mode = 'ram'; e.rm = { t: 0, x: P.x }; C.zones.push({ kind: 'lane', x: P.x, w: 46, warn: 0.8, t: 0.8, src: e }); return true;
     case 'brood': for (let i = 0; i < 6 + act; i++) shot(e, Math.PI / 2 + rand(-0.9, 0.9), rand(110, 180), { r: 6, hold: rand(0.7, 1.3) }); return true;

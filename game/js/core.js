@@ -116,4 +116,3 @@ cv.addEventListener('pointercancel', endDrag);
 // Art is 3D models drawn by src/ (app.js); nothing to preload here.
 const Sprites = { load: () => Promise.resolve(), lazy: () => null, resolve: () => null, img: {} };
 Object.assign(Sprites, { draw: () => false, aspect: () => 1, frames: () => 1 });
-const glowAt = () => {}, drawVectorShip = () => {}; // until app.js installs the 3D stage

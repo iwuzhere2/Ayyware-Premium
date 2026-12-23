@@ -4,12 +4,12 @@ A vertical top-down space-shooter roguelike in the vein of *Galaxy Attack* and *
 
 Built for iPhone in portrait (add it to the Home Screen to play full-screen), and it also runs in any desktop browser.
 
-Open `index.html` through any static web server (`python3 -m http.server` in this folder, then visit `http://localhost:8000`). No build step: every script is plain JavaScript.
+Open `index.html` through any static web server (`python3 -m http.server` in this folder, then visit `http://localhost:8000`). The built game is committed, so there is nothing to install to play.
 
 ## How a run works
 
 - **Pick a hull**: Kestrel, Sandstrider or Bulwark. The Foldwright Wraith unlocks after you beat the Act I boss.
-- **Three acts**, each a branching sector map of 8 rows and a boss. Tap a world to scout it before you commit. The places:
+- **Three acts**, each a branching sector map of rows of places and a boss. Tap a world to scout it before you commit. The places:
 
   | Place | What happens |
   |---|---|
@@ -41,9 +41,9 @@ Open `index.html` through any static web server (`python3 -m http.server` in thi
 | Primary weapons | 12 | `js/data_weapons.js` |
 | Auxiliary systems (3 slots) | 10 | `js/data_weapons.js` |
 | Hulls | 4 | `js/data_weapons.js` |
-| Upgrades | 139 (common / rare / epic / legendary) | `js/data_upgrades.js` |
-| Accords (tag-threshold synergies, up to 3 tiers) | 17 | `js/data_synergies.js` |
-| Convergences (named multi-piece combos) | 28 | `js/data_synergies.js` |
+| Upgrades | 165 (common / rare / epic / legendary) | `js/data_upgrades.js` |
+| Accords (tag-threshold synergies, up to 3 tiers) | 21 | `js/data_synergies.js` |
+| Convergences (named multi-piece combos) | 38 | `js/data_synergies.js` |
 
 **How they connect.**
 - **Reactions:** every hit applies its weapon's element plus any infused elements. Two different statuses meeting on one enemy trigger a reaction, e.g. Cryo + Thermal is Thermal Shock and Void + Veyl is Foldbreak.
@@ -53,33 +53,19 @@ Open `index.html` through any static web server (`python3 -m http.server` in thi
 
 ## Art direction
 
-Rendered, high-resolution art in place of pixel art:
-- Ships are hand-shaded HD sprites by MillionthVector. Each faction has its own hull family: Corvane orange plate, Ashguard black and red, Lattice green circuitry, Riftborn alien shells, Imperial blue.
-- Each act and stage has its own sky: painted nebulae, two star layers in parallax and a large planet drifting past.
-- Shots are additive-blended glowing lasers. Enemy fire is a faction-colored orb with a white core, so it reads on any background.
-- Hits use a white flash, short hitstop, screenshake and animated explosion sheets.
-- The world renders at up to 3× device resolution with smoothing, and the HUD sits in bands clear of the notch and home indicator.
-- The interface uses brass-edged, clipped-corner plates. Type is Michroma for titles, Saira Condensed for the interface and Cormorant Garamond for voices and lore. The fonts are self-hosted, so the game works offline as a Home Screen app.
+The whole game is drawn as a hand-inked European sci-fi comic: flat gouache colour, brushed outlines, hatching and paper grain. Every asset was made for this game; nothing comes from a stock game-art pack.
 
-## Code map
+- **Fights** are real-time 3D (three.js) drawn by an ink shader: `src/ink.js` prints colour, light and outlines from two render targets. Ships are Blender models built by the scripts in `tools/blender/ink_*.py`, one shape language per house.
+- **Worlds**: eleven landscapes scroll under the fight (`src/world.js`, `src/world_biomes.js`).
+- **Characters**: 25 inked portraits (`tools/blender/ink_people.py`), built on the MakeHuman base mesh (CC0).
+- **Scenes, map and menus**: `tools/ink`, `tools/map`, `tools/ui`.
+- **Sound and music** are synthesised by `tools/audio`; see `assets/music/LICENSE-audio.txt`.
+- **Lettering**: Chela One, Shantell Sans and Londrina Solid (SIL Open Font License; texts in `assets/fonts`).
 
-- `js/core.js`: HD canvas pipeline, input (drag/keys), audio, sprite loader (`assets/hd/`)
-- `js/player.js`: stat block, upgrade granting, Accord and Convergence computation, drafting, codex
-- `js/combat.js`: waves, formations, enemy AI, weapons, statuses, reactions, bosses, rendering, HUD
-- `js/stages.js`: place types, sector map generation, stage hazards (storms, debris, rifts, convoys, bounties, vault gauntlets, boss arenas), shrines, derelicts and vaults
-- `js/ui.js`: title, hull select, dialogue, star map, drafts, events, market, haven, build and codex screens
-- `js/main.js`: run flow, save/continue (localStorage), game loop
-- `js/story.js`: cast, script, events, banter and lore
+## Code
 
-## Asset credits
-
-- Ships, enemies, elites, mini-bosses and bosses: **MillionthVector**, faction ship packs 1–10 and *Random spaceships*. CC-BY 3.0, [millionthvector.blogspot.de](http://millionthvector.blogspot.de); sources on OpenGameArt are listed in `assets/hd/CREDITS.txt`. Cropped, rotated, resized and in places hue-shifted.
-- Nebulae, starfields and planets: **Screaming Brain Studios**, *Seamless Space Backgrounds* and *2D Planet Pack 2* (CC0). Gold and red backdrops: **dog-eared**, *Space Backgrounds & Planets* (CC0).
-- Explosions: **Sinestesia**, *2D Explosion Animations* 1 and 2 (CC0).
-- Lasers, plasma and missiles: **Wenrexa**, *Laser Bullets Pack 2020* (CC0).
-- Character portraits: **Copperhill**, *Cyberpunk Portraits* (CC0).
-- Music: **srg774**, *Dark Sci-Fi Audio Pack*; *space shooter loop*; **ansimuz**, *Warped Space Shooter* (CC0).
-- Sound effects: **rubberduck**, *60 CC0 Sci-Fi SFX*; **ansimuz** (CC0).
-- Fonts: **Michroma** (Vernon Adams), **Cormorant Garamond** (Christian Thalmann), **Saira Condensed** (Omnibus-Type), all under the SIL Open Font License (texts in `assets/fonts/`).
-
-Full license notes are in `assets/hd/CREDITS.txt` and `assets/LICENSE-*.txt`.
+| Path | What it is |
+|---|---|
+| `js/` | The simulation, story, map and menus. Plain scripts, no build step. |
+| `src/` | The 3D renderer and in-fight HUD. `npm install && npm run build` bundles it into `app.js`, which is committed. |
+| `tools/` | Scripts that generate the art and sound. Not needed to play. |
