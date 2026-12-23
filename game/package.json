@@ -1,0 +1,1 @@
+{ "name": "the-unwritten", "private": true, "scripts": { "build": "esbuild src/main.js --bundle --format=esm --minify --outfile=app.js", "tools": "esbuild tools/ink/viewer.js --bundle --format=esm --minify --outfile=tools/ink/viewer.min.js" }, "devDependencies": { "esbuild": "*", "three": "*" } }
