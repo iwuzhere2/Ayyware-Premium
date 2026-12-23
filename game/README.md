@@ -41,13 +41,17 @@ Open `index.html` through any static web server (`python3 -m http.server` in thi
 | Primary weapons | 12 | `js/data_weapons.js` |
 | Auxiliary systems (3 slots) | 10 | `js/data_weapons.js` |
 | Hulls | 4 | `js/data_weapons.js` |
-| Upgrades | 165 (common / rare / epic / legendary) | `js/data_upgrades.js` |
-| Accords (tag-threshold synergies, up to 3 tiers) | 21 | `js/data_synergies.js` |
-| Convergences (named multi-piece combos) | 38 | `js/data_synergies.js` |
+| Upgrades | 203 (common / rare / epic / legendary), 21 of them stacking shot forms, 15 captain trophies | `js/data_upgrades.js` |
+| Accords (tag-threshold synergies, up to 3 tiers) | 23 | `js/data_synergies.js` |
+| Weapon evolutions (level 5 and two of the right form) | 12 | `js/data_forms.js` |
+| Convergences (named multi-piece combos) | 48 | `js/data_synergies.js` |
 
 **How they connect.**
 - **Reactions:** every hit applies its weapon's element plus any infused elements. Two different statuses meeting on one enemy trigger a reaction, e.g. Cryo + Thermal is Thermal Shock and Void + Veyl is Foldbreak.
 - **Accords:** upgrades carry tags, which are counted into banners.
+- **Shot forms:** stack Open Hand, Twin Serpents, Saw Teeth and the rest; each one changes how shots leave the ship, fly or land (`js/shots.js`).
+- **Deflect:** a second finger, the button or Q throws nearby shots back.
+- **Turns:** every battle changes halfway: an ace, a beacon to hold, a crosswind (`js/turns.js`). **Set pieces:** bosses close the walls, steal a form, or burn everything outside a shelter (`js/sets.js`).
 - **Convergences:** specific pieces (a weapon, an aux, a hull, named upgrades) combine into a convergence.
 - **Drafts** lean toward your strongest tags and flag cards that would complete a convergence.
 

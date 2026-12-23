@@ -47,19 +47,19 @@ function shapeVolley(base, every) {
   }
   const put = (b, a, dmg, o) => { const c = cloneShot(b, Object.assign({ x: px + (b.x - px) * 0.4, y: b.y, dmg, d0: dmg }, o)); spin(c, a); return c; };
   // Open Hand
-  if (!busy || N % 2) for (let j = 1; j <= fm('fan'); j++) for (const s of [-1, 1]) for (const b of flame || wave || rep.length === 1 ? rep.slice(0, 1) : [rep[0], rep[rep.length - 1]]) put(b, s * (0.13 + 0.14 * j), 0.27 * D * K / (rep.length === 1 || flame || wave ? 1 : 2));
+  if (!busy || N % 2) for (let j = 1; j <= fm('fan'); j++) for (const s of [-1, 1]) for (const b of flame || wave || rep.length === 1 ? rep.slice(0, 1) : [rep[0], rep[rep.length - 1]]) put(b, s * (0.13 + 0.14 * j), 0.2 * D * K / (rep.length === 1 || flame || wave ? 1 : 2));
   if (busy || N % every) { if (!busy && !flame) echoes(plain, px, every); return; }
   const E = D * every, one = plain[plain.length >> 1], sharp = { home: Math.max(4.2, one.home || 0), boom: 0 };
   // Flank Guns: out to the side, then in
-  for (let j = 0; j < fm('flank'); j++) for (const s of [-1, 1]) { const sp = Math.min(760, Math.hypot(one.vx, one.vy)); cloneShot(one, Object.assign({ x: px + s * 30, y: py + 6 + j * 10, vx: s * sp * (0.98 - 0.12 * j), vy: -sp * (0.1 + 0.22 * j), dmg: E * 0.24 * K, d0: E * 0.24 * K, life: flame ? 1.1 : Math.max(one.life, 2.2) }, sharp)); }
+  for (let j = 0; j < fm('flank'); j++) for (const s of [-1, 1]) { const sp = Math.min(760, Math.hypot(one.vx, one.vy)); cloneShot(one, Object.assign({ x: px + s * 30, y: py + 6 + j * 10, vx: s * sp * (0.98 - 0.12 * j), vy: -sp * (0.1 + 0.22 * j), dmg: E * 0.19 * K, d0: E * 0.19 * K, life: flame ? 1.1 : Math.max(one.life, 2.2) }, sharp)); }
   // Crown of Thorns
-  C.ringN = (C.ringN || 0) + 1; const rg = fm('ring'); if (rg && C.ringN % Math.max(2, 6 - rg) === 0) { const n = 6 + 4 * Math.min(rg, 5), swirl = P.S.flags.maelstrom, a0 = C.ringN * 0.21; for (let i = 0; i < n; i++) put(one, a0 + i * TAU / n, E * 0.34 * K * (one.kind === 'orb' ? 0.7 : 1), { x: px, y: py - 6, curl: swirl ? 1.5 : 0 }); fxEv('ringshot', { x: px, y: py }); }
+  C.ringN = (C.ringN || 0) + 1; const rg = fm('ring'); if (rg && C.ringN % Math.max(2, 6 - rg) === 0) { const n = 6 + 4 * Math.min(rg, 5), swirl = P.S.flags.maelstrom, a0 = C.ringN * 0.21; for (let i = 0; i < n; i++) put(one, a0 + i * TAU / n, E * 0.24 * K * (one.kind === 'orb' ? 0.7 : 1), { x: px, y: py - 6, curl: swirl ? 1.5 : 0 }); fxEv('ringshot', { x: px, y: py }); }
   echoes(plain, px, every);
   // Orrery
-  const mn = fm('moon'); if (mn && C.t > (C.moonAt || 0)) { const live = C.pb.filter((b) => b.moon && !b.dead).length; if (live < 1 + 2 * mn) { C.moonAt = C.t + 0.5 / fireRate(); const d = Math.max(E, 26 * pDmg()) * 0.9 * K; cloneShot(Object.assign({}, one, { kind: 'moon', hx: null, r: 9 }), { moon: { a: C.t * 3, t: 1.5 }, life: 9, vx: 0, vy: 0, x: px, y: py, dmg: d, d0: d, home: 0, boom: 0, wall: 0, mit: 0 }).hit = new Set(); } }
+  const mn = fm('moon'); if (mn && C.t > (C.moonAt || 0)) { const live = C.pb.filter((b) => b.moon && !b.dead).length; if (live < 1 + 2 * mn) { C.moonAt = C.t + 0.5 / fireRate(); const d = Math.max(E, 26 * pDmg()) * 0.6 * K; cloneShot(Object.assign({}, one, { kind: 'moon', hx: null, r: 9 }), { moon: { a: C.t * 3, t: 1.5 }, life: 9, vx: 0, vy: 0, x: px, y: py, dmg: d, d0: d, home: 0, boom: 0, wall: 0, mit: 0 }).hit = new Set(); } }
 }
 function echoes(plain, px, every) {
-  const n = fm('echo'); if (!n || (every > 1 && C.volleyN % 2 && n < 3)) return; const f = (every > 1 && n < 3 ? 2 : 1) * 0.3 * (P.S.flags.prayerwheel ? 1.5 : 1) * formK();
+  const n = fm('echo'); if (!n || (every > 1 && C.volleyN % 2 && n < 3)) return; const f = (every > 1 && n < 3 ? 2 : 1) * 0.22 * (P.S.flags.prayerwheel ? 1.5 : 1) * formK();
   for (let k = 1; k <= Math.min(n, 5); k++) later(k * 0.075, () => { for (const b of sampleShots(plain, 4)) { const q = f * plain.length / Math.min(4, plain.length); cloneShot(b, { x: P.x + (b.x - px), y: P.y - 30, dmg: b.dmg * q, d0: b.d0 * q, r: b.r * 0.85, ghosted: true }); } });
 }
 
@@ -151,6 +151,7 @@ function tryDeflect() {
 }
 window.tryDeflect = tryDeflect;
 function deflectUpdate(dt) {
+  if (!DEF.told && C.t > 4 && !(P.defCd > 0) && C.eb.some((b) => dist2(b, P) < 28000)) { DEF.told = true; if (!store.get('vf_deflect', 0)) { store.set('vf_deflect', 1); UI.toast('Tap the yellow button, or a second finger, to throw shots back', '#ffd36a'); } }
   P.defCd = Math.max(0, (P.defCd || 0) - dt); { const v = Math.ceil(P.defCd / DEF.cd * (P.S.defRate || 1) * 24) / 24; if (v !== C._dv) { C._dv = v; const el = document.getElementById('deflectbtn'); if (el) el.style.setProperty('--cd', Math.min(1, v)); } } if (!(P.defT > 0)) return; P.defT -= dt; const R2 = defReach() ** 2, S = P.S;
   for (const b of C.eb) if (!b.dead && dist2(b, P) < R2) {
     b.dead = true; P.defN++; C.battle.deflected = (C.battle.deflected || 0) + 1; const n = 1 + (S.flags.twofold || 0), t = nearestEnemy(b.x, b.y, 900), a = t ? Math.atan2(t.y - b.y, t.x - b.x) : -Math.PI / 2;
@@ -174,8 +175,8 @@ function evolved(P_, EV) { UI.toast(`${WEAPONS[P_.weapon].name} becomes ${EV.nam
 // Not the real engine: the same ideas, drawn small. m = stacks after taking the card.
 function formPreview(cv, id) {
   const u = UPG[id], g = cv.getContext('2d'), w = cv.width, h = cv.height, m = Object.assign({}, P.S.m); let extra = P.S.extraProj, big = P.S.projSize, ric = P.S.flags.ricochet || 0, fra = P.S.flags.fracture || 0; if (u.form) { if (u.form === 'multi') extra++; else if (u.form === 'bigshot') big += 0.4; else if (u.form === 'ricochet') ric++; else if (u.form === 'fracture') fra++; else m[u.form] = (m[u.form] || 0) + 1; }
-  const n = (k) => m[k] || 0, k = w / 150, Wd = WEAPONS[P.weapon], col = P.evo ? EVOLUTIONS[P.evo].color : ELEMENTS[Wd.elem].color, INK = '#1a1117', T = { x: w / 2, y: h * 0.2, r: 15 * k, barb: 0 }, S = { x: w / 2, y: h * 0.8 }; let L = [], fx = [], t = 0, vt = 0, vn = 0, last = 0;
-  const mk = (x, y, a, o) => { const s = 150 * k; L.push(Object.assign({ x, y, vx: Math.sin(a) * s, vy: -Math.cos(a) * s, r: 3.1 * k * Math.sqrt(big), age: 0, mit: n('mitosis'), wall: n('wall'), boom: n('boom'), saw: n('saw') * 2, ric, home: n('seek') * 1.5 }, o)); };
+  const n = (k) => m[k] || 0, k = w / 104, Wd = WEAPONS[P.weapon], col = P.evo ? EVOLUTIONS[P.evo].color : ELEMENTS[Wd.elem].color, INK = '#1a1117', T = { x: w / 2, y: 17 * k, r: 15 * k, barb: 0 }, S = { x: w / 2, y: h - 16 * k }; let L = [], fx = [], t = 0, vt = 0, vn = 0, last = 0;
+  const mk = (x, y, a, o) => { const s = 120 * k; L.push(Object.assign({ x, y, vx: Math.sin(a) * s, vy: -Math.cos(a) * s, r: 3.1 * k * Math.sqrt(big), age: 0, mit: n('mitosis'), wall: n('wall'), boom: n('boom'), saw: n('saw') * 2, ric, home: n('seek') * 1.5 }, o)); };
   const fire = () => { vn++; const c = 1 + Math.min(3, extra) + (Wd.kind === 'stream' ? 1 : 0), st = n('helix') ? (n('helix') > 2 ? 3 : 2) : 1; for (let i = 0; i < c; i++) for (let j = 0; j < st; j++) mk(S.x + (i - (c - 1) / 2) * 9 * k, S.y - 10 * k, 0, n('helix') ? { hx: { A: (6 + 4 * n('helix')) * k, ph: j * 6.283 / st, o: 0 } } : 0); for (let j = 1; j <= n('fan'); j++) for (const s of [-1, 1]) mk(S.x, S.y - 8 * k, s * (0.13 + 0.14 * j)); for (let j = 0; j < n('flank'); j++) for (const s of [-1, 1]) mk(S.x + s * 9 * k, S.y, s * (1.45 - 0.22 * j), { home: 3.4 }); if (n('ring') && vn % Math.max(2, 5 - n('ring')) === 0) for (let i = 0; i < 6 + 4 * n('ring'); i++) mk(S.x, S.y, i * 6.283 / (6 + 4 * n('ring'))); };
   const step = (dt) => {
     t += dt; vt -= dt; if (vt <= 0) { vt = 0.62; fire(); for (let e = 1; e <= n('echo'); e++) L.length < 90 && fx.push({ k: 'echo', t: e * 0.1 }); }

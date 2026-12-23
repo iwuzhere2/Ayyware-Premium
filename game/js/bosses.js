@@ -147,8 +147,9 @@ const PACE = { boss: 122, warden: 66, hunter: 46, bounty: 58, arena: 46, elite: 
 const weary = () => 1 + Math.max(0, C.t - 190) / 45; // a very long fight wears the big ship down, so a weak build is never stuck
 function plating(e, dmg) {
   const cap = weary() * e.maxHp / ((e.boss ? PACE.boss : PACE[e.role] || 38) * (C.battle.act === 3 ? 1.25 : 1)) * (e.broken > 0 ? 2.6 : e.open > 0 ? 1.5 : 1), dt = C.t - (e.plT ?? C.t); e.plT = C.t;
-  e.plB = Math.max(0, (e.plB || 0) - dt * cap); const room = Math.max(0, cap * 1.6 - e.plB), full = Math.min(dmg, room), out = full + (dmg - full) * 0.03;
-  e.plB += full; return out;
+  e.plB = Math.max(0, (e.plB || 0) - dt * cap); const room = Math.max(0, cap * 1.6 - e.plB), full = Math.min(dmg, room);
+  e.plL = Math.max(0, (e.plL || 0) - dt * cap * 0.3); const leak = Math.min((dmg - full) * 0.03, Math.max(0, cap * 0.3 - e.plL)); // what seeps past the plating is capped too, or huge builds would ignore it
+  e.plB += full; e.plL += leak; return full + leak;
 }
 function captainDamage(e, dmg) {
   if (e.mode === 'bridge') return 0;

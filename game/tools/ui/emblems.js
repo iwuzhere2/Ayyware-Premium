@@ -144,11 +144,14 @@ const E = {
   b_dur: [C.ochre, (S, L) => { S(pth('M46 30H154C154 74 118 84 114 100C118 116 154 126 154 172H46C46 126 82 116 86 100C82 84 46 74 46 30Z'), C.ivory, { w: 12, sh: 8, hat: 0 }); S(pth('M62 160C66 138 90 132 100 116C110 132 134 138 138 160Z'), C.ochre, { w: 6, sh: 0 }); S(pol(34, 14, 166, 14, 166, 36, 34, 36), C.ochre, { w: 10, sh: 0 }); S(pol(34, 166, 166, 166, 166, 188, 34, 188), C.ochre, { w: 10, sh: 0 }); }],
   b_affinity: [C.oxide, (S, L, B) => { S(ell(100, 100, 84), C.oxide, { w: 13, sh: 0 }); S(ell(100, 100, 54), C.ivory, { w: 9, sh: 0 }); S(ell(100, 100, 25), C.oxide, { w: 9, sh: 0 }); }],
 };
+Object.assign(E, require('./emblems2.js')({ C, pth, pol, ell, star, xf, mir, mv, rot, cres, slug, dart, drawDart, sparks, mix }));
 // ---- bake: 420 px WebP with alpha ----
+// only Common prints need the one-colour version
+const COMMON = new Set(['dmg1', 'rate1', 'crit1', 'critd', 'armor1', 'regen1', 'magnet', 'pspeed', 'xp1', 'salt1', 'dodge1', 'surge1', 'grazewide', 'grudge', 'close1', 'far1', 'd_wide', 'd_quick'].map((k) => 'u_' + k));
 (async () => {
   const only = process.argv.slice(2), { chromium } = require('playwright'), b = await chromium.launch(), p = await b.newPage(); let tot = 0; fs.mkdirSync(OUT, { recursive: true });
-  for (const [k, [key, fn]] of Object.entries(E)) { if (only.length && !only.includes(k)) continue; fn.key = key;
-    for (const duo of k.startsWith('b_') ? [0] : [0, 1]) { const svg = press(k, fn, !!duo).replace('viewBox="0 0 200 200"', 'viewBox="-8 -8 216 216" width="432" height="432"'), n = k.startsWith('b_') ? 120 : 400;
+  for (const [k, [key, fn]] of Object.entries(E)) { if (only.length && !only.includes(k)) continue; fn.key = key; if (!only.length && process.env.NEW && !fn.two) continue;
+    for (const duo of k.startsWith('b_') || fn.one || (fn.two && !COMMON.has(k)) ? [0] : [0, 1]) { const svg = press(k, fn, !!duo).replace('viewBox="0 0 200 200"', 'viewBox="-8 -8 216 216" width="432" height="432"'), n = k.startsWith('b_') ? 120 : fn.two ? 320 : 400;
       const u = await p.evaluate(async ([s, n]) => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(s); await i.decode(); const c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').drawImage(i, 0, 0, n, n); return c.toDataURL('image/webp', 0.82); }, [svg, n]); const d = Buffer.from(u.split(',')[1], 'base64'); tot += d.length; fs.writeFileSync(`${OUT}/em_${k}${duo ? '_1' : ''}.webp`, d); } }
   await b.close(); console.log((tot >> 10) + ' KB');
 })();

@@ -9,7 +9,7 @@
   form('flank', 'Flank Guns', 'rare', 3, ['pattern', 'spread'], 'Shots leave both wings and curve in on the enemy.', 'another pair.');
   form('helix', 'Twin Serpents', 'rare', 3, ['pattern', 'rapid'], 'Every shot splits into two that weave around each other.', 'wider, then a third strand.');
   form('ring', 'Crown of Thorns', 'rare', 3, ['pattern', 'area'], 'Every fifth volley bursts out in a full circle.', 'sooner, and more shots.');
-  form('echo', 'Stutter Breech', 'epic', 3, ['pattern', 'rapid'], 'Each volley fires again at 30% damage.', 'one more repeat.');
+  form('echo', 'Stutter Breech', 'epic', 3, ['pattern', 'rapid'], 'Each volley fires again at 22% damage.', 'one more repeat.');
   form('moon', 'Orrery', 'rare', 3, ['pattern', 'orbit'], 'Shots circle your ship, block enemy fire, then launch.', 'two more moons.');
   form('rain', 'Falling Sky', 'epic', 3, ['pattern', 'area'], 'Hits can call a heavy bolt down from above.', 'more often.');
   form('mitosis', 'Mitosis', 'epic', 2, ['pattern', 'split'], 'Shots divide in two as they fly.', 'they divide again.');

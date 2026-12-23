@@ -13,9 +13,9 @@ function threat() { return 1 + 0.012 * ((Game.run && Game.run.totalNodes) || 0);
 // The war answers strength: hulls thicken with the damage you have been dealing, but only by part of it,
 // so a strong build still feels strong and a thin one is not ground down. run.power is measured in finishPower().
 const EXPECT = (n) => 105 * Math.pow(1.22, n); // damage per second a sound build deals after n places
-function powerScale() { const r = Game.run, p = r && r.power; return p ? clamp(Math.pow(p / EXPECT(r.totalNodes || 0), 0.5), 0.72, 4) : 1; }
+function powerScale() { const r = Game.run, p = r && r.power; return p ? clamp(Math.pow(p / EXPECT(r.totalNodes || 0), 0.66), 0.7, 14) : 1; }
 // Named ships follow your strength more closely in both directions, so their fights neither fizzle nor drag.
-function bigScale() { const r = Game.run, p = r && r.power; return p ? clamp(Math.pow(p / EXPECT(r.totalNodes || 0), 0.7), 0.4, 6) : 1; }
+function bigScale() { const r = Game.run, p = r && r.power; return p ? clamp(Math.pow(p / EXPECT(r.totalNodes || 0), 0.72), 0.4, 9) : 1; }
 function finishPower() { const r = Game.run; if (!r || C.t < 8) return; const d = (C.dmgDone || 0) / C.t / (C.battle.kind === 'battle' ? 0.62 : 1); r.power = r.power ? r.power * 0.6 + d * 0.4 : d; }
 // Tell the renderer and the sound desk what just happened. FX(type, data) is optional and must never break the fight.
 function fxEv(type, d) { const cue = CUES[type]; if (cue) cue(d || {}); if (window.FX) try { window.FX(type, d || {}); } catch (e) { /* cosmetic only */ } }

@@ -714,7 +714,7 @@ function boom(x, y, size) {
 }
 function addText(x, y, s, color, scale = 1, label = false) {
   if (C.texts.length > 60 && !label) return;
-  if (label) for (const t of C.texts) if (t.label && t.s === String(s) && Math.abs(t.x - x) < 120 && Math.abs(t.y - y) < 80 && t.t > t.t0 * 0.4) return;
+  if (label) for (const t of C.texts) if (t.label && t.s === String(s) && t.t > t.t0 * 0.15) return; // one shout of a word at a time
   C.texts.push({ x, y: Math.max(label ? 96 : 84, y), s: String(s), color, t: label ? 0.9 : 0.6, t0: label ? 0.9 : 0.6, scale, label });
 }
 

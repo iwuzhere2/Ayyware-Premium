@@ -149,7 +149,8 @@ img.none{object-fit:contain!important;padding:10%}
 .up{--pc:#fbf3df;--ac:#e2d0a6;--b1:#cdb685;--b2:#d8c496;display:flex;align-items:center;width:100%;flex:1 1 auto;max-height:15rem;min-height:7.600rem;transition:transform .1s}
 .up .clip{background:var(--pc)}
 .up .scn{position:absolute;left:0;top:0;bottom:0;width:39%;background:var(--ac);clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}
-.up .scn canvas.shots{position:absolute;left:0;top:0;width:88%;height:100%;object-fit:contain;z-index:2}
+.up .scn canvas.shots{position:absolute;left:0;bottom:0;width:90%;height:58%;object-fit:contain;object-position:50% 100%;z-index:2}
+.up .em.hi{top:3%;width:min(23%,5.6rem);left:5%;transform:rotate(var(--tilt,-3deg))}
 .up .scn svg{position:absolute;inset:0;width:100%;height:100%}
 .up .slash{position:absolute;left:0;top:0;width:39%;height:100%}.up .slash path{fill:var(--ink)}
 .up .em{position:absolute;z-index:4;left:-.6%;top:50%;width:min(37%,calc(9rem));transform:translateY(-50%) rotate(var(--tilt,-3deg));pointer-events:none}

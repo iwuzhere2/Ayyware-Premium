@@ -51,13 +51,18 @@ const captain = (id) => (typeof CAPTAINS !== 'undefined' && CAPTAINS[id]) || nul
 const EMB = { thermal: 'thermal', cryo: 'cryo', arc: 'arc', toxin: 'toxin', void: 'void', veyl: 'veyl', reaction: 'reaction', kinetic: 'kinetic', rapid: 'rapid', precision: 'precision', hull: 'hull', shield: 'shield', defense: 'shield', mobility: 'mobility', utility: 'utility', pierce: 'pierce', heavy: 'heavy', spread: 'split', split: 'split', area: 'area', drone: 'drone', homing: 'homing', chain: 'arc', control: 'control', orbit: 'orbit', aura: 'orbit', beam: 'beam' };
 const EMW = [[/core|reactor|overcharge/i, 'core'], [/heart|blood|heal|mend|regen/i, 'heart'], [/salt|guild|interest|coin/i, 'salt'], [/fold/i, 'fold'], [/sigil|kestrel|heir|sovereign|crown/i, 'sovereign'], [/choir|saint|penitent|last ?word|vow|martyr/i, 'mask']];
 const EMX = ['utility', 'orbit', 'core', 'control', 'beam', 'fold', 'heavy', 'salt', 'homing'];
+// Every upgrade has its own picture; only the four levels of one element's family share theirs, told apart by a stamp.
+const OWN = (u) => { const id = u.id || ''; if (!UPG[id] || /_(infuse|potency|dur|affinity)$/.test(id)) return null; if (id.startsWith('t_') && !['t_ironwake', 't_jackdaw', 't_falseheir', 't_quorum'].includes(id)) return 'ship_cap_' + id.slice(2); if (id.startsWith('doc_')) { const O = ['thermal', 'cryo', 'arc', 'toxin', 'void', 'veyl']; return 'em_u_doc_' + id.slice(4).split('+').sort((a, b) => O.indexOf(a) - O.indexOf(b)).join('-'); } return SHARED[id] ? null : 'em_u_' + id; };
+const SHARED = { hp1: 'hull', shield1: 'shield', speed1: 'mobility', pierce1: 'pierce', area1: 'area', luck1: 'mask', react1: 'reaction', aux_wingmen: 'drone', aux_missiles: 'homing', ducalsigil: 'sovereign' };
+const COMMON1 = new Set(['dmg1', 'rate1', 'crit1', 'critd', 'armor1', 'regen1', 'magnet', 'pspeed', 'xp1', 'salt1', 'dodge1', 'surge1', 'grazewide', 'grudge', 'close1', 'far1', 'd_wide', 'd_quick'].map((k) => 'em_u_' + k));
 function emblemFor(u, used) {
+  if (SHARED[u.id]) return SHARED[u.id]; const own = OWN(u); if (own) return own;
   const t = [...new Set(u.tags || [])], c = []; if (u.rarity === 'legendary' && !u.elem) c.push('sovereign');
   if (!u.elem) for (const [re, k] of EMW) if (re.test(u.id + ' ' + u.name)) c.push(k);
   if (t.includes('reaction')) c.push('reaction'); c.push(EMB[u.elem]); for (const k of t) c.push(EMB[k]); const h = Ink.hash(u.id || u.name || ''); for (let i = 0; i < EMX.length; i++) c.push(EMX[(h + i) % EMX.length]);
   const l = c.filter(Boolean), a = used ? l.find((x) => !used.has(x)) || l[0] : l[0]; if (used) used.add(a); return a;
 }
-const emb = (k, one) => `${UIA}em_${k}${one ? '_1' : ''}.webp`;
+const emb = (k, one) => /^(em_u_|ship_)/.test(k) ? `${UIA}${k}${one && COMMON1.has(k) ? '_1' : ''}.webp` : `${UIA}em_${k}${one ? '_1' : ''}.webp`;
 const badge = (u) => { const m = /_(infuse|potency|dur|affinity)$/.exec(u.id || ''); return m ? `<img class="bd" src="${UIA}em_b_${m[1]}.webp" alt="">` : ''; };
 const scenery = (u, w, h) => { const s = Ink.hash(u.id || u.name || 'x'), k = u.rarity === 'legendary' || u.rarity === 'epic' ? 'rays' : ['dunes', 'dots', 'speed', 'rings', 'dunes'][s % 5]; return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Ink.backdrop(k, w, h, s)}</svg>`; };
 const SLASH = '<svg class="slash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M98.500-1L102-1 86.500 101 82.500 101 89 55z"/></svg>';
@@ -208,9 +213,9 @@ const UI = {
 
   // ---------------- Drafts ----------------
   cardHTML(u, used, o = {}) {
-    const live = u.form && !o.plain, n = P.ups[u.id] || 0, k = o.emb || (live ? 'kinetic' : emblemFor(u, used)), t = ((Ink.hash(u.id || u.name) % 9) - 4) + 'deg';
-    return `<div class="clip"><div class="scn">${scenery(u, 150, 180)}${live ? `<canvas class="shots" data-form="${u.id}" width="300" height="360"></canvas>` : ''}</div>${SLASH}</div><div class="tx"><h3>${esc(u.name)}</h3><div class="ds">${icons(esc(u.desc))}</div>${o.plain ? '' : hintsFor(u)}<div class="tags">${[...new Set(u.tags)].map(tagName).map(esc).join(', ')}</div></div>
-      ${live ? '' : `<img class="em" style="--tilt:${t}" src="${emb(k, u.rarity === 'common')}" alt="" draggable="false">`}${badge(u)}<div class="rar" data-ink="${{ epic: 'burst', legendary: 'burst' }[u.rarity] || 'tab'}" data-w="2.8">${o.rar || RARN[u.rarity] + (u.max > 1 ? ` ${n}/${u.max}` : '')}</div>`;
+    const live = u.form && !o.plain, n = P.ups[u.id] || 0, k = o.emb || emblemFor(u, used), t = ((Ink.hash(u.id || u.name) % 9) - 4) + 'deg';
+    return `<div class="clip"><div class="scn">${scenery(u, 150, 180)}${live ? `<canvas class="shots" data-form="${u.id}" width="300" height="276"></canvas>` : ''}</div>${SLASH}</div><div class="tx"><h3>${esc(u.name)}</h3><div class="ds">${icons(esc(u.desc))}</div>${o.plain ? '' : hintsFor(u)}<div class="tags">${[...new Set(u.tags)].map(tagName).map(esc).join(', ')}</div></div>
+      ${`<img class="em${live ? ' hi' : ''}" style="--tilt:${t}" src="${emb(k, u.rarity === 'common')}" alt="" draggable="false">`}${badge(u)}<div class="rar" data-ink="${{ epic: 'burst', legendary: 'burst' }[u.rarity] || 'tab'}" data-w="2.8">${o.rar || RARN[u.rarity] + (u.max > 1 ? ` ${n}/${u.max}` : '')}</div>`;
   },
   deal(items, onPick) {
     const box = $('dr-cards'); box.innerHTML = ''; box.className = 'cards'; let picked = false;
