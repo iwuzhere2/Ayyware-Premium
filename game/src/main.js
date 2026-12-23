@@ -25,7 +25,7 @@ const ACTS = { 0: ['title'], 1: ['dunes', 'dunes', 'graveyard'], 2: ['basalt', '
 let biome = null, sky = null, bRef = null; function setBiome(b, fresh = false) { if (b === biome && !fresh) return; biome = b; fleet.noShade = b === 'rift'; world.set(b, Math.random() * 1000 | 0); sky = skyFor(b) || {}; if (sky.shadowGround) ink.u.shG.value.set(...sky.shadowGround); if (sky.shadowObject) ink.u.shO.value.set(...sky.shadowObject); }
 const lsr = (h) => { const c = new T.Color(h).convertLinearToSRGB(); return [c.r, c.g, c.b]; };
 // ---- entities
-const HULLSZ = { kestrel: 84, strider: 82, bulwark: 98, wraith: 94 }, T4 = (h, a) => [...lsr(h), a], TURNED = T4('#7dff9a', .55), ICE = T4('#c8f2ff', .6), STASIS = T4('#a9a6ff', .55), RAGE = T4('#ff4a24', .28), GHOST = T4('#d9b8ff', .45), WARD = T4('#5cc4f0', .2), WARDHIT = T4('#9fe4fa', .36), SHUT = T4('#ffe9a8', .5), HOLO = T4('#6fd0f5', .62);
+const HULLSZ = { kestrel: 84, strider: 82, bulwark: 98, wraith: 94 }, T4 = (h, a) => [...lsr(h), a], TURNED = T4('#7dff9a', .55), ICE = T4('#c8f2ff', .6), STASIS = T4('#a9a6ff', .55), RAGE = T4('#ff4a24', .28), GHOST = T4('#d9b8ff', .45), WARD = T4('#5cc4f0', .2), WARDHIT = T4('#9fe4fa', .36), SHUT = T4('#ffe9a8', .5), HOLO = T4('#6fd0f5', .62), HEIR = T4('#a01c3c', .5);
 const FLAME = { corvane: '#ff8a2a', ashguard: '#ffc23a', lattice: '#a8f07a', riftborn: '#cf8cff', throne: '#7ab4ff' };
 export function modelOf(e) { if (e.type === 'missile') return 'missile'; if (e.spr) return e.spr; if (e.boss) return 'boss_' + e.boss; if (ETYPE[e.type]?.spec) return 'sp_' + e.type; const f = e.ghost ? 'riftborn' : e.f; return 'e_' + f + '_' + (e.elite ? 'heavy' : e.type === 'phantom' ? 'diver' : ['fighter', 'diver', 'gunner', 'heavy', 'carrier'].includes(e.type) ? e.type : 'fighter'); }
 const wx = (gx) => (gx - 270) / 10, wz = (gy) => (gy - 480) / 10;
@@ -36,7 +36,7 @@ function enemy(e, t, dt) {
   if (e._lx == null) { e._lx = x; e._b = 0; e._h = big || e.part ? 0 : (Math.random() - 0.5) * 3; } if (dt > 0) { e._b += (Math.max(-0.6, Math.min(0.6, (x - e._lx) / dt / 330)) - e._b) * Math.min(1, dt * 7); e._lx = x; }
   const rot = e.type === 'missile' ? (e.ang || 0) - Math.PI / 2 : e.rot != null ? e.rot : e.ang != null && !big ? e.ang - Math.PI / 2 : 0;
   let h = e.seg ? -1.1 * e.seg : e._h; if (e.part && e.host && !e.seg) { const hm = fleet.models[modelOf(e.host)], hs = (e.host.vis || 300) / 10; if (hm && hm.top) h = hm.top(-(x - e.host.x) / 10 / hs, -(y - e.host.y) / 10 / hs) * hs * 0.92; }
-  const tint = e.turned > 0 ? TURNED : e.shut ? SHUT : e.stasis > 0 ? STASIS : e.frozen > 0 ? ICE : e.ghost ? GHOST : e.shieldHp > 0 && big ? (e.shieldFlash > 0 ? WARDHIT : WARD) : e.enraged ? RAGE : null;
+  const tint = e.turned > 0 ? TURNED : e.shut ? SHUT : e.stasis > 0 ? STASIS : e.frozen > 0 ? ICE : e.ghost ? GHOST : e.shieldHp > 0 && big ? (e.shieldFlash > 0 ? WARDHIT : WARD) : e.enraged ? RAGE : e.cap === 'falseheir' || (e.part && e.spr === 'p_kestrel') ? HEIR : null;
   e._br = (e._br || 0) + ((e.broken > 0 ? 1 : 0) - (e._br || 0)) * Math.min(1, dt * 4);
   compose(wx(x), h, wz(y), big ? -0.05 - 0.2 * e._br : 0, Math.PI - rot + 0.1 * e._br, e._b * (e.boss ? 0.3 : 1) + 0.24 * e._br * ((e.id || 0) % 2 ? 1 : -1), e.cap === 'reaver' && e.role ? [-size, size, size] : size, M);
   const m = fleet.put(name, M, t + (e.id || 0) * 0.37, e.flash > 0.01 ? (big ? 0.22 : 0.7) : 0, tint, e.boss ? 1.6 : e.cap || e.seg ? 2.4 : 7, e.shut ? -1.1 : 0, e.boss || e.seg ? 0.07 : e.cap ? 0.13 : 0.22);

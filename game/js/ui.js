@@ -42,7 +42,8 @@ function picNext(el) {
 const castOf = (f) => (typeof f === 'string' && CAST[f] ? f : Object.keys(CAST).find((k) => CAST[k].face === f && f != null) || null);
 const facePath = (f) => { const id = castOf(f); return id && id !== 'narrator' ? `${ASSET}portraits/${id}.webp` : ''; };
 const faceList = (f) => { const p = facePath(f); return p ? [p, UIA + 'em_mask.webp'] : []; };
-const sceneList = (k) => { const act = 'act' + ((Game.run && Game.run.act) || 1); return [k && `${ASSET}scenes/${k}.webp`, `${ASSET}scenes/${act}.webp`, UIA + 'vista.webp']; };
+const SCENES = new Set(['act1', 'act2', 'act3', 'arena', 'defeat', 'derelict', 'haven', 'market', 'observatory', 'prologue', 'shrine', 'title', 'vault', 'victory']);
+const sceneList = (k) => { const act = 'act' + ((Game.run && Game.run.act) || 1); return [SCENES.has(k) && `${ASSET}scenes/${k}.webp`, `${ASSET}scenes/${act}.webp`, UIA + 'vista.webp']; };
 const hullArt = (id) => [UIA + `ship_p_${id}.webp`];
 const captain = (id) => (typeof CAPTAINS !== 'undefined' && CAPTAINS[id]) || null;
 
