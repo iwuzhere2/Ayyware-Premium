@@ -19,16 +19,25 @@ const PLACES = {
   vault: { name: 'Vault', color: '#ffe08a', icon: '⚿', planet: 'yellowsun', blurb: 'Sealed treasure. Open with a key, or survive the gauntlet.' },
   rift: { name: 'Veyl Rift', color: '#9a5cff', icon: '✺', planet: 'bluegiant', blurb: 'Things from the fold. Two prizes; the rift takes 8 max hull.' },
   convoy: { name: 'Convoy', color: '#8ab4ff', icon: '▶', planet: 'icy', blurb: 'Imperial haulers. Each one caught spills salt.' },
+  warden: { name: 'Warden', color: '#ff7a3a', icon: '⛨' + T_, blurb: 'The road narrows. A warship holds the pass; there is no way round.' },
+  arena: { name: 'The Salt Ring', color: '#ff5a4a', icon: '⚔' + T_, blurb: 'Fight for a purse. Double it. Double it again.' },
+  observatory: { name: 'Observatory', color: '#c79bff', icon: '☾' + T_, blurb: 'Blind astronomers sell charts, folds and lies.' },
+  minefield: { name: 'Minefield', color: '#ffb84a', icon: '✷', blurb: 'Old mines, still hungry. Lure the enemy into them. A Rare prize.' },
+  siege: { name: 'Pilgrim Ship', color: '#8dc7a0', icon: '⛉' + T_, blurb: 'Pilgrims under attack. Keep the raiders off their hull; the grateful are generous.' },
   boss: { name: 'Boss', color: '#ff2a2a', icon: '♛', planet: 'redsun', blurb: 'The power that rules this sector.' },
 };
+const DANGER = { battle: 1, elite: 2, storm: 2, asteroid: 1, bounty: 3, rift: 2, convoy: 1, vault: 1, warden: 3, arena: 3, minefield: 2, siege: 2, boss: 3 };
+for (const k of Object.keys(PLACES)) PLACES[k].danger = DANGER[k] || 0;
+const FIGHTS = new Set(['battle', 'elite', 'storm', 'asteroid', 'bounty', 'rift', 'convoy', 'warden', 'minefield', 'siege']);
 const BOSS_PLANET = { 1: 'arid', 2: 'magma', 3: 'greengiant' };
 
 // ---------- Map generation ----------
-const MAP_ROWS = 8; // rows 0..7, then the boss
+const MAP_ROWS = 10; // rows 0..9, then the boss
+const WARDEN_ROW = 5;
 function genActMap(act) {
   const nodes = [], rows = [];
   for (let r = 0; r < MAP_ROWS; r++) {
-    const lanes = shuffle([0, 1, 2, 3]).slice(0, r === 0 ? 3 : randi(2, 4)).sort();
+    const lanes = r === WARDEN_ROW ? [0.75, 2.25] : shuffle([0, 1, 2, 3]).slice(0, r === 0 ? 3 : randi(3, 4)).sort();
     rows.push(lanes.map((lane) => { const n = { id: nodes.length, row: r, lane, type: 'battle', next: [], jx: rand(-14, 14), jy: rand(-8, 8) }; nodes.push(n); return n; }));
   }
   const boss = { id: nodes.length, row: MAP_ROWS, lane: 1.5, type: 'boss', next: [], jx: 0, jy: 0 }; nodes.push(boss);
@@ -37,45 +46,72 @@ function genActMap(act) {
     for (const n of A) {
       const sorted = B.slice().sort((x, y) => Math.abs(x.lane - n.lane) - Math.abs(y.lane - n.lane));
       n.next.push(sorted[0].id);
-      if (sorted[1] && Math.abs(sorted[1].lane - n.lane) <= 1 && Math.random() < 0.6) n.next.push(sorted[1].id);
+      if (sorted[1] && Math.abs(sorted[1].lane - n.lane) <= 1.3 && Math.random() < 0.6) n.next.push(sorted[1].id);
     }
     for (const m of B) if (!A.some((n) => n.next.includes(m.id))) { const near = A.slice().sort((x, y) => Math.abs(x.lane - m.lane) - Math.abs(y.lane - m.lane))[0]; near.next.push(m.id); }
   }
   for (const n of rows[MAP_ROWS - 1]) n.next.push(boss.id);
   for (const n of nodes) n.next = [...new Set(n.next)];
   const parents = (n) => nodes.filter((m) => m.next.includes(n.id));
-  const RARE = new Set(['elite', 'bounty', 'vault', 'rift', 'market', 'haven', 'shrine']);
+  const RARE = new Set(['elite', 'bounty', 'vault', 'rift', 'market', 'haven', 'shrine', 'arena', 'observatory', 'siege', 'minefield']);
+  const once = new Set();
   for (const n of nodes) {
     if (n.type === 'boss') continue;
     if (n.row === 0) { n.type = n.lane === rows[0][1]?.lane ? 'battle' : pick(['battle', 'battle', 'asteroid', 'convoy']); continue; }
     if (n.row === MAP_ROWS - 1) { n.type = 'haven'; continue; }
+    if (n.row === WARDEN_ROW) { n.type = 'warden'; continue; }
     const r = n.row;
-    const w = [['battle', 26], ['event', 15], ['elite', r >= 2 ? 9 : 0], ['market', r >= 2 ? 7 : 0], ['haven', r >= 3 ? 4 : 0],
-      ['storm', act < 3 ? 7 : 3], ['asteroid', 7], ['derelict', 7], ['bounty', r >= 3 ? 5 : 0], ['shrine', r >= 2 ? 6 : 0],
-      ['vault', r >= 2 ? 4 : 0], ['rift', r >= 3 ? (act === 1 ? 3 : 6) : 0], ['convoy', 5]];
+    const w = [['battle', 22], ['event', 14], ['elite', r >= (act === 1 ? 3 : 1) ? (cond('ironlaw') ? 22 : 11) : 0], ['market', r >= 2 ? 7 : 0], ['haven', r >= 3 ? 3.5 : 0],
+      ['storm', cond('saltwind') ? 20 : act < 3 ? 6 : 3], ['asteroid', 6], ['derelict', 6], ['bounty', r >= 3 ? (cond('warpath') ? 14 : 5) : 0], ['shrine', r >= 2 ? 6 : 0],
+      ['vault', r >= 2 ? 4 : 0], ['rift', r >= 3 ? (act === 1 ? 3 : 6) : 0], ['convoy', 5], ['minefield', 6], ['siege', r >= 1 ? 6 : 0], ['arena', r >= 2 ? 4 : 0], ['observatory', r >= 1 && r <= 7 ? 4 : 0]].filter(([k]) => !once.has(k));
     // Don't repeat a special place straight after itself (Slay the Spire's rule)
     const ban = new Set(parents(n).map((p) => p.type).filter((t) => RARE.has(t)));
     const ww = w.filter(([k]) => !ban.has(k));
     let t = Math.random() * ww.reduce((a, b) => a + b[1], 0);
     for (const [k, v] of ww) { if ((t -= v) <= 0) { n.type = k; break; } }
+    if (n.type === 'arena' || n.type === 'observatory') once.add(n.type);
   }
-  const mid = nodes.filter((n) => n.row >= 2 && n.row <= MAP_ROWS - 2);
+  const mid = nodes.filter((n) => n.row >= 2 && n.row <= MAP_ROWS - 2 && n.row !== WARDEN_ROW);
   const ensure = (type) => { if (!mid.some((n) => n.type === type)) { const b = mid.filter((n) => n.type === 'battle'); if (b.length) pick(b).type = type; } };
-  ensure('market'); ensure('elite'); ensure('bounty'); ensure('vault');
+  ensure('market'); ensure('elite'); ensure('bounty'); ensure('vault'); ensure('siege'); ensure(pick(['arena', 'observatory']));
+  decorateMap(nodes, act);
   return { nodes };
+}
+
+// Captains, modifiers, oaths and unknown signals: what makes two Skirmishes different places.
+function decorateMap(nodes, act) {
+  const run = Game.run || {}, met = run.capsMet = run.capsMet || [];
+  let bag = [];
+  const nextCap = () => { if (!bag.length) { const pool = capPool(act), fresh = pool.filter((c) => !met.includes(c)); bag = shuffle(fresh.length ? fresh : pool); } const c = bag.pop(); return c; };
+  for (const n of nodes) if (n.type === 'warden') { n.cap = nextCap(); }
+  for (const n of nodes) {
+    if (n.type === 'elite' || n.type === 'bounty') n.cap = nextCap();
+    if (['battle', 'storm', 'asteroid', 'convoy', 'minefield', 'rift'].includes(n.type)) {
+      if (n.row >= 1 && Math.random() < 0.42 + 0.08 * act) n.mods = [NODE_MODS[pick(Object.keys(NODE_MODS).filter((k) => !(k === 'minelaid' && n.type === 'minefield')))]];
+      if (n.row >= 1 && Math.random() < 0.3) { n.oathId = pick(Object.keys(OATHS)); const O = OATHS[n.oathId]; n.oath = { name: O.name, desc: O.desc, reward: O.reward }; }
+    }
+    if (n.row >= 2 && !['warden', 'boss', 'haven'].includes(n.type) && Math.random() < (cond('eclipse') ? 0.5 : 0.13)) n.veiled = true;
+  }
 }
 
 // ---------- Entering a place ----------
 function enterPlace(n, after) {
   const run = Game.run, act = run.act;
   const faction = STORY.acts[act - 1].enemyFaction;
-  const fight = (o) => Game.battle(Object.assign({ act, row: n.row, kind: 'battle', faction, place: n.type }, o));
+  const fight = (o) => Game.battle(Object.assign({ act, row: n.row, kind: 'battle', faction, place: n.type, cap: n.cap, mods: (n.mods || []).map((m) => m.id), oath: n.oathId }, o));
   switch (n.type) {
     case 'storm': return stageIntro(n, () => fight({ stage: 'storm' }));
     case 'asteroid': return stageIntro(n, () => fight({ stage: 'asteroid' }));
     case 'convoy': return stageIntro(n, () => fight({ stage: 'convoy', faction: 'throne' }));
     case 'rift': return stageIntro(n, () => { Game.applyFx({ maxHp: -8 }, () => fight({ stage: 'rift', faction: 'riftborn' })); });
     case 'bounty': return stageIntro(n, () => fight({ stage: 'bounty', kind: 'bounty' }));
+    case 'battle': return fight({});
+    case 'elite': return fight({ kind: 'elite' });
+    case 'warden': return stageIntro(n, () => fight({ kind: 'elite', stage: 'warden', role: 'warden' }));
+    case 'minefield': return stageIntro(n, () => fight({ stage: 'minefield' }));
+    case 'siege': return stageIntro(n, () => fight({ stage: 'siege' }));
+    case 'arena': return arena(n, after);
+    case 'observatory': return observatory(n, after);
     case 'derelict': return derelict(n, after);
     case 'shrine': return shrine(n, after);
     case 'vault': return vault(n, after);
@@ -93,7 +129,11 @@ function stageWaves(cfg, waves) {
   const f = cfg.faction, act = cfg.act;
   if (cfg.kind === 'boss') return [{ type: 'stream', f }, { boss: act }];
   switch (cfg.stage) {
-    case 'bounty': return [{ type: 'grid', f }, { mini: act, f }];
+    case 'bounty': return [{ type: 'escort', f }, { mini: act, f }];
+    case 'hunter': return [{ hunter: 1, f }];
+    case 'warden': return [{ type: 'pincer', f }, { type: 'escort', f }, { elite: true, f }];
+    case 'siege': return [{ type: 'flank', f }];
+    case 'arena': return cfg.round === 0 ? [{ type: 'grid', f }, { type: 'escort', f }] : cfg.round === 1 ? [{ elite: true, f }] : [{ type: 'escort', f }, { elite: true, f }, { type: 'rams', f }];
     case 'convoy': return [{ convoy: 3, f }, { convoy: 4, f }, { convoy: 5, f }];
     case 'gauntlet': return [{ type: 'swarm', f }];
     case 'rift': waves.push({ type: 'swarm', f }); return waves;
@@ -106,25 +146,29 @@ function stageStart(cfg) {
   if (cfg.kind === 'boss') cfg.stage = ['bossDesert', 'bossSun', 'bossLattice'][cfg.act - 1];
   if (cfg.stage === 'asteroid') { for (let i = 0; i < 5; i++) spawnRock(rand(40, W - 40), rand(-400, 200)); cfg.keyRock = false; }
   if (cfg.stage === 'gauntlet') { cfg.timer = 35; }
+  if (cfg.stage === 'siege') { cfg.timer = 42; cfg.fort = { hp: 100, max: 100 }; }
   if (cfg.stage === 'bounty') cfg.timer = null;
 }
 function spawnRock(x, y, big) {
   const r = big ? rand(34, 44) : rand(16, 34);
   const z = { kind: 'rock', x, y, r, vy: rand(55, 105), vx: rand(-18, 18), rot: rand(0, TAU), spin: rand(-1, 1), hp: r * r * 0.9 * (1 + 0.8 * (C.battle.act - 1)), t: 99, flash: 0, spr: 'pl_' + pick(['cratered', 'barren', 'rocky', 'airless', 'lunar']) };
-  if (big && !C.battle.keyRock) { C.battle.keyRock = true; z.key = true; z.hp *= 1.6; }
+  if (big && !C.battle.keyRock) { C.battle.keyRock = true; z.key = true; z.hp *= 1.6; z.spr2 = 'rock_key'; }
+  else z.spr2 = 'rock_' + randi(1, 6);
   C.zones.push(z); return z;
 }
 // True while a stage must not end yet (the vault gauntlet runs to its timer); queues the next wave.
 function stageHold() {
   const b = C.battle;
-  if (b.stage !== 'gauntlet' || C.stageT >= b.timer) return false;
-  b.waves.push({ type: pick(['grid', 'stream', 'pincer', 'swarm']), f: b.faction }); nextWave(); C.hazT = 4.5;
+  if ((b.stage !== 'gauntlet' && b.stage !== 'siege') || C.stageT >= b.timer) return false;
+  b.waves.push({ type: pick(b.stage === 'siege' ? ['swarm', 'flank', 'rams', 'swarm'] : ['grid', 'stream', 'pincer', 'swarm', 'escort']), f: b.faction }); nextWave(); C.hazT = 4.5;
   return true;
 }
 function stageUpdate(dt) {
   const b = C.battle; if (!b) return;
   C.stageT += dt; C.hazT -= dt;
   const st = b.stage;
+  if ((st === 'minefield' || hasMod('minelaid')) && !C.done) { C.mineT = (C.mineT ?? 1) - dt; if (C.mineT <= 0) { C.mineT = st === 'minefield' ? rand(0.7, 1.3) : rand(1.8, 2.8); spawnMine(rand(30, W - 30), -30, rand(55, 100)); } }
+  if (st === 'siege' && b.fort) for (const e of C.enemies) if (!e.dead && !e.part && e.delay <= 0 && e.y > H - 46 && e.type !== 'missile') { e.sweep = true; e.hp = 0; killEnemy(e); b.fort.hp = Math.max(0, b.fort.hp - 7); C.shake = Math.max(C.shake, 7); if (b.fort.hp <= 0 && !b.fell) { b.fell = true; b.timer = Math.min(b.timer, C.stageT); UI.toast('The pilgrim ship is lost', '#ff5a4a'); } }
   // lightning: storms, and the desert boss from phase 2
   const boss = C.bossRef;
   const stormy = st === 'storm' || (st === 'bossDesert' && boss && boss.phase >= 2) || (st === 'bossSun' && boss && boss.phase >= 3);
@@ -141,28 +185,28 @@ function stageUpdate(dt) {
   }
   if (st === 'asteroid' && !C.done && C.hazT <= 0) { C.hazT = rand(1.2, 2.2); spawnRock(rand(30, W - 30), -60, C.stageT > 8 && !b.keyRock); }
   if (st === 'rift' && !C.done && C.hazT <= 0) { C.hazT = 5; for (let i = 0; i < 2; i++) { const e = spawnEnemy('phantom', 'riftborn', { mode: 'swarm', delay: i * 0.4, x: rand(60, W - 60), y: -50 }); e.ghost = true; } }
-  if (st === 'gauntlet' && !C.done) {
-    if (C.hazT <= 0) { C.hazT = 4.5; const wt = pick(['grid', 'stream', 'pincer', 'swarm']); C.battle.waves.push({ type: wt, f: b.faction }); }
+  if ((st === 'gauntlet' || st === 'siege') && !C.done) {
+    if (C.hazT <= 0 && b.waves.length - C.waveIdx < 2) { C.hazT = st === 'siege' ? 5.5 : 4; const wt = pick(st === 'siege' ? ['swarm', 'flank', 'rams', 'swarm', 'stream'] : ['grid', 'stream', 'pincer', 'swarm', 'lancers', 'flank']); C.battle.waves.push({ type: wt, f: b.faction }); }
     if (C.stageT >= b.timer) { C.waveIdx = b.waves.length; for (const e of C.enemies) if (!e.boss) { e.hp = 0; killEnemy(e); } }
   }
-  if (st === 'bounty' && boss && boss.mini && !boss.dead && !C.done) {
-    boss.fleeT = (boss.fleeT ?? 55) - dt;
+  if (st === 'bounty' && boss && boss.cap && !boss.dead && !C.done) {
+    boss.fleeT = (boss.fleeT ?? 70) - dt;
     if (boss.fleeT <= 0 && boss.mode !== 'flee') { boss.mode = 'flee'; UI.toast(boss.name + ' is escaping!', '#ff9b3a'); }
-    if (boss.mode === 'flee' && boss.y < -260) { boss.dead = true; b.fled = true; C.bossRef = null; }
   }
+  if (boss && boss.cap && boss.mode === 'flee' && boss.y < -260 && !boss.dead) { if (b.stage === 'hunter') Game.run.hunter.hp = boss.hp / boss.maxHp; boss.dead = true; b.fled = true; C.bossRef = null; for (const o of C.enemies) if (o.host === boss) { o.dead = true; } }
   for (const z of C.zones) {
     if (z.kind === 'bolt') {
       z.warn -= dt;
       if (z.warn <= 0 && !z.hit) {
         z.hit = true; z.t = 0.25; C.shake = Math.max(C.shake, 6); Audio2.play('boom', 0.35, 1.6, 0.1);
-        if (dist2(z, P) < z.r * z.r && P.inv <= 0) hurtPlayer(b.stage === 'storm' ? 8 + 4 * b.act : 6 + 2 * b.act);
+        if (dist2(z, P) < z.r * z.r && P.inv <= 0) hurtPlayer(b.stage === 'storm' ? 11 + 5 * b.act : 7 + 3 * b.act);
         for (const e of C.enemies) if (!e.dead && e.delay <= 0 && dist2(e, z) < (z.r + e.r) ** 2) hitEnemy(e, 40 * pDmg() * (e.boss || e.elite ? 0.5 : 3), { src: 'react', color: '#fff2c0' });
         C.bolts.push({ pts: [{ x: z.x + rand(-60, 60), y: -10 }, { x: z.x + rand(-30, 30), y: z.y * 0.5 }, { x: z.x, y: z.y }], t: 0.25, color: '#fff2c0' });
       }
     } else if (z.kind === 'rock') {
       z.x += z.vx * dt; z.rot += z.spin * dt; z.flash -= dt;
       if (z.y > H + 80) z.t = 0;
-      if (P.inv <= 0 && dist2(z, P) < (z.r + 12) ** 2) { hurtPlayer(10 + 3 * b.act); z.hp -= 9999; }
+      if (P.inv <= 0 && dist2(z, P) < (z.r + 12) ** 2) { hurtPlayer((11 + 4 * b.act) * diff().dmg); z.hp -= 9999; }
       for (const pb of C.pb) if (!pb.dead && pb.kind !== 'wave' && pb.kind !== 'orb' && dist2(pb, z) < (z.r + pb.r) ** 2) {
         z.hp -= pb.dmg; z.flash = 0.06; spark(pb.x, pb.y, '#d8c8b0', 2); C.dmgDone = (C.dmgDone || 0) + pb.dmg;
         if (!(pb.pierce > 0)) pb.dead = true; else pb.pierce--;
@@ -186,31 +230,19 @@ function stageUpdate(dt) {
 // Custom waves for stages (called from nextWave)
 function stageWave(w) {
   const b = C.battle;
-  if (w.mini) return spawnMini(w.mini, w.f);
+  if (w.mini) { spawnCaptain(CAPTAINS[b.cap] ? b.cap : pick(capPool(b.act)), 'bounty'); return true; }
+  if (w.hunter) { spawnCaptain('hunter', 'hunter'); return true; }
   if (w.convoy) {
     const n = w.convoy;
     for (let i = 0; i < n; i++) {
       const lane = 90 + (i % 3) * 180;
       const e = spawnEnemy('carrier', 'throne', { mode: 'hauler', delay: i * 2.2, x: lane + rand(-20, 20), y: -120 });
-      e.hauler = true; e.hp = e.maxHp = e.maxHp * 0.7; e.salt = 0; e.haulSalt = 5 + 2 * b.act; e.fireT = 99;
+      e.hauler = true; e.hp = e.maxHp = e.maxHp * 0.7; e.salt = 0; e.haulSalt = 5 + 2 * b.act; e.fireT = 99; e.champ = null;
     }
     for (let i = 0; i < 4 + n; i++) spawnEnemy(i % 2 ? 'fighter' : 'gunner', 'throne', { mode: 'swarm', delay: 0.6 + i * 0.7, x: rand(40, W - 40), y: -50 });
     return true;
   }
   return false;
-}
-const MINIS = {
-  1: { name: 'Vashti the Tithe-Taker', sub: 'Corvane privateer · Bounty', hp: 7000, size: 170 },
-  2: { name: 'Ossuary Galleon', sub: 'Ashguard deserter · Bounty', hp: 24000, size: 180 },
-  3: { name: 'The Unmade Choir', sub: 'Rift-touched hulk · Bounty', hp: 64000, size: 170 },
-};
-function spawnMini(act, f) {
-  const M = MINIS[act], b = C.battle;
-  const e = spawnEnemy('heavy', f, { mode: 'path', delay: 0.3, p0: { x: W / 2, y: -180 }, p1: { x: W / 2, y: 60 }, p2: { x: W / 2, y: 170 }, slot: { x: W / 2, y: 190 } });
-  e.mini = act; e.elite = true; e.size = M.size; e.r = M.size * 0.34; e.hp = e.maxHp = M.hp * (1 + 0.05 * b.row); e.armor = 0.2; e.xp = 45; e.salt = 30;
-  e.name = M.name; e.sub = M.sub; e.pattern = 0; e.patT = 0; e.shieldHp = e.shieldMax = e.maxHp * 0.2;
-  C.bossRef = e;
-  return true;
 }
 // Movement for convoy haulers (called from updateEnemy for mode 'hauler')
 function moveHauler(e, dt) { e.y += 62 * dt; e.x += Math.sin(C.t * 0.8 + e.anim) * 12 * dt; }
@@ -230,11 +262,29 @@ function stageReward(b, earned, next) {
     return UI.draft('Bounty Claimed', `◆ ${pay} bounty paid, and their Vault Key is yours. Choose from their hold.`, Player.draft(P, 3, 'epic', 'legendary').length ? Player.draft(P, 3, 'epic', 'legendary') : Player.draft(P, 3, 'epic'), next, { skipSalt: 40 }), true;
   }
   if (st === 'gauntlet') return vaultPrize(next), true;
+  if (st === 'minefield') return UI.draft('Through the Minefield', `◆ ${earned} salvaged. The mines are quiet behind you.`, Player.draft(P, 3, 'rare'), next, { skipSalt: 18 }), true;
+  if (st === 'siege') {
+    if (b.fell) return UI.draft('Too Late', `You bury what you can. ◆ ${earned} drifts in the wreck.`, Player.draft(P, 2), next, { skipSalt: 10 }), true;
+    const heal = Math.round(P.S.maxHp * 0.25 * b.fort.hp / b.fort.max) + 8; P.heal(heal);
+    return UI.draft('The Pilgrims Live', `Their shipwrights mend ${heal} hull and press gifts on you. ◆ ${earned} salvaged.`, Player.draft(P, 3, b.fort.hp > 60 ? 'epic' : 'rare'), next, { skipSalt: 25 }), true;
+  }
+  if (st === 'warden') { run.folds = (run.folds || 0) + 1; return UI.draft('The Pass Is Open', `The warden's charts are yours: +1 Fold. ◆ ${earned} salvaged.`, Player.draft(P, 3, 'epic'), next, { skipSalt: 35 }), true; }
+  if (st === 'hunter') {
+    if (b.fled) return UI.draft('She Breaks Off', `Iskarre runs, trailing fire. She will be back. ◆ ${earned} salvaged.`, Player.draft(P, 3, 'epic'), next, { skipSalt: 30 }), true;
+    run.hunter = null; run.keys = (run.keys || 0) + 1; P.salt += 60 * run.act;
+    return Game.dialogue([{ who: 'hunter', text: 'Ha. Well. Professional courtesy: the key is under the seat. And Vantaris... they are more afraid of you than they pay.' }], () => UI.draft('The Hunter Falls', `Her bounty is yours: ◆ ${60 * run.act} and a Vault Key.`, legendaryDraft(), next, { skipSalt: 60 })), true;
+  }
+  if (st === 'arena') { const A = run.arena, n = run.map.nodes[run.pos]; A.purse += [30, 70, 150][A.round]; A.round++; Game.save(); arena(n, next); return true; }
+  if (b.mods.includes('swift')) return UI.draft('Battle Won', `◆ ${earned} salvaged from fast ships and slow pilots.`, Player.draft(P, 3, 'rare'), next, { skipSalt: 15 }), true;
   return false;
 }
-function vaultPrize(next) {
+function legendaryDraft() {
   let ups = Player.draft(P, 3, 'epic', 'legendary');
   if (ups.length < 3) ups = ups.concat(Player.draft(P, 3 - ups.length, 'epic').filter((u) => !ups.includes(u)));
+  return ups;
+}
+function vaultPrize(next) {
+  const ups = legendaryDraft();
   UI.draft('The Vault Opens', 'Relics of the Old Houses, sealed since the Fall of Ithuriel.', ups, next, { skipSalt: 60 });
 }
 
@@ -242,7 +292,7 @@ function vaultPrize(next) {
 function placePanel(title, sub, art, opts, done) {
   Game.state = 'event';
   const cards = opts.map((o, i) => `<button class="card" data-i="${i}" ${o.dis ? 'disabled' : ''} style="--c:${o.color || '#e8b35a'}"><div class="nm">${esc(o.text)}</div>${o.hint ? `<div class="ds">${esc(o.hint)}</div>` : ''}${o.odds ? `<div class="hint">${esc(o.odds)}</div>` : ''}</button>`).join('');
-  UI.panel(`<div class="placehead"><img src="assets/hd/planets/${art}.webp" alt=""><div><h2>${esc(title)}</h2><div class="sub">${esc(sub)}</div></div></div>
+  UI.panel(`<div class="placehead"><div><h2>${esc(title)}</h2><div class="sub">${esc(sub)}</div></div></div>
     <div class="cards">${cards}</div><div class="row muted">Hull ${Math.ceil(P.hp)}/${P.S.maxHp} · ◆ ${P.salt}${Game.run.keys ? ' · ⚿ ' + Game.run.keys : ''}</div>`, (p) => {
     for (const b of p.querySelectorAll('.card')) b.onclick = () => { if (b.disabled) return; Audio2.play('click', 0.5); opts[+b.dataset.i].go(); };
   });

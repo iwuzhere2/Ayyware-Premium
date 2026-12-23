@@ -139,7 +139,7 @@ def idrass():
     for sd in (-1, 1):  # mandible-like horns at the temples
         q = P.hn([(sd * .060, -.075, .792), (sd * .082, -.095, .815), (sd * .090, -.105, .852), (sd * .078, -.115, .888)]); tube(f'horn{sd}', q, .0085, '#e9c98a', 'metal', prof=(1, .9, .6, .08), n=8)
     hoodie(P, SAND, seed=3, rx=.106, rz=.130, yf=-.092, paint=lambda r, N, p: (np.where((r[:, 1] < .055)[:, None], hexc(TEAL), hexc(SAND)), (r[:, 1] < .055).astype(int)), fold=.007)
-    torso(P, 'robe', .016, '#8d4a33', z=(.26, .60), seed=2, fold=.008); cape(P, SAND, seed=8); cowl(P, TEAL, seed=5)
+    torso(P, 'robe', .016, '#8d4a33', z=(.26, .60), seed=2, fold=.008); cape(P, SAND, seed=8, grow=.020); cowl(P, TEAL, seed=5, grow=.036)
     cam = cam_(P, .56, az=-16, el=-7, dz=-.055)
     def back(b):
         b.fill([(-10, 1110), (-10, 200), (90, 120), (250, 60), (460, 40), (690, 90), (820, 190), (910, 260), (910, 1110)], '#b56a48', 2.4); w = arch(b, 640, 700, 150, 330, '#a35b3d', '#f3d08a', d=30); b.disc(660, 330, 60, '#fbeec4', 1.6); b.fill([(490, 640), (560, 600), (640, 620), (720, 585), (790, 620), (790, 700), (490, 700)], '#dca064', 1.8, close=True)
@@ -151,12 +151,12 @@ def idrass():
 # ------------------------------------------------------------------ Corvane
 @person
 def draegh():
-    P = Person(skin='#e0b896', sex=1., age=29, muscle=.55, weight=.40, race=(.95, 0, .05), ideal=.8, iris='#c98a2e', gaze=(5, -4), face={'cheek/cheek-bones-incr': .9, 'cheek/cheek-volume-decr': .5, 'chin/chin-prominent-incr': .4, 'chin/chin-cleft-incr': .4, 'chin/chin-width-incr': .1, 'nose/nose-scale-vert-incr': .25, 'nose/nose-point-up': .15, 'eyes/eye-scale-incr': .3, 'eyes/eye-corner2-up': .5}, expr={'mouth-corner-puller': .30, 'mouth-compression': .35, 'eyebrows-left-extern-up': .6, 'eyebrows-right-down': .3, 'eye-slit': .15}, pose={'neck02': (0, 4, 8), 'head': (-5, 5, 14)})
-    Hd = Head(P); hc, h2 = '#a5401f', '#c65a2a'; crop(P, Hd, '#6b3426', .0022, up=.0, temple=.0); g = np.random.default_rng(2)
-    for x in np.linspace(-38, 38, 9):  # slicked back in heavy waves, long at the nape
-        a = x + g.normal(0, 2); q = 1 - abs(a) / 60; Hd.lock([(a * .85, 31 - abs(a) * .10, .002), (a * .95, 42, .016 + .020 * q), (a * 1.2, 62, .020 + .022 * q), (a * 2.2, 80, .026), (180 - a * 1.6, 58, .020), (180 - a * 1.3, 26, .018), (180 - a * 1.2, -4, .018), (180 - a * 1.3, -20, .022)], .0165, hc if g.random() < .6 else h2, prof=(.5, 1, 1.1, 1, 1, .9, .7, .1))
-    for sd in (-1, 1):
-        for i in range(3): a = 44 + i * 13; Hd.lock([(sd * a, 24 - i * 4, .003), (sd * (a + 22), 30 - i * 5, .012), (sd * (a + 55), 20 - i * 6, .013), (sd * (a + 85), -4 - i * 5, .016), (sd * (a + 95), -20 - i * 3, .02)], .0125, hc if i % 2 else h2)
+    P = Person(skin='#e0b896', sex=1., age=38, muscle=.7, weight=.25, race=(.95, 0, .05), ideal=.7, iris='#c98a2e', gaze=(5, -4), face={'cheek/cheek-bones-incr': .9, 'cheek/cheek-volume-decr': .9, 'cheek/cheek-inner-decr': .6, 'head/head-scale-horiz-decr': .35, 'chin/chin-prominent-incr': .6, 'chin/chin-cleft-incr': .4, 'chin/chin-width-incr': .45, 'head/head-rectangular': .3, 'nose/nose-scale-vert-incr': .35, 'nose/nose-hump-incr': .3, 'eyes/eye-scale-incr': .3, 'eyes/eye-corner2-up': .5}, expr={'mouth-corner-puller': .30, 'mouth-compression': .35, 'eyebrows-left-extern-up': .3, 'eyebrows-down': .3, 'eye-slit': .15}, pose={'neck02': (0, 4, 8), 'head': (-5, 5, 14)})
+    Hd = Head(P); hc, h2 = '#a5401f', '#c65a2a'; crop(P, Hd, '#7a3018', .004, extra=lambda n: scalp(n, up=-.004, temple=-.012) + .016 * np.exp(-(n[:, 0] / .012) ** 2) * (n[:, 1] < 0) - .010 * np.exp(-((np.abs(n[:, 0]) - .035) / .012) ** 2) * (n[:, 1] < -.05)); g = np.random.default_rng(2)
+    for rw, lf in ((0, .010), (1, .020)):  # long, centre-parted, falling behind the shoulders
+        for sd in (-1, 1):
+            for a1 in np.arange(66, 180, 9): Hd.fall(sd * (4 + max(0, a1 - 70) * .8), 40 + rw * 10 + max(0, a1 - 70) * .25, sd * a1 + g.normal(0, 3), .17 + g.uniform(-.02, .03), (sd * g.uniform(0, .02) + .012, .012), lf, .0155, hc if g.random() < .6 else h2, e1=2, curl=g.uniform(-.012, .012))
+    beard(P, '#8a3a1e', .004, chinL=.026, side=0, cheek=-.022, jag=.002, low=.640)
     torso(P, 'under', .006, '#3a3540', z=(.3, .63), arm=.2, fold=0)
     def cp(r, N, p): ax, z = np.abs(r[:, 0]), r[:, 2]; c = np.zeros(len(r), int); op = .012 + np.maximum(.60 - z, 0) * .55; c[(r[:, 1] < 0) & (ax < op + .012)] = 1; q = np.floor(((ax - op) * 100) / 2.6).astype(int); c2 = (ax - op) * 100 % 5.2 < .5; c[c2 & (ax > op + .02) & (r[:, 1] < 0) & (ax < .15)] = 2; return pal(ORANGE, MELT, '#a5431c')[c], c
     torso(P, 'coat', .020, ORANGE, field=lambda n: OR(np.abs(n[:, 0]) - .012 - np.maximum(.60 - n[:, 2], 0) * .55, n[:, 1]), z=(.26, .60), paint=cp, seed=4)
@@ -171,8 +171,9 @@ def draegh():
         for x in range(30, 900, 95): b.fill([(x, 860), (x, 790), (x + 38, 790), (x + 38, 860)], MELT, 1.8, close=True)
     def st(C, fs, pr, k):
         for i in range(3): fs([(5.3 - i * .55, 74.6 - i * .75), (4.6 - i * .55, 74.1 - i * .75), (3.9 - i * .5, 73.95 - i * .75)], 3.6, col='#b0401c', a=.9, taper=(.1, .8))
+        fs([(4.6, 73.0), (4.0, 71.8), (3.7, 70.2)], 3.0, both=True, col='#8a4a3a', taper=(.3, .8)); fs([(1.95, 71.4), (2.5, 70.6), (2.85, 69.7)], 2.4, both=True, col='#7a3f33')
         fs([(-2.6, 68.9), (-2.95, 69.25), (-3.1, 69.8)], 2.2, col='#7a3f33'); fs([(2.6, 68.95), (2.9, 69.3), (3.05, 69.9)], 2.2, col='#7a3f33')
-    return go(cam, P, ('#e5995a', back), lips='#a8574a', liptone=.55, brow=dict(col='#7a3018', w=10, arch=.15), lash=.6, strokes=st, blush=.35, rimcol='#ffb060', rimk=.8, shadowtint=(.47, .38, .50))
+    return go(cam, P, ('#e5995a', back), lips='#a8574a', liptone=.55, brow=dict(col='#5a2214', w=15, arch=-.15, inn=-.30), lash=.35, thr=.34, strokes=st, blush=.12, rimcol='#ffb060', rimk=.8, shadowtint=(.47, .38, .50))
 # ------------------------------------------------------------------ Lattice
 @person
 def lattice():

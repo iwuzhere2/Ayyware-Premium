@@ -7,12 +7,14 @@ const Game = {
     Audio2.init();
     P = Player.create(hullId);
     Codex.discover('weapon', P.weapon);
-    this.run = { act: 1, map: null, path: [], pos: null, nodesDone: 0, midShown: false, banterSeen: [], eventsSeen: [], stock: null };
+    this.run = { act: 1, map: null, path: [], pos: null, nodesDone: 0, midShown: false, banterSeen: [], eventsSeen: [], stock: null, diff: store.get('vf_diff', 1), totalNodes: 0, folds: 1, keys: 0, hunter: { node: null, awake: false, hp: 1 }, capsMet: [] };
     this.pendingLevels = 0;
     this.startAct(true);
   },
   startAct(withPrologue) {
     const run = this.run;
+    run.condition = run.act === 1 ? pick(CONDITIONS.slice(0, 4)) : pick(CONDITIONS.slice(1).filter((c) => !run.condition || c.id !== run.condition.id));
+    if (run.act > 1) { run.folds = (run.folds || 0) + 1; if (run.hunter) { run.hunter.awake = false; run.hunter.node = null; } }
     run.map = this.genMap(run.act); run.path = []; run.pos = null; run.nodesDone = 0; run.midShown = false;
     P.resolveUsed = false;
     const A = STORY.acts[run.act - 1];
@@ -26,14 +28,23 @@ const Game = {
     return M.nodes[this.run.pos].next.slice();
   },
   genMap(act) { return genActMap(act); },
-  enterNode(id) {
+  // A Fold reaches any place on the next row that your routes do not.
+  canFold(id) {
+    const run = this.run; if (!run || !(run.folds > 0) || run.pos == null) return false;
+    const n = run.map.nodes[id], at = run.map.nodes[run.pos];
+    return n.row === at.row + 1 && n.type !== 'boss' && !at.next.includes(id);
+  },
+  enterNode(id, fold) {
     const run = this.run, n = run.map.nodes[id];
-    run.pos = id; run.path.push(id);
+    if (fold) { if (!this.canFold(id)) return; run.folds--; Audio2.play('warp', 0.7); }
+    else if (!this.availableNodes().includes(id)) return;
+    if (n.veiled) { n.veiled = false; const pay = cond('eclipse') ? 25 : 15; P.salt += pay; UI.toast('Unknown signal: ' + PLACES[n.type].name + ' · +◆' + pay, '#c79bff'); }
+    run.pos = id; run.path.push(id); if (n.cap && !run.capsMet.includes(n.cap)) run.capsMet.push(n.cap);
+    if (run.hunter && run.hunter.awake && run.hunter.node === id) { run.hunter.node = null; return hunterFight(n); }
     const after = () => this.afterNode(n);
     const faction = STORY.acts[run.act - 1].enemyFaction;
     switch (n.type) {
-      case 'battle': case 'elite': this.battle({ act: run.act, row: n.row, kind: n.type, faction }); break;
-      case 'boss': this.dialogue(STORY.acts[run.act - 1].preBoss, () => this.battle({ act: run.act, row: 7, kind: 'boss', faction }), { music: 'urgent' }); break;
+      case 'boss': this.dialogue(STORY.acts[run.act - 1].preBoss, () => this.battle({ act: run.act, row: MAP_ROWS, kind: 'boss', faction }), { music: 'urgent' }); break;
       case 'event': {
         const pool = EVENTS.filter((e) => e.acts.includes(run.act) && !run.eventsSeen.includes(e.id));
         const ev = pick(pool.length ? pool : EVENTS.filter((e) => e.acts.includes(run.act)));
@@ -49,7 +60,7 @@ const Game = {
   afterNode(n) {
     const run = this.run;
     if (!run || !P) return;
-    run.nodesDone++;
+    run.nodesDone++; run.totalNodes = (run.totalNodes || 0) + 1; hunterStep();
     this.save();
     if (!run.midShown && run.nodesDone >= 3) { run.midShown = true; return this.dialogue(STORY.acts[run.act - 1].midpoint, () => { this.save(); UI.map(); }); }
     if ((n.type === 'battle' || n.type === 'elite') && Math.random() < 0.5) {
@@ -64,37 +75,40 @@ const Game = {
     this.state = 'play'; UI.hideAll();
     Audio2.playMusic(cfg.kind === 'boss' || cfg.kind === 'elite' || cfg.kind === 'bounty' ? 'urgent' : pick(['combat', 'combat2']));
     startBattle(cfg);
-    $('pausebtn').style.display = 'block';
+    $('pausebtn').style.display = 'block'; if ($('surgebtn')) $('surgebtn').style.display = '';
+    document.body.classList.add('playing');
   },
   onBattleWon() {
     if (this.state !== 'play') return;
-    this.state = 'reward';
+    this.state = 'reward'; document.body.classList.remove('playing');
     $('pausebtn').style.display = 'none';
     const b = C.battle, run = this.run;
     C.battle = null;
     if (P.S.flags.interest) { const g = Math.min(40, Math.round(P.salt * 0.1)); if (g > 0) { P.salt += g; UI.toast('Guild interest +◆' + g, '#ffd36a'); } }
     if (P.S.flags.resolveeach) P.resolveUsed = false;
     const earned = P.salt - b.salt0;
+    const kept = oathState(b) === 'kept'; if (b.oath && !kept) UI.toast(OATHS[b.oath].name + ' broken', '#a08a80');
+    const finish = () => { const nd = run.map.nodes[run.pos], end = () => this.afterNode(nd); if (cond('ironlaw') && b.kind === 'elite' && b.stage !== 'hunter') { run.keys = (run.keys || 0) + 1; UI.toast('Vault Key taken from the wreck', '#ffe08a'); } if (!kept) return end(); P.salt += 35; UI.draft('Oath Kept', OATHS[b.oath].name + '. ◆ 35, and something for your honour.', Player.draft(P, 3, 'rare'), end, { skipSalt: 20 }); };
     const flushLevels = (cb) => this.flushLevels(cb);
     if (b.kind === 'boss') {
       Audio2.play('victory', 0.8);
       if (run.act === 1) { if (!Codex.data.unlocked.wraith) { Codex.data.unlocked.wraith = 1; Codex.save(); UI.toast('New hull unlocked: Foldwright Wraith', '#6ff0ff'); } }
       Codex.data.bestAct = Math.max(Codex.data.bestAct || 0, run.act + (run.act === 3 ? 1 : 0)); Codex.save();
       return flushLevels(() => this.dialogue(STORY.acts[run.act - 1].postBoss, () => {
-        P.heal(Math.round(P.S.maxHp * 0.5));
-        UI.draft('Spoils of ' + STORY.acts[run.act - 1].boss.name, 'A relic from the wreck. Hull repaired 50%.', Player.draft(P, 3, 'epic'), () => {
+        P.heal(Math.round(P.S.maxHp * 0.4)); run.totalNodes = (run.totalNodes || 0) + 1;
+        UI.draft('Spoils of ' + STORY.acts[run.act - 1].boss.name, 'A relic from the wreck. Hull repaired 40%.', Player.draft(P, 3, 'epic'), () => {
           if (run.act === 3) return this.finale();
           run.act++; this.startAct(false);
         }, { skipSalt: 40 });
       }));
     }
     flushLevels(() => {
-      if (stageReward(b, earned, () => this.afterNode(run.map.nodes[run.pos]))) return;
+      if (stageReward(b, earned, finish)) return;
       if (b.kind === 'elite') {
         const ups = Player.draft(P, 3, 'rare');
-        UI.draft('Elite Destroyed', `Salvage recovered: ◆ ${earned}. Claim a rare prize.`, ups, () => this.afterNode(run.map.nodes[run.pos]), { skipSalt: 25 });
+        UI.draft('Elite Destroyed', `Salvage recovered: ◆ ${earned}. Claim a rare prize.`, ups, finish, { skipSalt: 25 });
       } else {
-        UI.draft('Battle Won', `◆ ${earned} Veyl-salt salvaged. ${b.kills} ships destroyed.`, Player.draft(P, 3), () => this.afterNode(run.map.nodes[run.pos]), { skipSalt: 12 });
+        UI.draft('Battle Won', `◆ ${earned} Veyl-salt salvaged. ${b.kills} ships destroyed.`, Player.draft(P, 3), finish, { skipSalt: 12 });
       }
     });
   },
@@ -116,7 +130,7 @@ const Game = {
   },
   onDeath() {
     if (this.state !== 'play') return;
-    this.state = 'dead'; $('pausebtn').style.display = 'none';
+    this.state = 'dead'; document.body.classList.remove('playing'); $('pausebtn').style.display = 'none';
     boom(P.x, P.y, 120); C.shake = 16;
     Audio2.play('boom', 0.9, 0.6, 0);
     Codex.data.bestAct = Math.max(Codex.data.bestAct || 0, this.run.act); Codex.save();
@@ -181,11 +195,12 @@ const Game = {
   makeStock() {
     const items = [];
     const ups = Player.draft(P, 4);
-    const price = { common: 45, rare: 80, epic: 140, legendary: 230 };
-    for (const u of ups) items.push({ kind: 'up', id: u.id, price: price[u.rarity] + randi(-5, 10) });
-    items.push({ kind: 'repair', name: 'Hull Repair', desc: 'Repair 30% of your hull.', price: 35 });
-    items.push({ kind: 'core', name: 'Power Core', desc: 'Primary weapon +1 level.', price: 60 });
-    if (Math.random() < 0.5) items.push({ kind: 'weapon', name: 'Black-Market Armament', desc: 'Choose a new primary weapon from three.', price: 70 });
+    const inf = 1 + 0.45 * (this.run.act - 1); // the war makes everything dearer
+    const price = { common: 50 * inf, rare: 90 * inf, epic: 160 * inf, legendary: 280 * inf };
+    for (const u of ups) items.push({ kind: 'up', id: u.id, price: Math.round(price[u.rarity] + randi(-5, 10)) });
+    items.push({ kind: 'repair', name: 'Hull Repair', desc: 'Repair 30% of your hull.', price: Math.round(40 * inf) });
+    items.push({ kind: 'core', name: 'Power Core', desc: 'Primary weapon +1 level.', price: Math.round(70 * inf) });
+    if (Math.random() < 0.5) items.push({ kind: 'weapon', name: 'Black-Market Armament', desc: 'Choose a new primary weapon from three.', price: Math.round(80 * inf) });
     if (P.curses.length) items.push({ kind: 'cleanse', name: 'Choir Absolution', desc: 'Remove all curses.', price: 90 });
     return items;
   },
@@ -194,7 +209,7 @@ const Game = {
   // ---------------- Save / load ----------------
   serialize() {
     if (!this.run || !P) return null;
-    return { v: 1, run: this.run, p: { hullId: P.hullId, weapon: P.weapon, wlevel: P.wlevel, aux: P.aux, upOrder: P.upOrder, hp: P.hp, salt: P.salt, xp: P.xp, level: P.level, xpNext: P.xpNext, kills: P.kills, curses: P.curses, storyFlags: P.storyFlags, overchargeBonus: P.overchargeBonus, lastWordUses: P.lastWordUses, maxHpBonus: P.maxHpBonus || 0, resolveUsed: !!P.resolveUsed } };
+    return { v: 1, run: this.run, p: { hullId: P.hullId, weapon: P.weapon, wlevel: P.wlevel, aux: P.aux, upOrder: P.upOrder, hp: P.hp, salt: P.salt, xp: P.xp, level: P.level, xpNext: P.xpNext, kills: P.kills, curses: P.curses, storyFlags: P.storyFlags, overchargeBonus: P.overchargeBonus, lastWordUses: P.lastWordUses, maxHpBonus: P.maxHpBonus || 0, resolveUsed: !!P.resolveUsed, surge: P.surge || 0 } };
   },
   save() { const d = this.serialize(); if (d) { store.set('vf_run', d); this.hotData = d; } },
   hasSave() { return !!(store.get('vf_run', null) || this.hotData); },
@@ -204,13 +219,15 @@ const Game = {
     if (!d || !HULLS[d.p.hullId]) return false;
     P = Player.create(d.p.hullId);
     const s = d.p;
-    Object.assign(P, { weapon: s.weapon, wlevel: s.wlevel, salt: s.salt, xp: s.xp, level: s.level, xpNext: s.xpNext, kills: s.kills, curses: s.curses || [], storyFlags: s.storyFlags || {}, overchargeBonus: s.overchargeBonus || 0, lastWordUses: s.lastWordUses || 0, maxHpBonus: s.maxHpBonus || 0, resolveUsed: !!s.resolveUsed });
+    Object.assign(P, { weapon: s.weapon, wlevel: s.wlevel, salt: s.salt, xp: s.xp, level: s.level, xpNext: s.xpNext, kills: s.kills, curses: s.curses || [], storyFlags: s.storyFlags || {}, overchargeBonus: s.overchargeBonus || 0, lastWordUses: s.lastWordUses || 0, maxHpBonus: s.maxHpBonus || 0, resolveUsed: !!s.resolveUsed, surge: s.surge || 0 });
     P.upOrder = (s.upOrder || []).filter((id) => UPG[id]);
     P.ups = {}; for (const id of P.upOrder) P.ups[id] = (P.ups[id] || 0) + 1;
     P.aux = s.aux || [];
     Player.rebuildBase(P);
     P.hp = Math.min(s.hp, P.S.maxHp);
     this.run = d.run;
+    const M = this.run.map; if (!M || Math.max(...M.nodes.map((n) => n.row)) !== MAP_ROWS) { this.clearSave(); this.run = null; return false; } // map from an older build
+    this.run.capsMet = this.run.capsMet || [];
     return true;
   },
 };

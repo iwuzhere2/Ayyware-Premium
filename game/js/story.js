@@ -42,7 +42,7 @@ window.STORY = {
   tagline: "Ten thousand worlds hang upon a thread of blue. One daughter of a murdered house is about to learn what the thread is made of.",
 
   prologue: [
-    { who: "narrator", text: "Year 10,191 of the Writ. The Sundered Throne holds ten thousand worlds, and every one of them is stitched to the next by the Fold." },
+    { who: "narrator", text: "Year 7,302 of the Writ. The Sundered Throne holds ten thousand worlds, and every one of them is stitched to the next by the Fold." },
     { who: "narrator", text: "The Fold is woven by the Foldwrights of the Concord. The Foldwrights see by Veyl. And Veyl forms in one place only: the storm-deserts of Kharasset, the Ashen World." },
     { who: "narrator", text: "Whoever holds Kharasset holds the thread. Forty days ago, by the Sovereign's own Writ, it was given to House Vantaris." },
     { who: "narrator", text: "Kharas Keep. The fourth hour of the long night. The sky over the citadel is burning." },

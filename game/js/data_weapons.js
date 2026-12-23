@@ -59,7 +59,7 @@ window.HULLS = {
     hp: 100, speed: 1, desc: 'Balanced. Hull passive — Heir\'s Resolve: once per sector, survive a lethal hit at 1 HP.',
     passive: 'resolve' },
   strider: { name: 'Sandstrider', house: 'The Qasirin', sprite: 'playerShip2_orange', weapon: 'scatter',
-    hp: 75, speed: 1.25, desc: 'Fast and fragile. Hull passive — Stormwalker: +15% crit chance, crits apply all your elements.',
+    hp: 85, speed: 1.25, desc: 'Fast and fragile. Hull passive — Stormwalker: +15% crit chance, crits apply all your elements.',
     passive: 'stormwalker' },
   bulwark: { name: 'Bulwark Frigate', house: 'Captured Corvane', sprite: 'playerShip3_red', weapon: 'ember',
     hp: 150, speed: 0.82, desc: 'Slow fortress. Hull passive — Siegeplate: 4 armor, starts with Wing Drones.',
