@@ -154,7 +154,7 @@ function deflectUpdate(dt) {
   if (!DEF.told && C.t > 4 && !(P.defCd > 0) && C.eb.some((b) => dist2(b, P) < 28000)) { DEF.told = true; if (!store.get('vf_deflect', 0)) { store.set('vf_deflect', 1); UI.toast('Tap the yellow button, or a second finger, to throw shots back', '#ffd36a'); } }
   P.defCd = Math.max(0, (P.defCd || 0) - dt); { const v = Math.ceil(P.defCd / DEF.cd * (P.S.defRate || 1) * 24) / 24; if (v !== C._dv) { C._dv = v; const el = document.getElementById('deflectbtn'); if (el) el.style.setProperty('--cd', Math.min(1, v)); } } if (!(P.defT > 0)) return; P.defT -= dt; const R2 = defReach() ** 2, S = P.S;
   for (const b of C.eb) if (!b.dead && dist2(b, P) < R2) {
-    b.dead = true; P.defN++; C.battle.deflected = (C.battle.deflected || 0) + 1; const n = 1 + (S.flags.twofold || 0), t = nearestEnemy(b.x, b.y, 900), a = t ? Math.atan2(t.y - b.y, t.x - b.x) : -Math.PI / 2;
+    b.dead = true; P.defN++; C.battle.deflected = (C.battle.deflected || 0) + 1; throwBack(0.5); const n = 1 + (S.flags.twofold || 0), t = nearestEnemy(b.x, b.y, 900), a = t ? Math.atan2(t.y - b.y, t.x - b.x) : -Math.PI / 2;
     for (let i = 0; i < n; i++) { const q = a + (i - (n - 1) / 2) * 0.24; addPB({ x: b.x, y: b.y, vx: Math.cos(q) * 880, vy: Math.sin(q) * 880, dmg: 20 * pDmg() * act3(), el: 'kinetic', color: '#ffd36a', r: 7, src: 'aux', home: 3.5, kind: 'spark', infuse: true, tin: null }); }
     gainSurge(1.6); C.chainT = Math.max(C.chainT || 0, 1.8); if (P.defN <= 6) SX('play', 'hit_ward', 0.7, 1 + 0.06 * P.defN, 0.02, b.x); spark(b.x, b.y, '#ffd36a', 3);
   }

@@ -12,7 +12,7 @@ function diff() { const r = Game.run; return DIFFS[(r && r.diff) ?? store.get('v
 function threat() { return 1 + 0.012 * ((Game.run && Game.run.totalNodes) || 0); }
 // The war answers strength: hulls thicken with the damage you have been dealing, but only by part of it,
 // so a strong build still feels strong and a thin one is not ground down. run.power is measured in finishPower().
-const EXPECT = (n) => 105 * Math.pow(1.22, n); // damage per second a sound build deals after n places
+const EXPECT = (n) => 105 * Math.pow(1.27, n); // damage per second a sound build deals after n places
 function powerScale() { const r = Game.run, p = r && r.power; return p ? clamp(Math.pow(p / EXPECT(r.totalNodes || 0), 0.66), 0.7, 14) : 1; }
 // Named ships follow your strength more closely in both directions, so their fights neither fizzle nor drag.
 function bigScale() { const r = Game.run, p = r && r.power; return p ? clamp(Math.pow(p / EXPECT(r.totalNodes || 0), 0.72), 0.4, 9) : 1; }
@@ -42,7 +42,7 @@ function zoneSounds() { // telegraphs speak when they appear; beams hum while th
 const ease = (k, dt) => 1 - Math.pow(1 - k, dt * 60); // frame-rate independent lerp factor
 
 // The first few places of a run ease the player in.
-function gunRate() { const r = Game.run; return diff().rate * (r && r.act === 1 ? Math.min(1, 0.6 + 0.07 * (r.totalNodes || 0)) : r && r.act === 3 ? 1.6 : 1.18); }
+function gunRate() { const r = Game.run; return diff().rate * (1.14 + 0.1 * legHeat()) * (r && r.act === 1 ? Math.min(1, 0.66 + 0.09 * (r.totalNodes || 0)) : r && r.act === 3 ? 1.6 : 1.18); }
 
 // ---------- Sector conditions: one per act, changes how the whole sector plays ----------
 const CONDITIONS = [
@@ -54,7 +54,7 @@ const CONDITIONS = [
   { id: 'warpath', name: 'Blood on the Water', desc: 'The hunter is already awake. Bounties are plentiful.' },
 ];
 // Salt picked up in a fight: difficulty, Laden holds and Salt Wind all raise it; fractions pay out by chance.
-function saltValue(v) { const x = v * diff().salt * (hasMod('rich') ? 1.6 : 1) * (cond('saltwind') ? 1.3 : 1); return Math.floor(x) + (Math.random() < x % 1 ? 1 : 0); }
+function saltValue(v) { const x = v * 0.36 * diff().salt * (hasMod('rich') ? 1.6 : 1) * (cond('saltwind') ? 1.3 : 1); return Math.floor(x) + (Math.random() < x % 1 ? 1 : 0); }
 const cond = (id) => !!(Game.run && Game.run.condition && Game.run.condition.id === id);
 
 // ---------- Node modifiers ----------
@@ -160,7 +160,7 @@ function grazeShot(b) {
 function nerveUpdate(dt) { C.gzT = (C.gzT || 0) - dt; P.nerve = (P.nerve || 0) - dt; P.coldT = (P.coldT || 0) - dt; }
 
 // ---------- Wrath: an unbroken chain of kills ----------
-const WRATH = [0, 12, 30, 60, 110];
+const WRATH = [0, 15, 45, 100, 180];
 const WRATH_NAME = ['', 'WRATH I', 'WRATH II', 'WRATH III', 'UNWRITTEN'];
 function wrathTier() { let t = 0; for (let i = 1; i < WRATH.length; i++) if ((C.chain || 0) >= WRATH[i]) t = i; return t; }
 function wrathDmg() { return 1 + (0.06 + 0.05 * (P.S.flags.blooddebt || 0)) * (C.tier || 0); }
@@ -168,7 +168,7 @@ const wrathLoot = () => 1 + 0.1 * (C.tier || 0); // anger pays
 function chainKill(e) {
   C.chain = (C.chain || 0) + (e.elite || e.boss ? 10 : e.champ ? 4 : 1); C.chainT = 3.4 * (P.S.chainTime || 1); fxEv('chain', { n: C.chain, tier: C.tier || 0, x: e.x, y: e.y });
   const t = wrathTier();
-  if (t > (C.tier || 0)) { C.battle.bestTier = Math.max(C.battle.bestTier, t); addText(W / 2, 330, WRATH_NAME[t], ['', '#f3e6c8', '#ffd36a', '#ff9b3a', '#ff4a3a'][t], 1.4, true); C.flash = Math.max(C.flash, 0.04); fxEv('wrath', { tier: t }); }
+  if (t > (C.tier || 0)) { C.battle.bestTier = Math.max(C.battle.bestTier, t); addText(W / 2, 330, WRATH_NAME[t], ['', '#f3e6c8', '#ffd36a', '#ff9b3a', '#ff4a3a'][t], 1.4, true); C.flash = Math.max(C.flash, 0.04); fxEv('wrath', { tier: t }); wrathPays(t); }
   C.tier = t;
   gainSurge(e.boss ? 0 : e.elite ? 25 : e.champ ? 8 : 0.9);
   // At the top of the chain every wreck eats the shots around it.

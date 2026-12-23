@@ -9,7 +9,9 @@ Open `index.html` through any static web server (`python3 -m http.server` in thi
 ## How a run works
 
 - **Pick a hull**: Kestrel, Sandstrider or Bulwark. The Foldwright Wraith unlocks after you beat the Act I boss.
-- **Three acts**, each a branching sector map of rows of places and a boss. Tap a world to scout it before you commit. The places:
+- **Three acts**, each a country you cross by any road you like, forward, sideways or back (`js/campaign.js`, `js/map.js`). Every flight costs a day. Behind you the Throne's fleet burns its way north; if it catches you, you fight a rearguard. Iskarre the hunter flies the same roads and shows her next move. Three strongholds feed the act boss (Shipyard: hull, Gun Battery: lance fire, Signal Tower: reinforcements), and each one you raze weakens that fight.
+- **Flights** are flown in legs, about three minutes each (`js/sortie.js`). At the end two gates come down: Home, or Deeper for a captain and an extra prize. Then the flight is graded S to C, and the grade pays in salt and repairs.
+- **Tap a place** to scout it before you commit. The places:
 
   | Place | What happens |
   |---|---|
@@ -28,7 +30,7 @@ Open `index.html` through any static web server (`python3 -m http.server` in thi
   | Haven | Rest, forge or train. The row before every boss is all Havens. |
   | Boss | An escort wave, then the act boss in its own arena: lightning over the desert world, solar storms over the magma world, gravity wells around the Lattice. |
 
-  The map follows Slay the Spire's rule that a special place never follows itself, and every act guarantees a Smuggler, an Elite, a Bounty and a Vault.
+  Every act guarantees three strongholds, Smugglers, Havens, a Bounty, a Vault and a Pilgrim Ship.
 - **In battle**, formations fly in and dive like *Galaxy Attack*. XP gems level you up mid-fight, and each level offers a draft of 3 upgrades. Power Cores raise your primary weapon from level 1 to 8.
 - **Story** plays between nodes: a prologue, 3 acts with midpoint, pre-boss and post-boss scenes, banter, 23 encounters and 3 endings. Choices set flags that change later scenes and decide which endings are open.
 

@@ -27,7 +27,7 @@ let P = null; // the player during a run (set by Game)
 function startBattle(cfg) {
   C.enemies.length = 0; C.pb.length = 0; C.eb.length = 0; C.pickups.length = 0; C.fx.length = 0; C.zones.length = 0; C.texts.length = 0; C.bolts.length = 0;
   C.sched = []; C.hitstop = 0; C.t = 0; C.heavyT = C.strikeT = C.lensT = -9; C.lastStop = -9; C.dmgDone = 0; C.waveIdx = 0; C.waveT = 0; C.done = false; C.bossRef = null; C.auxT = {}; C.hits = 0; C.shotCount = 0; C.trails = []; C.moonAt = C.rainT = C.spkT = C.raT = C.wireT = 0; C.turn = null; C.arena = null; C.gale = C.galeT = 0; P.defT = P.defCd = 0; P.stolen = null;
-  C.battle = cfg; cfg.mods = cfg.mods || []; spiceStart(cfg); cfg.waves = buildWaves(cfg); cfg.kills = 0; cfg.salt0 = P.salt; stageStart(cfg);
+  C.battle = cfg; cfg.mods = cfg.mods || []; spiceStart(cfg); sortieStart(cfg); C.bigT = 0; cfg.waves = buildWaves(cfg); cfg.kills = 0; cfg.salt0 = P.salt; stageStart(cfg);
   P.x = W / 2; P.y = H - 170; P.inv = 1.5; P.shield = P.S.shieldMax; P.blinkCd = 0;
   if (P.S.flags.resolveeach) P.resolveUsed = false;
   fxEv('battle', { kind: cfg.kind, stage: cfg.stage, act: cfg.act }); nextWave();
@@ -35,7 +35,7 @@ function startBattle(cfg) {
 function buildWaves(cfg) {
   const { act, row, kind } = cfg;
   const f = cfg.faction;
-  const waves = [];
+  const waves = [], sortie = composeSortie(cfg); if (sortie) return sortie;
   if (kind === 'boss') return stageWaves(cfg, waves);
   if (kind === 'elite') waves.push({ beat: 'open', type: pick(['chevron', 'pincer', 'ribbon2', 'checker']), q: act > 1 ? 1 : 0, f });
   else waves.push(...composeBattle(act, row, f, (hasMod('dense') ? 2 : 0) + (hasMod('rich') ? 1 : 0)));
@@ -44,19 +44,21 @@ function buildWaves(cfg) {
 }
 const ACT_HP = [1.4, 17, 270];
 function scaleHp(base) {
-  const b = C.battle; return base * ACT_HP[b.act - 1] * (1 + 0.13 * b.row) * FACTION[b.faction].hpMul * diff().hp * threat() * powerScale();
+  const b = C.battle; return base * (1 + 0.09 * legHeat()) * ACT_HP[b.act - 1] * (1 + 0.13 * b.row) * FACTION[b.faction].hpMul * diff().hp * threat() * powerScale();
 }
 function nextWave() {
   const b = C.battle;
   if (C.waveIdx >= b.waves.length) return;
   const w = b.waves[C.waveIdx++]; C.waveT = 0; C.waveN = 0;
   fxEv('wave', { i: C.waveIdx, n: b.waves.length, beat: w.boss ? 'boss' : w.elite || w.mini || w.hunter ? 'captain' : w.beat || 'build', type: w.type });
-  if (w.turn) return startTurn(w.turn);
+  if (w.leg != null) return startLeg(w);
+  if (w.boss || w.elite || w.mini || w.hunter) C.bigT = C.t;
+  if (w.turn) { b.turnsMet++; return startTurn(w.turn); }
   if (w.boss) return spawnBoss(w.boss);
   if (w.elite) return spawnElite();
   if (stageWave(w)) return;
   const f = w.f;
-  if (specWave(w)) return;
+  const n0 = C.enemies.length, led = specWave(w); if (w.lead) promoteLeads(w.lead, n0); if (led) return;
   if (b.stage === 'rift') for (let i = 0; i < 4; i++) spawnEnemy('phantom', 'riftborn', { mode: 'swarm', delay: 1 + i * 0.5, x: rand(60, W - 60), y: -50 });
   if (P.curses.includes('haunted') && Math.random() < 0.6) for (let i = 0; i < 3; i++) spawnEnemy('phantom', f, { mode: 'swarm', delay: 2 + i * 0.6, x: rand(60, W - 60), y: -50 });
 }
@@ -86,7 +88,7 @@ function spawnBoss(act) {
   const B = BOSSES[act];
   const f = C.battle.faction;
   const hy = hoverY(B.vis), e = spawnEnemy('heavy', f, { mode: 'path', delay: 0.5, p0: { x: W / 2, y: -240 }, p1: { x: W / 2, y: 60 }, p2: { x: W / 2, y: hy - 20 }, slot: { x: W / 2, y: hy } });
-  e.boss = act; e.champ = null; e.vis = B.vis; e.size = B.size; e.r = B.size * 0.36; e.hp = e.maxHp = B.hp * (0.5 + 0.5 * diff().hp) * threat() * bigScale(); e.armor = 0.15; e.stagger = 0; e.broken = 0; e.open = 0; e.brImm = 0; e.xp = 80; e.salt = 60;
+  e.boss = act; e.champ = null; e.vis = B.vis; e.size = B.size; e.r = B.size * 0.36; e.hp = e.maxHp = B.hp * (0.5 + 0.5 * diff().hp) * threat() * bigScale() * bossHull(); e.armor = 0.15; e.stagger = 0; e.broken = 0; e.open = 0; e.brImm = 0; e.xp = 80; e.salt = 60;
   const SA = window.STORY && STORY.acts[act - 1] && STORY.acts[act - 1].boss;
   e.name = SA ? SA.name : B.name; e.sub = SA ? SA.title : B.sub; e.phase = 1; e.patT = 0; e.pattern = 0; e.spin = 0; e.shieldHp = e.shieldMax = e.maxHp * 0.08;
   e.pilot = SA && SA.pilot; e.taunt = B.taunt;
@@ -516,19 +518,20 @@ function killEnemy(e) {
   if (!e.sweep && C.battle) chainKill(e);
   // Later acts: the dying fire once more
   if (!e.sweep && !e.elite && !e.boss && C.battle && Math.random() < [0, 0.3, 0.5][C.battle.act - 1] * Math.min(1.4, diff().rate) && P.y - e.y > 230 && !e.part && e.type !== 'diver') shot(e, aimAt(e) + rand(-0.12, 0.12), 215);
+  if (e.broken > 0 && !e.sweep && C.battle) finishKill(e);
   if (e.champ) champDeath(e); if (e.type === 'brood') broodBurst(e);
   if (e.hauler) { C.battle.caught++; for (let i = 0; i < 5; i++) C.pickups.push({ kind: 'salt', x: e.x + rand(-20, 20), y: e.y, vx: rand(-90, 90), vy: rand(-150, -30), v: Math.round(e.haulSalt / 5) }); addText(e.x, e.y - 30, 'HAULER CAUGHT', '#ffd36a', 1, true); }
   if (e.elite) { hitstop(0.05); C.shake = Math.max(C.shake, 7); } else C.shake = Math.max(C.shake, 3.5);
   if (Math.random() < 0.33 || e.elite) boom(e.x, e.y, e.elite ? 130 : Math.min(e.size, 60));
   if (true) boom(e.x, e.y, e.size); else { spark(e.x, e.y, '#fba64c', 6); spark(e.x, e.y, '#dcd1b8', 3); if (e.size > 60) C.shake = Math.max(C.shake, e.size / 14); Audio2.play(e.size > 80 ? 'boom' : 'explode', e.size > 80 ? 0.6 : 0.3, rand(0.9, 1.2), 0.04); }
   if (!e.sweep) {
-    const long = C.battle.kind === 'battle' ? 0.62 : 0.85, xpv = e.xp * S.xpGain * wrathLoot() * long; // more ships to a fight, each worth a little less
+    const long = C.battle.kind === 'battle' ? 0.30 : 0.42, xpv = e.xp * S.xpGain * wrathLoot() * long; // more ships to a fight, each worth a little less
     for (let i = 0, n = Math.min(6, Math.ceil(xpv / 2)); i < n; i++) C.pickups.push({ kind: 'xp', x: e.x + rand(-12, 12), y: e.y + rand(-12, 12), vx: rand(-60, 60), vy: rand(-80, 20), v: xpv / n });
-    if (Math.random() < Math.min(1, e.salt * 0.5 * long)) C.pickups.push({ kind: 'salt', x: e.x, y: e.y, vx: rand(-40, 40), vy: rand(-60, 0), v: Math.max(1, Math.round(e.salt * 1.4 * S.saltGain * wrathLoot())) });
+    if (Math.random() < Math.min(1, e.salt * 0.38 * long)) C.pickups.push({ kind: 'salt', x: e.x, y: e.y, vx: rand(-40, 40), vy: rand(-60, 0), v: Math.max(1, Math.round(e.salt * 1.4 * S.saltGain * wrathLoot())) });
     const coreCh = (e.boss || (e.elite && !e.mate) ? 1 : e.type === 'carrier' ? 0.06 : e.type === 'heavy' ? 0.025 : 0.003) * (S.flags.salvage ? 1.4 : 1);
     const owed = C.battle && !C.battle.coreGiven && C.waveIdx >= 2 && C.battle.kind === 'battle' && (C.battle.act === 1 ? C.battle.row <= 1 : C.battle.row === 0);
     if (!e.part && (owed || Math.random() < coreCh)) { if (C.battle) C.battle.coreGiven = true; C.pickups.push({ kind: 'core', x: e.x, y: e.y, vx: 0, vy: -40 }); }
-    if (Math.random() < 0.007) C.pickups.push({ kind: 'heal', x: e.x, y: e.y, vx: 0, vy: -30 });
+    if (Math.random() < 0.004) C.pickups.push({ kind: 'heal', x: e.x, y: e.y, vx: 0, vy: -30 });
   }
   // On-death mechanics
   if (stAct(e, 'void')) implode(e.x, e.y, e.st.void.base || e.lastHit, 1);
@@ -674,8 +677,7 @@ function updateBigShip(e, sdt, dt) {
     if (ph !== e.phase) { e.phase = ph; e.shieldHp = e.shieldMax * 0.6; C.eb.length = 0; fxEv('phase', { e, phase: ph, x: e.x, y: e.y, r: e.vis / 2 }); ring(e.x, e.y, 200, '#fff'); C.shake = Math.max(C.shake, 10); hitstop(0.12); if (window.UI) UI.bossPhase(e); if (ph < 4) return bridge(e, ph); }
   } else if (e.cap && e.phase < 2 && e.hp < e.maxHp * 0.62) {
     e.phase = 2; e.pattern = 0; e.shieldHp = e.shieldMax * 0.5; fxEv('phase', { e, phase: 2, x: e.x, y: e.y, r: e.vis / 2 }); ring(e.x, e.y, 200, '#ff9b3a'); C.shake = Math.max(C.shake, 10); hitstop(0.1); UI.toast(e.name + ' is wounded, and angry', '#ff5a4a');
-    if (e.role === 'hunter' && !Game.run.hunterBled) { Game.run.hunterBled = true; e.mode = 'flee'; UI.toast('"Not today, then."', '#d9d4c7'); }
-  }
+  } else if (e.role === 'hunter' && !Game.run.hunterBled && e.hp < e.maxHp * 0.36) { Game.run.hunterBled = true; e.mode = 'flee'; UI.toast('"Not today, then."', '#d9d4c7'); }
   else if (e.cap && e.phase === 2 && e.hp < e.maxHp * 0.26 && !(e.mate) && e.mode === 'hover') { lastStand(e); return; }
   e.spin += sdt * (e.boss === 3 ? 1.6 : 1.1);
   if (e.patT > 0) return;
@@ -729,7 +731,8 @@ function strike(b, e) {
 function hurtPlayer(dmg) {
   if (P.inv > 0 || Game.state !== 'play' || C.done || parry()) return;
   const R = Game.run, early = R && R.act === 1 ? R.totalNodes || 0 : 9, A = R ? R.act : 0;
-  dmg *= early < 4 ? 0.7 + 0.075 * early : 1; // the first few places teach before they punish
+  dmg *= (early < 4 ? 0.7 + 0.075 * early : 1) * 0.58; // flights are long: one mistake costs less, a run of them still ends you
+  // // the first few places teach before they punish
   if (DIFFS.indexOf(diff()) < 2) dmg *= A === 1 && C.bossRef && C.bossRef.cap ? 0.78 : A === 2 ? 0.88 : 1; // Unwritten gives no quarter
   const S = P.S; if (C.battle) C.battle.hitsTaken++;
   if (Math.random() < S.dodge) { addText(P.x, P.y - 40, 'EVADE', '#9fc4ff', 1, true); P.inv = 0.3; if (S.flags.evadeblade) { P.evadeBuff = 0.5; const t = nearestEnemy(P.x, P.y, 600); if (t) { C.bolts.push({ pts: [{ x: P.x, y: P.y }, { x: t.x, y: t.y }], t: 0.12, color: '#fff' }); hitEnemy(t, 30 * pDmg(), { src: 'blade', el: 'kinetic' }); } } return; }
@@ -742,7 +745,7 @@ function hurtPlayer(dmg) {
     dmg *= 0.5;
   }
   const taken = Math.max(1, Math.round(dmg * S.dmgTaken - S.armor));
-  P.hp -= taken; P.inv = 0.9; chainBreak(); C.shake = Math.max(C.shake, 10); C.flash = 0.06; hitstop(0.09); fxEv('playerHit', { x: P.x, y: P.y, dmg: taken, hp: P.hp, max: S.maxHp });
+  if (C.battle) C.battle.dmgTaken = (C.battle.dmgTaken || 0) + taken; P.hp -= taken; P.inv = 0.9; chainBreak(); C.shake = Math.max(C.shake, 10); C.flash = 0.06; hitstop(0.09); fxEv('playerHit', { x: P.x, y: P.y, dmg: taken, hp: P.hp, max: S.maxHp });
   addText(P.x, P.y - 30, '-' + taken, '#ff5a4a', 1.2, true);
   if (P.hp <= 0) {
     if (P.hull.passive === 'resolve' && !P.resolveUsed) { P.resolveUsed = true; P.hp = 1; P.inv = 2; UI.toast("HEIR'S RESOLVE — you refuse to fall", '#9fc4ff'); return; }
@@ -784,7 +787,7 @@ function stepCombat(dt) {
   C.t += dt; C.waveT += dt; if (C.recoil > 0) C.recoil -= dt;
   if (C.sched.length) { const due = C.sched.filter((j) => j.at <= C.t); if (due.length) { C.sched = C.sched.filter((j) => j.at > C.t); for (const j of due) j.fn(); } }
   updatePlayer(dt); zoneSounds();
-  updateWeapon(dt); updateBeam(dt); updateAux(dt); spiceUpdate(dt); stageUpdate(dt); formsUpdate(dt); deflectUpdate(dt); turnUpdate(dt); setsUpdate(dt);
+  updateWeapon(dt); updateBeam(dt); updateAux(dt); spiceUpdate(dt); stageUpdate(dt); formsUpdate(dt); deflectUpdate(dt); turnUpdate(dt); setsUpdate(dt); sortieUpdate(dt); holdsUpdate(dt);
   const S = P.S;
   // player bullets
   for (const b of C.pb) {
@@ -936,11 +939,11 @@ function stepCombat(dt) {
   const live = C.enemies.filter((e) => !e.ghost && e.type !== 'missile').length;
   if (!C.done && !C.turn) {
     // The next beat comes in on the heels of the last one, or on the clock if you are slow. Big ships wait for a clear sky.
-    const nx = b.waves[C.waveIdx], big = nx && (nx.turn || nx.elite || nx.boss || nx.mini || nx.hunter), few = nx && nx.turn ? 1 : nx && nx.beat === 'climax' ? 3 : 3 + b.act, minT = nx && nx.beat === 'breathe' ? 2 : 3.6;
+    const nx = b.waves[C.waveIdx], big = nx && (nx.turn || nx.leg != null || nx.elite || nx.boss || nx.mini || nx.hunter), few = nx && nx.turn ? 1 : nx && nx.beat === 'climax' ? 3 : 3 + b.act, minT = nx && (nx.beat === 'breathe' || nx.leg != null) ? 2 : C.waveIdx && b.waves[C.waveIdx - 1].leg != null ? 2.2 : 3.6;
     if (nx && !C.bossRef && C.waveT > minT && live <= (big && !nx.turn ? 0 : few)) nextWave();
     else if (nx && (!big || nx.turn) && !C.bossRef && C.waveT > (nx.beat === 'climax' ? 13 : 10.5) && live < 30) nextWave();
     else if (live && live <= 2 && C.waveIdx >= b.waves.length && C.waveT > 14 && !C.bossRef) for (const e of C.enemies) { if (e.mode === 'form' && e.type !== 'heavy' && e.type !== 'carrier') e.diveCd = Math.min(e.diveCd, 0.4); }
-    else if (live === 0 && C.waveIdx >= b.waves.length && stageHold()) { /* stage keeps the fight going */ }
+    else if (live === 0 && C.waveIdx >= b.waves.length && (stageHold() || gateHold())) { /* stage keeps the fight going */ }
     else if (live === 0 && C.waveIdx >= b.waves.length && C.waveT > (b.waves.length && b.waves[b.waves.length - 1].turn ? 0.8 : 3.6)) { C.done = true; finishPower(); fxEv('cleared', {}); C.doneT = 1.6; for (const e of C.enemies) e.dead = true; C.eb.length = 0; C.zones = C.zones.filter((z) => !['elaser', 'ray', 'lob', 'lane', 'emine'].includes(z.kind)); }
   } else if (C.done) {
     C.doneT -= dt;
@@ -952,7 +955,7 @@ function gainXp(v) {
   while (P.xp >= P.xpNext) { P.xp -= P.xpNext; P.level++; P.xpNext = Math.round(8 + P.level * 6 + P.level ** 1.7); Game.pendingLevels++; }
 }
 // Cores won in battle charge the weapon: the later levels need two or three. Cores bought or forged (gainCore) are always a full level.
-const coreNeed = () => (P.wlevel < 3 ? 1 : P.wlevel < 6 ? 2 : 3);
+const coreNeed = () => (P.wlevel < 3 ? 1 : P.wlevel < 5 ? 2 : P.wlevel < 7 ? 3 : 4);
 function coreCharge() {
   if (P.wlevel >= 8) return gainCore();
   P.cores = (P.cores || 0) + 1; if (P.cores >= coreNeed()) { P.cores = 0; return gainCore(); }

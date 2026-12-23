@@ -13,7 +13,7 @@ const Game = {
     this.startAct(true);
   },
   startAct(withPrologue) {
-    const run = this.run;
+    const run = this.run; startCampaign(run);
     run.condition = run.act === 1 ? pick(CONDITIONS.slice(0, 4)) : pick(CONDITIONS.slice(1).filter((c) => !run.condition || c.id !== run.condition.id));
     if (run.act > 1) { run.folds = (run.folds || 0) + 1; if (run.hunter) { Object.assign(run.hunter, { awake: false, node: null, reach: [], near: 0 }); } }
     run.map = this.genMap(run.act); run.path = []; run.pos = null; run.nodesDone = 0; run.midShown = false;
@@ -26,14 +26,14 @@ const Game = {
   availableNodes() {
     const M = this.run.map;
     if (this.run.pos == null) return M.nodes.filter((n) => n.row === 0).map((n) => n.id);
-    return M.nodes[this.run.pos].next.slice();
+    return M.nodes[this.run.pos].links.filter((i) => !burnt(M.nodes[i]));
   },
   genMap(act) { return genActMap(act); },
-  // A Fold reaches any place on the next row that your routes do not.
+  // A Fold reaches any open place up to two rows away that your roads do not.
   canFold(id) {
     const run = this.run; if (!run || !(run.folds > 0) || run.pos == null) return false;
     const n = run.map.nodes[id], at = run.map.nodes[run.pos];
-    return n.row === at.row + 1 && n.type !== 'boss' && !at.next.includes(id);
+    return n.id !== at.id && !n.done && Math.abs(n.k - at.k) <= 2 && n.k >= at.k && n.type !== 'boss' && !burnt(n) && !at.links.includes(id);
   },
   enterNode(id, fold) {
     const run = this.run, n = run.map.nodes[id];
@@ -43,6 +43,7 @@ const Game = {
     if (!fold && run.pos != null) flyRoad(run.map.nodes[run.pos], id);
     run.pos = id; run.path.push(id); if (n.cap && !run.capsMet.includes(n.cap)) run.capsMet.push(n.cap);
     if (run.hunter && run.hunter.awake && run.hunter.node === id) { run.hunter.node = null; return hunterFight(n); }
+    if (n.done) return this.afterNode(n, true); // ground you already hold: only the day is spent
     const after = () => this.afterNode(n);
     const faction = STORY.acts[run.act - 1].enemyFaction;
     switch (n.type) {
@@ -59,11 +60,14 @@ const Game = {
       default: enterPlace(n, after);
     }
   },
-  afterNode(n) {
+  // travel: passed through a cleared place. again: a rearguard or an ambush, fought where you stand; no second day for it.
+  afterNode(n, travel, again) {
     const run = this.run;
     if (!run || !P) return;
-    run.nodesDone++; run.totalNodes = (run.totalNodes || 0) + 1; hunterStep();
-    this.save();
+    if (!travel) { run.nodesDone++; run.totalNodes = (run.totalNodes || 0) + 1; n.done = true; }
+    const caught = again ? null : passDay(); this.save();
+    if (caught === 'rearguard') return this.dialogue([{ who: 'corran', text: pick(['They are on us. The whole southern sky is ships.', 'Too slow, little one. The fleet is here.']) }, { who: 'seren', text: 'Then we make them pay for the road.' }], () => this.battle({ act: run.act, row: n.row, kind: 'battle', faction: 'throne', stage: 'rearguard', place: 'rearguard', again: 1 }), { music: 'urgent' });
+    if (caught === 'hunter') { run.hunter.node = null; UI.toast('She has found you', '#ff5a4a'); return hunterFight(n, 1); }
     if (!run.midShown && run.nodesDone >= 3) { run.midShown = true; return this.dialogue(STORY.acts[run.act - 1].midpoint, () => { this.save(); UI.map(); }); }
     if ((n.type === 'battle' || n.type === 'elite') && Math.random() < 0.5) {
       const pool = (BANTER[run.act] || []).map((s, i) => i).filter((i) => !run.banterSeen.includes(run.act + ':' + i));
@@ -84,16 +88,17 @@ const Game = {
     if (this.state !== 'play') return;
     this.state = 'reward'; document.body.classList.remove('playing');
     $('pausebtn').style.display = 'none';
-    const b = C.battle, run = this.run;
+    const b = C.battle, run = this.run, g = gradeOf(b);
     C.battle = null;
     if (P.S.flags.interest) { const g = Math.min(40, Math.round(P.salt * 0.1)); if (g > 0) { P.salt += g; UI.toast('Guild interest +◆' + g, '#ffd36a'); } }
     if (P.S.flags.resolveeach) P.resolveUsed = false;
-    const D = DIFFS.indexOf(diff()), mend = b.kind === 'boss' ? 0 : [0.16, run.act === 1 ? 0.13 : 0.09, 0][D] || 0; // the crew patches what it can between fights
-    if (mend && P.hp < P.S.maxHp) { const h0 = P.hp; P.heal(P.S.maxHp * mend); if (P.hp - h0 >= 1) UI.toast('Crew repairs +' + Math.round(P.hp - h0) + ' hull', '#8dd6a0'); }
+    let mended = 0; const D = DIFFS.indexOf(diff()), mend = (b.kind === 'boss' ? 0 : [0.16, run.act === 1 ? 0.13 : 0.1, 0][D] || 0) * GRADES[g.i][3]; // the crew patches what it can between fights
+    if (mend && P.hp < P.S.maxHp) { const h0 = P.hp; P.heal(P.S.maxHp * mend); if (P.hp - h0 >= 1) mended = Math.round(P.hp - h0); }
+    const bonus = [22, 12, 5, 0][g.i] * run.act, dug = b.deep ? Math.round((P.salt - b.salt0) * 0.35 * b.deep) : 0; P.salt += bonus + dug; const pay = [bonus && '◆ ' + bonus + ' for the flying', dug && '◆ ' + dug + ' from the deep', mended && 'Crew repairs ' + mended + ' hull'].filter(Boolean).join('. ') || 'No bonus this time.';
     const earned = P.salt - b.salt0;
     const kept = oathState(b) === 'kept'; if (b.oath) SX('play', kept ? 'oath_kept' : 'oath_broken'); if (b.oath && !kept) UI.toast(OATHS[b.oath].name + ' broken', '#a08a80');
-    const finish = () => { const nd = run.map.nodes[run.pos], end = () => this.afterNode(nd); if (cond('ironlaw') && b.kind === 'elite' && b.stage !== 'hunter') { run.keys = (run.keys || 0) + 1; UI.toast('Vault Key taken from the wreck', '#ffe08a'); } if (!kept) return end(); P.salt += 35; UI.draft('Oath Kept', OATHS[b.oath].name + '. ◆ 35, and something for your honour.', Player.draft(P, 3, 'rare'), end, { skipSalt: 20 }); };
-    const flushLevels = (cb) => this.flushLevels(cb);
+    const finish = () => { const nd = run.map.nodes[run.pos], end = () => { if (b.hold) razed(nd); const go = () => this.afterNode(nd, !!b.again, b.again); b.deep ? deeper(b.deep, go) : go(); }, deeper = (n, cb) => UI.draft('From the Deep', n > 1 ? 'The last captain kept the best of it.' : 'The captain\u2019s own hold, prised open.', Player.draft(P, 3, n > 1 ? 'epic' : 'rare'), cb, { skipSalt: 20 }); if (cond('ironlaw') && b.kind === 'elite' && b.stage !== 'hunter') { run.keys = (run.keys || 0) + 1; UI.toast('Vault Key taken from the wreck', '#ffe08a'); } if (!kept) return end(); P.salt += 35; UI.draft('Oath Kept', OATHS[b.oath].name + '. ◆ 35, and something for your honour.', Player.draft(P, 3, 'rare'), end, { skipSalt: 20 }); };
+    const flushLevels = (cb) => UI.tally(b, g, pay, () => this.flushLevels(cb));
     if (b.kind === 'boss') {
       Audio2.play('victory', 0.8);
       if (run.act === 1) { if (!Codex.data.unlocked.wraith) { Codex.data.unlocked.wraith = 1; Codex.save(); UI.toast('New hull unlocked: Foldwright Wraith', '#6ff0ff'); } }
@@ -230,7 +235,7 @@ const Game = {
     Player.rebuildBase(P);
     P.hp = Math.min(s.hp, P.S.maxHp);
     this.run = d.run;
-    const M = this.run.map; if (!M || Math.max(...M.nodes.map((n) => n.row)) !== MAP_ROWS) { this.clearSave(); this.run = null; return false; } // map from an older build
+    const M = this.run.map; if (!M || this.run.v !== RUN_V) { this.clearSave(); this.run = null; return false; } // map from an older build
     this.run.capsMet = this.run.capsMet || [];
     return true;
   },

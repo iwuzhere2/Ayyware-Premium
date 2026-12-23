@@ -85,6 +85,13 @@ let Dt = 0; function zone(z, t) {
     default: { const c = { sun: '#ff7ab8', blight: '#8fd84a', well: '#8f55cf', fire: '#ff7a2a' }[z.kind] || '#f3e6cb', a = Math.min(1, z.t * 2) * 0.85; if (z.kind === 'well') { over.put(K.VOID, z.x, z.y, z.r * 0.42, z.r * 0.42, 0, c, a); const k = 1 - (t * 1.4) % 1; over.put(K.RING, z.x, z.y, z.r * k, z.r * k, 0, c, a, 0, 0.05); } else over.put(K.POOL, z.x, z.y, z.r, z.r, z.x % 6, c, a); }
   }
 }
+// between legs the ship runs through a wall of dust, and the country on the other side is different
+const ROAM = { 1: ['dunes', 'graveyard', 'debris'], 2: ['basalt', 'glass', 'storm'], 3: ['salt', 'city', 'rift'] };
+function wipe(b, dt) { const w = C.wipe; if (!w) return; w.t += dt; if (!w.done && w.t > w.l * 0.5) { w.done = 1; if (b && !BY[b.stage] && b.kind !== 'boss') { const l = ROAM[b.act].filter((q) => q !== b.biome); b.biome = l[(b.legN - 1) % l.length]; setBiome(b.biome, true); } } if (w.t > w.l) C.wipe = null; }
+function dust(t) { const w = C.wipe; if (!w) return; const c = { 1: ['#c98a52', '#e2b075', '#a8653e'], 2: ['#5d4654', '#7d5b5c', '#40303f'], 3: ['#cfd8c8', '#a9c4b8', '#eae3cc'] }[C.battle ? C.battle.act : 1], k = w.t / w.l, Q = [[], []]; for (let r = 0; r < 9; r++) for (let i = 0; i < 6; i++) { const y = -420 + (H + 860) * (k * 1.9 - 0.45) - (r - 4) * 118 + (i % 2) * 50; if (y < -240 || y > H + 240) continue; const e = Math.abs(r - 4) / 4; for (const ink of [1, 0]) Q[ink].push([i * 108 + (r % 2) * 54 - 20, y, 140 * (1 - e * 0.35) + ink * 9, 124 * (1 - e * 0.35) + ink * 9, r + i * 2, ink ? '#1a1117' : c[r % 4 < 2 ? 0 : r % 3], (r * 0.13 + i * 0.29) % 1]); }
+  for (const L of [Q[1], Q[0]]) for (const m of L) over.put(K.SMOKE, m[0], m[1], m[2], m[3], m[4], m[5], 1, -1, m[6]);
+  for (let i = 0; i < 14; i++) over.put(K.SPEED, (i * 97) % W, ((i * 173 + t * 2600) % (H + 200)) - 100, 3, 80, 3.1416, '#fff3d6', 0.7 * Math.sin(Math.min(1, k) * 3.14)); }
+function gates(t) { const G = C.gates; if (!G) return; for (const [x, c, d] of [[G.home, '#5fbf8a', 0], [G.deep, '#ff5a3a', 1]]) { const r = G.r; compose(wx(x), 0.4, wz(G.y), 0, 0, 0, r / 10 * 2.3, M); over.put(d ? K.VOID : K.BUBBLE, x, G.y, r * 0.95, r * 0.95, 0, d ? '#ff5a3a' : '#5fbf8a', d ? 0.9 : 1); if (!d) over.put(K.DOT, x, G.y, r * 0.6, r * 0.6, 0, '#a9efc4', 0.55); for (let i = 0; i < 12; i++) { const a = i * 0.5236 + t * (d ? -1.6 : 0.7); over.put(d ? K.SHARD : K.BALL, x + Math.sin(a) * r, G.y - Math.cos(a) * r, d ? 12 : 9, d ? 20 : 9, a, i % 2 ? c : '#f3e6cb'); } over.put(K.RING, x, G.y, r * 0.98, r * 0.98, 0, c, 1, 0, 0.09); for (let i = 0; i < 4; i++) { const u = (t * 0.9 + i * 0.25) % 1; over.put(K.SHARD, x, G.y + r * (0.7 - 1.3 * u) * (d ? 1 : -1), 15, 13, d ? 0 : 3.1416, '#fff3d6', Math.sin(u * 3.14)); } } }
 // turns and arena pieces
 function scene2(t, dt) {
   const T = C.turn, A = C.arena; if (T) {
@@ -142,7 +149,7 @@ function begin(dt) { chk(); clock += dt; ink.u.t.value = clock; over.begin(clock
 window.drawCombat = (dt) => {
   watch(performance.now()); const g = begin(dt), b = C.battle, t = clock;
   if (b && b !== bRef) { bRef = b; beams.reset(); const l = b.kind === 'boss' ? [['dunes', 'basalt', 'salt'][b.act - 1]] : BY[b.stage] ? [BY[b.stage]] : ACTS[b.act] || ACTS[1]; b.biome = b.biome || l[Math.random() * l.length | 0]; setBiome(b.biome, true); for (const w of ['pk_xp', 'pk_salt', 'pk_heal', 'pk_core', 'missile', 'p_' + P.hullId]) fleet.want(w); }
-  const sp = (C.bossRef ? 9 : 15) * (P.surging > 0 && C.sfx && C.sfx.id === 'strider' ? 0.4 : 1); world.update(dt, sp * dt, { x: wx(P.x), z: wz(P.y) });
+  wipe(b, dt); const sp = (C.bossRef ? 9 : 15) * (1 + 3.4 * Math.sin(Math.min(1, C.rush || 0) * 3.14159 * 0.5)) * (P.surging > 0 && C.sfx && C.sfx.id === 'strider' ? 0.4 : 1); world.update(dt, sp * dt, { x: wx(P.x), z: wz(P.y) });
   // camera: leans with the ship, jolts with hits
   const s = Math.min(1.1, (C.shake || 0) / 16) * FEEL.shake; cam.position.set(home.x + (P.x - 270) * 0.012 + (Math.random() - 0.5) * s * 2, home.y, home.z + (Math.random() - 0.5) * s * 2); cam.updateMatrixWorld(true);
   Dt = dt; for (const z of C.zones) if (z.kind !== 'elaser' && z.kind !== 'ray') zone(z, t);
@@ -157,7 +164,7 @@ window.drawCombat = (dt) => {
   for (const f of C.fx) { const k = Math.max(0, f.t / f.t0); if (f.k === 'p') over.put(K.DOT, f.x, f.y, f.r * 0.5 + f.r * k, f.r * 0.5 + f.r * k, 0, f.color); else if (f.k === 'pop') over.put(K.STAR, f.x, f.y, f.r * (1.15 - 0.4 * k), f.r * (1.15 - 0.4 * k), f.x, k > 0.55 ? '#fff0b0' : f.color, 1, 0, f.x * 0.01 % 1); else if (f.k === 'ring') { const r = Math.max(2, f.inward ? f.r * k : f.r * (1 - k * 0.7)); over.put(K.RING, f.x, f.y, r, r, 0, f.color, 1, 0, 0.03 + 0.09 * k); } else if (f.k === 'boom' && !f._s) { f._s = 1; puffs.boom(f.x, f.y, f.size); } }
   puffs.over(over, dt); bursts(dt);
   for (const b of C.eb) { const age = 8 - (b.life ?? 8), g = age < 0.08 ? 0.5 + age * 6 : 1, r = b.r * 2.2 * g, c = deep(b.color), v = Math.hypot(b.vx, b.vy), a = Math.atan2(b.vx, -b.vy), h = HOUSE_SHOT[b.f] || HOUSE_SHOT.corvane; if (v > 60 && !b.orbit && !(b.wait > 0)) { const L = r * (1.1 + Math.min(1.5, v / 260)); over.put(K.TAIL, b.x - b.vx / v * L * 0.95, b.y - b.vy / v * L * 0.95, r * 0.95, L, a, c, 0.95, 0, b.x * 0.01 % 1); } over.put(h.k, b.x, b.y, r * h.w, r * h.h, h.spin ? t * h.spin + b.r : a, c, 1, 0, (b.sp || b.r) * 0.0137 % 1); }
-  impact.draw(over, dt, P.x, P.y);
+  impact.draw(over, dt, P.x, P.y); gates(t); dust(t);
   over.end(); fleet.end(); rocks.end(); render(); drawTexts(g, project, t); drawHUD(g, project, t, dt, hurt);
 };
 window.playAnim = (name, x, y, size) => { const f = C.battle && C.battle.faction; puffs.boom(x, y, size * 0.8, f === 'riftborn' ? 'rift' : f === 'lattice' ? 'verd' : 'fire', { corvane: [0.8, 0.4, 0.2], ashguard: [0.66, 0.2, 0.2], lattice: [0.36, 0.65, 0.57], riftborn: [0.5, 0.32, 0.7], throne: [0.9, 0.85, 0.75] }[f]); return true; };

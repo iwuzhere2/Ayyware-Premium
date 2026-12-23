@@ -52,7 +52,7 @@ const CAPTAINS = {
     turrets: [], phases: [['aimed3', 'charge', 'homing', 'reload', 'lasers'], ['starburst', 'charge', 'aimedStream', 'mines', 'web', 'reload', 'homing']] },
 };
 const CAP_HP = [9200, 62000, 330000];
-const CAP_ROLE = { elite: 1, arena: 0.9, bounty: 1.15, warden: 1.3, hunter: 1 };
+const CAP_ROLE = { elite: 1, arena: 0.9, bounty: 1.15, warden: 1.3, hunter: 1.4, deep: 0.72 };
 const capHp = (role) => { const b = C.battle; return CAP_HP[b.act - 1] * (CAP_ROLE[role] || 1) * (1 + 0.09 * b.row) * (0.5 + 0.5 * diff().hp) * threat() * bigScale() * (cond('ironlaw') ? 1.12 : 1); };
 const capPool = (act) => Object.keys(CAPTAINS).filter((k) => CAPTAINS[k].acts.includes(act));
 // The HUD covers the top of the screen: big hulls hover clear of it and keep most of their width in view.
@@ -128,12 +128,12 @@ const held = (e) => e.frozen > 0 || e.stun > 0 || e.stasis > 0;
 // e.open (seconds) is a smaller window a captain gives away by missing or reloading: more damage, double stagger.
 function addStagger(e, v) {
   if (!(e.boss || e.cap) || e.dead || e.broken > 0 || e.brImm > 0) return;
-  e.stagger = (e.stagger || 0) + v * (P.S.breakMul || 1) * (e.open > 0 ? 1.8 : 1);
+  e.stagger = (e.stagger || 0) + v * (P.S.breakMul || 1) * (1 + 0.1 * (C.tier || 0)) * (e.open > 0 ? 1.8 : 1);
   if (e.stagger >= 1) breakShip(e);
 }
 function breakShip(e) {
   if (e.dead || e.broken > 0 || e.mode === 'bridge') return;
-  e.stagger = 0; e.broken = (e.boss ? 3.4 : 3) + (P.S.flags.exploit ? 0.8 : 0); e.brImm = e.broken + 5; e.open = 0; e.charge = null; e.chn = null; e.shut = false; e.shutT = 7; e.patT = Math.max(e.patT || 0, 0.9); e.rot = null;
+  if (C.battle) C.battle.breaks = (C.battle.breaks || 0) + 1; e.stagger = 0; e.broken = (e.boss ? 3.4 : 3) + (P.S.flags.exploit ? 0.8 : 0); e.brImm = e.broken + 5; e.open = 0; e.charge = null; e.chn = null; e.shut = false; e.shutT = 7; e.patT = Math.max(e.patT || 0, 0.9); e.rot = null;
   C.zones = C.zones.filter((z) => z.src !== e || z.kind === 'lob'); P.tether = null;
   for (const b of C.eb) if (!b.dead && (dist2(b, e) < 240 * 240 || b.orbit)) { b.dead = true; C.pickups.push({ kind: 'xp', x: b.x, y: b.y, vx: 0, vy: 0, v: 0.25 }); }
   addText(e.x, e.y + e.r * 0.5, 'BROKEN', '#ffffff', 1.6, true); ring(e.x, e.y, e.vis * 0.6, '#ffffff'); ring(e.x, e.y, e.vis * 0.9, '#ffd36a'); C.shake = Math.max(C.shake, 12); C.flash = Math.max(C.flash, 0.06); hitstop(0.13); boom(e.x, e.y, 120);
@@ -143,8 +143,8 @@ function openUp(e, t, label = 'OPEN') { if (e.dead || e.broken > 0) return; e.op
 
 // Adaptive plating: damage beyond a pace that would end the fight too soon is mostly absorbed, so no build skips a boss.
 // Broken ships have no plating, which is why skill, not just numbers, ends fights early.
-const PACE = { boss: 122, warden: 66, hunter: 46, bounty: 58, arena: 46, elite: 56 };
-const weary = () => 1 + Math.max(0, C.t - 190) / 45; // a very long fight wears the big ship down, so a weak build is never stuck
+const PACE = { boss: 205, warden: 95, hunter: 105, bounty: 85, arena: 66, elite: 82, deep: 60 };
+const weary = () => 1 + Math.max(0, C.t - (C.bigT || 0) - 170) / 45; // a very long fight wears the big ship down, so a weak build is never stuck
 function plating(e, dmg) {
   const cap = weary() * e.maxHp / ((e.boss ? PACE.boss : PACE[e.role] || 38) * (C.battle.act === 3 ? 1.25 : 1)) * (e.broken > 0 ? 2.6 : e.open > 0 ? 1.5 : 1), dt = C.t - (e.plT ?? C.t); e.plT = C.t;
   e.plB = Math.max(0, (e.plB || 0) - dt * cap); const room = Math.max(0, cap * 1.6 - e.plB), full = Math.min(dmg, room);
@@ -598,27 +598,9 @@ function specWave(w) { // returns true when handled
 }
 
 // ---------- The hunter on the map ----------
-function hunterReach(h, row) {
-  const N = Game.run.map.nodes, out = new Set(), seen = new Set([h.node]);
-  const walk = (id) => { for (const n of N) { if (seen.has(n.id) || n.row <= row || !(N[id].next.includes(n.id) || n.next.includes(id))) continue; seen.add(n.id); if (n.type === 'boss' || n.type === 'haven') continue; n.type === 'warden' ? walk(n.id) : out.add(n.id); } }; // she slips past Wardens
-  walk(h.node); return [...out];
-}
-function hunterStep() {
-  const run = Game.run, h = run.hunter; if (!h) return;
-  const N = run.map.nodes, pos = N[run.pos]; if (!pos) return;
-  if (!h.awake) { if (run.nodesDone >= (cond('warpath') ? 0 : 3)) { h.awake = true; h.node = null; UI.toast('A hunter has your scent', '#ff5a4a'); } else return; }
-  if (h.lost > 0) { h.lost--; h.node = null; h.reach = []; return; }
-  const ahead = new Set(); const mark = (id) => { for (const n of N[id].next) if (!ahead.has(n)) { ahead.add(n); mark(n); } }; mark(run.pos);
-  const sole = pos.next.length === 1 ? pos.next[0] : -1, ok = (id) => N[id].row > pos.row && id !== sole; // never block the only road
-  let c = h.node != null ? (h.reach || []).filter(ok) : [];
-  if (h.near) { h.near = 0; const k = pos.next.filter((id) => ok(id) && !['boss', 'warden', 'haven'].includes(N[id].type)); if (k.length) c = k; } // a watched road calls her in
-  if (!c.length) c = N.filter((n) => ok(n.id) && n.row >= pos.row + 2 && n.row <= pos.row + 3 && !['boss', 'warden', 'haven'].includes(n.type)).map((n) => n.id);
-  const near = c.filter((id) => ahead.has(id)); if (near.length && Math.random() < 0.75) c = near;
-  h.node = c.length ? pick(c) : null; h.reach = h.node != null ? hunterReach(h, pos.row) : [];
-}
-function hunterFight(n) {
+function hunterFight(n, again) {
   const run = Game.run, first = !run.hunterMet; run.hunterMet = true;
-  const go = () => Game.battle({ act: run.act, row: n.row, kind: 'elite', faction: 'throne', stage: 'hunter', place: 'hunter' });
+  const go = () => Game.battle({ act: run.act, row: n.row, kind: 'elite', faction: 'throne', stage: 'hunter', place: 'hunter', again });
   if (first) return Game.dialogue([{ who: 'hunter', text: 'Vantaris. You fly like your father: straight at things. It got him killed.' }, { who: 'seren', text: 'Who is paying you?' }, { who: 'hunter', text: 'Everyone, at this point. Shields up. I would like this to be worth the invoice.' }], go, { music: 'urgent' });
   Game.dialogue([{ who: 'hunter', text: pick(['Miss me? I had to buy a new wing.', 'You again. Good. I was starting to feel unprofessional.', 'Last time was a consultation. This is the work.']) }], go, { music: 'urgent' });
 }

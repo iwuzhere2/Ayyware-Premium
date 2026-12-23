@@ -47,7 +47,7 @@ void main(){ int K=int(k.x+.5); float a=k.y,p=k.z,q=k.w; float r=length(u), an=a
   float core=.34*(1.-smoothstep(.0,.55,p)); float st=core*(.7+.45*abs(cos(an*3.+q*9.))); if(r<st){ flat4(r>st*.80?INK:r>st*.55?c:vec3(1.,.99,.94),a); return; } if(ray){ flat4(mix(PAP,c,smoothstep(.15,.7,p)),a); return; } if(rim){ flat4(INK,a); return; } float rr=abs(r-(.2+.62*sqrt(p))); if(rr<.05*(1.-p)&&vn(vec2(an*4.,q*20.))>.42){ flat4(c,a*.9); return; } discard; }
  else if(K==33){ float s=max(abs(u.x)*(1.+.5*u.y),abs(u.y)*(1.+.3*u.x)); if(s>.98) discard; flat4(s>.66?INK:u.x+u.y<0.?tone(c,.05):tone(c,.62),a); }
  else if(K==34){ float y=u.y*.5+.5; float lob=abs(sin(an*2.5+q*20.)); float hw=.75*sin(min(1.,y*1.15)*3.14159)*(.6+.4*vn(vec2(u.x*3.,q*30.+y*5.)))*(1.-p*.5); float w=abs(u.x)/(hw+.001); if(w>1.) discard; flat4(w>.80?INK:w>.45?c:PAP,a); }
- else if(K==35){ float s=r+wob*.2+.10*sin(an*5.+q*30.); float hole=p*1.05; if(s>.95||length(u-vec2(.15,-.1))<hole-.15) discard; flat4(s>.84?INK:u.x-u.y<-.1?mix(c,PAP,.35):c,a); }
+ else if(K==35){ float s=r+wob*.2+.10*sin(an*5.+q*30.); if(p<-.5){ if(s>.97) discard; float sh=vn(u*2.2+q*9.); flat4(s>.74&&u.y<.35?mix(c,INK,.10):sh>.60?mix(c,PAP,.16):c,a); return; } float hole=p*1.05; if(s>.95||length(u-vec2(.15,-.1))<hole-.15) discard; flat4(s>.84?INK:u.x-u.y<-.1?mix(c,PAP,.35):c,a); }
  else { float y=abs(u.x)+abs(u.y)*.9; if(y>.95) discard; flat4(y>.62?INK:c,a); } }`;
 export class Overlay {
   constructor(cap = 2800) {
