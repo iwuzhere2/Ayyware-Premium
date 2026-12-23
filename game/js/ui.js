@@ -62,7 +62,11 @@ function emblemFor(u, used) {
   if (t.includes('reaction')) c.push('reaction'); c.push(EMB[u.elem]); for (const k of t) c.push(EMB[k]); const h = Ink.hash(u.id || u.name || ''); for (let i = 0; i < EMX.length; i++) c.push(EMX[(h + i) % EMX.length]);
   const l = c.filter(Boolean), a = used ? l.find((x) => !used.has(x)) || l[0] : l[0]; if (used) used.add(a); return a;
 }
-const emb = (k, one) => /^(em_u_|ship_)/.test(k) ? `${UIA}${k}${one && COMMON1.has(k) ? '_1' : ''}.webp` : `${UIA}em_${k}${one ? '_1' : ''}.webp`;
+// Emblems come as one bundle when hosted, single files otherwise. A picture asked for before the bundle lands is filled in when it does.
+const EMP = {}, empReady = typeof fetch === 'function' ? fetch('assets/packs/emblems.json').then((r) => (r.ok ? r.json() : {})).then((j) => { for (const k in j) EMP[k] = 'data:image/webp;base64,' + j[k]; }).catch(() => {}) : null;
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('error', (e) => { const m = e.target.tagName === 'IMG' && /(em_u_[^/]+)\.webp$/.exec(e.target.src); if (m && empReady) empReady.then(() => { if (EMP[m[1]]) e.target.src = EMP[m[1]]; }); }, true);
+const emb = (k, one) => { const f = k + (one && COMMON1.has(k) ? '_1' : ''); return EMP[f] || embPath(k, one); };
+const embPath = (k, one) => /^(em_u_|ship_)/.test(k) ? `${UIA}${k}${one && COMMON1.has(k) ? '_1' : ''}.webp` : `${UIA}em_${k}${one ? '_1' : ''}.webp`;
 const badge = (u) => { const m = /_(infuse|potency|dur|affinity)$/.exec(u.id || ''); return m ? `<img class="bd" src="${UIA}em_b_${m[1]}.webp" alt="">` : ''; };
 const scenery = (u, w, h) => { const s = Ink.hash(u.id || u.name || 'x'), k = u.rarity === 'legendary' || u.rarity === 'epic' ? 'rays' : ['dunes', 'dots', 'speed', 'rings', 'dunes'][s % 5]; return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Ink.backdrop(k, w, h, s)}</svg>`; };
 const SLASH = '<svg class="slash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M98.500-1L102-1 86.500 101 82.500 101 89 55z"/></svg>';
