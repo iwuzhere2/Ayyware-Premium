@@ -8,7 +8,7 @@ function newStats(hull) {
     xpGain: 1, saltGain: 1, dodge: 0, auxDmg: 1, auxRate: 1, area: 1, reactDmg: 1, dmgTaken: 1, healMult: 1,
     infuse: per(), pot: one(), dur: one(), vsStatus: per(), reactAmp: {},
     frozenAmp: 0, arcJumps: 1, shockAmp: 0.1, toxinCap: 10, riftAmp: 0.15, implodeSize: 1, echoStore: 0.3, echoDelay: 2,
-    bulletSlow: 0, ccDur: 1,
+    bulletSlow: 0, ccDur: 1, surgeGain: 1, surgeDur: 1, grazeR: 1, chainTime: 1, closeDmg: 0, farDmg: 0, bigDmg: 0, breakMul: 1,
     w: { extra: 0, spread: 0, range: 0, home: 0, grow: 0, twin: 0, size: 0, dmg: 0, gen: 0 },
     flags: {},
   };

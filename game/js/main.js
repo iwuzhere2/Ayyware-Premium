@@ -1,4 +1,5 @@
 // MAIN: run flow, star map, saving, game loop.
+function flyRoad(from, id) { const k = from && from.roads && from.roads[id], run = Game.run; if (k === 'seam') { P.salt += 12 * run.act; UI.toast('Salt seam +◆' + 12 * run.act, '#ffd36a'); } if (k === 'scour') { P.hp = Math.max(1, P.hp - 6); UI.toast('Scouring wind: -6 hull', '#ff5a4a'); } if (k === 'watched' && run.hunter) { run.hunter.near = 1; if (!run.hunter.awake) run.hunter.awake = true; UI.toast('You were seen', '#ff5a4a'); } }
 const Game = {
   state: 'boot', run: null, flags: {}, pendingLevels: 0,
 
@@ -14,9 +15,9 @@ const Game = {
   startAct(withPrologue) {
     const run = this.run;
     run.condition = run.act === 1 ? pick(CONDITIONS.slice(0, 4)) : pick(CONDITIONS.slice(1).filter((c) => !run.condition || c.id !== run.condition.id));
-    if (run.act > 1) { run.folds = (run.folds || 0) + 1; if (run.hunter) { run.hunter.awake = false; run.hunter.node = null; } }
+    if (run.act > 1) { run.folds = (run.folds || 0) + 1; if (run.hunter) { Object.assign(run.hunter, { awake: false, node: null, reach: [], near: 0 }); } }
     run.map = this.genMap(run.act); run.path = []; run.pos = null; run.nodesDone = 0; run.midShown = false;
-    P.resolveUsed = false;
+    P.resolveUsed = false; SX('play', 'act');
     const A = STORY.acts[run.act - 1];
     const intro = () => this.dialogue(A.intro, () => { this.save(); UI.map(); });
     if (withPrologue) this.dialogue(STORY.prologue, intro); else intro();
@@ -39,6 +40,7 @@ const Game = {
     if (fold) { if (!this.canFold(id)) return; run.folds--; Audio2.play('warp', 0.7); }
     else if (!this.availableNodes().includes(id)) return;
     if (n.veiled) { n.veiled = false; const pay = cond('eclipse') ? 25 : 15; P.salt += pay; UI.toast('Unknown signal: ' + PLACES[n.type].name + ' · +◆' + pay, '#c79bff'); }
+    if (!fold && run.pos != null) flyRoad(run.map.nodes[run.pos], id);
     run.pos = id; run.path.push(id); if (n.cap && !run.capsMet.includes(n.cap)) run.capsMet.push(n.cap);
     if (run.hunter && run.hunter.awake && run.hunter.node === id) { run.hunter.node = null; return hunterFight(n); }
     const after = () => this.afterNode(n);
@@ -87,7 +89,7 @@ const Game = {
     if (P.S.flags.interest) { const g = Math.min(40, Math.round(P.salt * 0.1)); if (g > 0) { P.salt += g; UI.toast('Guild interest +◆' + g, '#ffd36a'); } }
     if (P.S.flags.resolveeach) P.resolveUsed = false;
     const earned = P.salt - b.salt0;
-    const kept = oathState(b) === 'kept'; if (b.oath && !kept) UI.toast(OATHS[b.oath].name + ' broken', '#a08a80');
+    const kept = oathState(b) === 'kept'; if (b.oath) SX('play', kept ? 'oath_kept' : 'oath_broken'); if (b.oath && !kept) UI.toast(OATHS[b.oath].name + ' broken', '#a08a80');
     const finish = () => { const nd = run.map.nodes[run.pos], end = () => this.afterNode(nd); if (cond('ironlaw') && b.kind === 'elite' && b.stage !== 'hunter') { run.keys = (run.keys || 0) + 1; UI.toast('Vault Key taken from the wreck', '#ffe08a'); } if (!kept) return end(); P.salt += 35; UI.draft('Oath Kept', OATHS[b.oath].name + '. ◆ 35, and something for your honour.', Player.draft(P, 3, 'rare'), end, { skipSalt: 20 }); };
     const flushLevels = (cb) => this.flushLevels(cb);
     if (b.kind === 'boss') {
@@ -131,8 +133,8 @@ const Game = {
   onDeath() {
     if (this.state !== 'play') return;
     this.state = 'dead'; document.body.classList.remove('playing'); $('pausebtn').style.display = 'none';
-    boom(P.x, P.y, 120); C.shake = 16;
-    Audio2.play('boom', 0.9, 0.6, 0);
+    boom(P.x, P.y, 120); C.shake = 16; fxEv('playerDead', { x: P.x, y: P.y });
+    SX('play', 'defeat');
     Codex.data.bestAct = Math.max(Codex.data.bestAct || 0, this.run.act); Codex.save();
     this.clearSave();
     setTimeout(() => {
@@ -209,7 +211,7 @@ const Game = {
   // ---------------- Save / load ----------------
   serialize() {
     if (!this.run || !P) return null;
-    return { v: 1, run: this.run, p: { hullId: P.hullId, weapon: P.weapon, wlevel: P.wlevel, aux: P.aux, upOrder: P.upOrder, hp: P.hp, salt: P.salt, xp: P.xp, level: P.level, xpNext: P.xpNext, kills: P.kills, curses: P.curses, storyFlags: P.storyFlags, overchargeBonus: P.overchargeBonus, lastWordUses: P.lastWordUses, maxHpBonus: P.maxHpBonus || 0, resolveUsed: !!P.resolveUsed, surge: P.surge || 0 } };
+    return { v: 1, run: this.run, p: { hullId: P.hullId, weapon: P.weapon, wlevel: P.wlevel, aux: P.aux, upOrder: P.upOrder, hp: P.hp, salt: P.salt, xp: P.xp, level: P.level, xpNext: P.xpNext, kills: P.kills, curses: P.curses, storyFlags: P.storyFlags, overchargeBonus: P.overchargeBonus, lastWordUses: P.lastWordUses, maxHpBonus: P.maxHpBonus || 0, resolveUsed: !!P.resolveUsed, surge: P.surge || 0, cores: P.cores || 0 } };
   },
   save() { const d = this.serialize(); if (d) { store.set('vf_run', d); this.hotData = d; } },
   hasSave() { return !!(store.get('vf_run', null) || this.hotData); },
@@ -219,7 +221,7 @@ const Game = {
     if (!d || !HULLS[d.p.hullId]) return false;
     P = Player.create(d.p.hullId);
     const s = d.p;
-    Object.assign(P, { weapon: s.weapon, wlevel: s.wlevel, salt: s.salt, xp: s.xp, level: s.level, xpNext: s.xpNext, kills: s.kills, curses: s.curses || [], storyFlags: s.storyFlags || {}, overchargeBonus: s.overchargeBonus || 0, lastWordUses: s.lastWordUses || 0, maxHpBonus: s.maxHpBonus || 0, resolveUsed: !!s.resolveUsed, surge: s.surge || 0 });
+    Object.assign(P, { weapon: s.weapon, wlevel: s.wlevel, salt: s.salt, xp: s.xp, level: s.level, xpNext: s.xpNext, kills: s.kills, curses: s.curses || [], storyFlags: s.storyFlags || {}, overchargeBonus: s.overchargeBonus || 0, lastWordUses: s.lastWordUses || 0, maxHpBonus: s.maxHpBonus || 0, resolveUsed: !!s.resolveUsed, surge: s.surge || 0, cores: s.cores || 0 });
     P.upOrder = (s.upOrder || []).filter((id) => UPG[id]);
     P.ups = {}; for (const id of P.upOrder) P.ups[id] = (P.ups[id] || 0) + 1;
     P.aux = s.aux || [];

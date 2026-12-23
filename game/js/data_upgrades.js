@@ -54,7 +54,7 @@
   stat('hp1', 'Reinforced Spars', 'common', 6, ['hull'], '+20 max hull (and repair 20).', (S) => { S.maxHp += 20; });
   stat('armor1', 'Ablative Plating', 'common', 5, ['hull'], '+2 armor (flat damage reduction).', (S) => { S.armor += 2; });
   stat('regen1', 'Nanoweave Sutures', 'rare', 3, ['hull'], 'Regenerate 1 hull every 3 seconds.', (S) => { S.regen += 0.34; });
-  stat('shield1', 'Halden-pattern Screen', 'rare', 4, ['shield'], '+1 shield charge (blocks one hit, recharges every 8s).', (S) => { S.shieldMax += 1; });
+  stat('shield1', 'Halden-pattern Screen', 'rare', 4, ['shield'], '+1 shield charge (blocks one hit, recharges in 13s).', (S) => { S.shieldMax += 1; });
   stat('shieldr', 'Screen Capacitors', 'common', 3, ['shield'], 'Shields recharge 25% faster.', (S) => { S.shieldRate += 0.25; }).req = (P) => P.S.shieldMax > 0;
   stat('speed1', 'Afterburners', 'common', 4, ['mobility'], '+10% move speed.', (S) => { S.speed += 0.1; });
   stat('magnet', 'Salvage Tethers', 'common', 3, ['utility'], '+60% pickup radius.', (S) => { S.magnet += 0.6; });
@@ -95,6 +95,33 @@
   mech('lastword', 'The Last Word', 'legendary', ['hull'], 'Once per run, survive death at 50% hull and release a Foldbreak nova.', 'lastword');
   mech('overcharge', 'Overcharged Cores', 'rare', ['utility'], 'Each Power Core beyond max level grants +4% damage permanently.', 'overcharge');
   mech('bulletcut', 'Severance Field', 'epic', ['defense'], 'Your projectiles have a 25% chance to destroy enemy bullets they touch.', 'bulletcut');
+
+  // ---------- Surge, nerve, wrath, range and breaking: how you fly, not what you fire ----------
+  const more = (id, name, rarity, max, tags, desc, fn, req) => add({ id, name, rarity, max, tags, desc, req, apply: fn });
+  const fl = (f) => (S) => { S.flags[f] = (S.flags[f] || 0) + 1; };
+  more('surge1', 'Veyl Conduit', 'common', 3, ['surge'], 'Surge charges 20% faster.', (S) => { S.surgeGain += 0.2; });
+  more('surgelong', 'The Longer Song', 'rare', 2, ['surge'], 'Surge lasts 25% longer.', (S) => { S.surgeDur += 0.25; });
+  more('surgemend', 'Breathing Space', 'rare', 1, ['surge', 'hull'], 'Using your Surge repairs 8 hull.', fl('surgemend'));
+  more('aftershock', 'Aftershock', 'epic', 1, ['surge', 'area'], 'When a Surge ends, a shockwave erases nearby shots and marks ships with Echo.', fl('aftershock'));
+  more('secondbreath', 'Second Breath', 'epic', 1, ['surge'], 'A Surge that destroys 8 ships gives back 40% of its charge.', fl('secondbreath'));
+  more('grazewide', 'Thin Skin', 'common', 2, ['nerve'], 'Shots graze you from 25% further away.', (S) => { S.grazeR += 0.25; });
+  more('flinch', 'Flinch', 'rare', 1, ['nerve'], 'Every graze fires a homing dart back.', fl('flinch'));
+  more('coldblood', 'Cold Blood', 'rare', 1, ['nerve', 'precision'], 'Each graze adds 4% crit chance for 3 seconds, up to 24%.', fl('coldblood'));
+  more('ironnerve', 'Iron Nerve', 'epic', 1, ['nerve'], 'Nerve needs 5 grazes instead of 8 and lasts 2 seconds longer.', fl('ironnerve'));
+  more('grudge', 'Long Grudge', 'common', 2, ['wrath'], 'The Wrath chain holds 30% longer.', (S) => { S.chainTime += 0.3; });
+  more('blooddebt', 'Blood Debt', 'rare', 2, ['wrath'], 'Each tier of Wrath adds another 5% damage.', fl('blooddebt'));
+  more('unbroken', 'Unbowed', 'rare', 1, ['wrath', 'hull'], 'Taking a hit costs a fifth of your Wrath chain instead of most of it.', fl('unbroken'));
+  more('redharvest', 'Red Harvest', 'epic', 1, ['wrath', 'area'], 'At Wrath II and above, every ninth kill detonates.', fl('redharvest'));
+  more('close1', 'Boarding Range', 'rare', 2, ['wrath', 'spread'], '+20% damage to ships close to you.', (S) => { S.closeDmg += 0.2; });
+  more('far1', 'Long Guns', 'common', 2, ['precision', 'pierce'], '+14% damage to distant ships.', (S) => { S.farDmg += 0.14; });
+  more('kingslayer', 'Kingslayer', 'rare', 3, ['heavy'], '+16% damage to captains and bosses.', (S) => { S.bigDmg += 0.16; });
+  more('breaching', 'Breaching Charges', 'rare', 2, ['heavy'], 'Captains and bosses stagger 35% faster.', (S) => { S.breakMul += 0.35; });
+  more('exploit', 'No Quarter', 'epic', 1, ['heavy', 'surge'], 'Broken ships stay broken longer, take far more damage and fill your Surge.', fl('exploit'));
+  more('dismantle', 'Dismantler', 'rare', 1, ['heavy', 'hull'], '+50% damage to guns, walls and other parts. Each one destroyed repairs 4 hull.', fl('dismantle'));
+  more('lastplate', 'Last Plate', 'rare', 1, ['shield', 'defense'], 'Losing a shield charge erases every shot near you.', fl('lastplate'), (P) => P.S.shieldMax > 0);
+  more('cornered', 'Cornered', 'epic', 1, ['wrath', 'hull'], 'Below 40% hull: +35% damage and +20% fire rate.', fl('cornered'));
+  more('borrowed', 'Borrowed Time', 'rare', 1, ['utility'], 'Champions always drop a boon, and boons last 50% longer.', fl('borrowed'));
+  more('afterimage', 'Afterimage', 'epic', 1, ['rapid', 'veyl'], 'Every fifth volley fires again.', fl('afterimage'));
 
   // ---------- Weapon-specific mods (24) ----------
   const wmod = (w, id, name, rarity, desc, fn, max) => add({ id, name, rarity, max: max || 1, tags: (window.WEAPONS[w].tags || []).slice(0, 1),
@@ -143,6 +170,10 @@
   leg('chorusblade', 'Chorus Blade', ['kinetic', 'precision'], 'Crits fire a spectral blade at the nearest other enemy for 100% damage.', 'chorusblade');
   leg('ducalsigil', 'Ducal Sigil of Vantaris', ['hull', 'utility'], '+50 max hull, +1 shield, +15% damage. Your father\'s seal still commands loyalty.', 'ducal', (S) => { S.maxHp += 50; S.shieldMax += 1; S.dmg += 0.15; });
   leg('omnivorous', 'Omnivorous Reactor', ['reaction'], 'All infusion chances +15% for every element. You are the storm.', 'omni', (S) => { for (const e of window.ELEMENT_IDS) S.infuse[e] += 0.15; });
+
+  leg('perpetual', 'Heart of the Wyrm', ['surge'], 'Your Surge slowly charges itself, all the time.', 'perpetual');
+  leg('mirrorskin', 'Mirrorskin', ['nerve', 'defense'], 'While Nerve lasts, every shot that grazes you turns into one of yours.', 'mirrorskin');
+  leg('warcrown', 'The War Crown', ['wrath', 'spread'], 'At Wrath III and above: +1 projectile and +20% fire rate.', 'warcrown');
 
   window.UPGRADES = U;
   window.UPG = Object.fromEntries(U.map((u) => [u.id, u]));

@@ -92,7 +92,10 @@ function decorateMap(nodes, act) {
     }
     if (n.row >= 2 && !['warden', 'boss', 'haven'].includes(n.type) && Math.random() < (cond('eclipse') ? 0.5 : 0.13)) n.veiled = true;
   }
+  roadTraits(nodes);
 }
+// Roads with a character: about half the forks have one. map.js draws them; flyRoad (main.js) pays them out.
+function roadTraits(nodes) { for (const n of nodes) { n.roads = {}; if (n.next.length > 1) { const t = pick(n.next); if (nodes[t].type !== 'boss' && Math.random() < 0.5) n.roads[t] = pick(['seam', 'seam', 'scour', 'watched']); } } }
 
 // ---------- Entering a place ----------
 function enterPlace(n, after) {
@@ -127,17 +130,16 @@ function stageIntro(n, go) {
 // Called from combat.js
 function stageWaves(cfg, waves) {
   const f = cfg.faction, act = cfg.act;
-  if (cfg.kind === 'boss') return [{ type: 'stream', f }, { boss: act }];
+  if (cfg.kind === 'boss') return [{ beat: 'open', type: pick(['phalanx', 'chevron', 'ribbon2']), q: act > 1 ? 1 : 0, f }, { boss: act }];
   switch (cfg.stage) {
-    case 'bounty': return [{ type: 'escort', f }, { mini: act, f }];
+    case 'bounty': return [{ beat: 'open', type: pick(['chevron', 'crossfire', 'wheel']), q: 0, f }, { mini: act, f }];
     case 'hunter': return [{ hunter: 1, f }];
-    case 'warden': return [{ type: 'pincer', f }, { type: 'escort', f }, { elite: true, f }];
+    case 'warden': return [{ beat: 'open', type: 'pincer', q: act > 1 ? 1 : 0, f }, { elite: true, f }];
     case 'siege': return [{ type: 'flank', f }];
-    case 'arena': return cfg.round === 0 ? [{ type: 'grid', f }, { type: 'escort', f }] : cfg.round === 1 ? [{ elite: true, f }] : [{ type: 'escort', f }, { elite: true, f }, { type: 'rams', f }];
-    case 'convoy': return [{ convoy: 3, f }, { convoy: 4, f }, { convoy: 5, f }];
+    case 'arena': return cfg.round === 0 ? [{ beat: 'open', type: 'phalanx', q: 1, f }, { beat: 'climax', type: 'wheel', q: 1, with: 'flankers', f }] : cfg.round === 1 ? [{ elite: true, f }] : [{ beat: 'open', type: 'hammer', q: 1, f }, { elite: true, f }];
+    case 'convoy': return [{ convoy: 3, f }, { convoy: 4, f, beat: 'climax' }];
     case 'gauntlet': return [{ type: 'swarm', f }];
     case 'rift': waves.push({ type: 'swarm', f }); return waves;
-    case 'asteroid': return waves.slice(0, Math.max(3, waves.length - 1));
   }
   return waves;
 }
@@ -193,12 +195,13 @@ function stageUpdate(dt) {
     boss.fleeT = (boss.fleeT ?? 70) - dt;
     if (boss.fleeT <= 0 && boss.mode !== 'flee') { boss.mode = 'flee'; UI.toast(boss.name + ' is escaping!', '#ff9b3a'); }
   }
-  if (boss && boss.cap && boss.mode === 'flee' && boss.y < -260 && !boss.dead) { if (b.stage === 'hunter') Game.run.hunter.hp = boss.hp / boss.maxHp; boss.dead = true; b.fled = true; C.bossRef = null; for (const o of C.enemies) if (o.host === boss) { o.dead = true; } }
+  if (boss && boss.cap && boss.mode === 'flee' && boss.mate && !boss.mate.dead) boss.mate.mode = 'flee';
+  if (boss && boss.cap && boss.mode === 'flee' && boss.y < -260 && !boss.dead) { if (boss.mate) boss.mate.dead = true; if (b.stage === 'hunter') Game.run.hunter.hp = boss.hp / boss.maxHp; boss.dead = true; b.fled = true; C.bossRef = null; for (const o of C.enemies) if (o.host === boss) { o.dead = true; } }
   for (const z of C.zones) {
     if (z.kind === 'bolt') {
       z.warn -= dt;
       if (z.warn <= 0 && !z.hit) {
-        z.hit = true; z.t = 0.25; C.shake = Math.max(C.shake, 6); Audio2.play('boom', 0.35, 1.6, 0.1);
+        z.hit = true; z.t = 0.25; C.shake = Math.max(C.shake, 6); SX('play', 'bolt_hit', 1, 1, 0.05, z.x);
         if (dist2(z, P) < z.r * z.r && P.inv <= 0) hurtPlayer(b.stage === 'storm' ? 11 + 5 * b.act : 7 + 3 * b.act);
         for (const e of C.enemies) if (!e.dead && e.delay <= 0 && dist2(e, z) < (z.r + e.r) ** 2) hitEnemy(e, 40 * pDmg() * (e.boss || e.elite ? 0.5 : 3), { src: 'react', color: '#fff2c0' });
         C.bolts.push({ pts: [{ x: z.x + rand(-60, 60), y: -10 }, { x: z.x + rand(-30, 30), y: z.y * 0.5 }, { x: z.x, y: z.y }], t: 0.25, color: '#fff2c0' });
