@@ -79,8 +79,8 @@ def drape(key, v, F, colliders, frames=45, pins=None, stiff=8, bend=.6, mass=.35
     for o in cur: o.hide_viewport = True
     for i, (cv, cf) in enumerate(colliders):
         me = bpy.data.meshes.new('c'); me.from_pydata(np.asarray(cv).tolist(), [], [list(map(int, q)) for q in cf]); o = bpy.data.objects.new('col', me); sc.collection.objects.link(o); o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = thick; o.collision.cloth_friction = 15; made.append(o)
-    me = bpy.data.meshes.new('cl'); me.from_pydata(v.tolist(), [], [list(map(int, q)) for q in F]); o = bpy.data.objects.new('cl', me); sc.collection.objects.link(o); made.append(o); m = o.modifiers.new('cl', 'CLOTH'); s = m.settings; s.quality = 7; s.mass = mass; s.tension_stiffness = s.compression_stiffness = stiff; s.shear_stiffness = stiff / 2; s.bending_stiffness = bend; s.air_damping = damp; s.effector_weights.gravity = gravity
-    m.collision_settings.distance_min = thick; m.collision_settings.collision_quality = 4; m.collision_settings.use_self_collision = selfc; m.collision_settings.self_distance_min = thick * .6
+    me = bpy.data.meshes.new('cl'); me.from_pydata(v.tolist(), [], [list(map(int, q)) for q in F]); o = bpy.data.objects.new('cl', me); sc.collection.objects.link(o); made.append(o); m = o.modifiers.new('cl', 'CLOTH'); s = m.settings; s.quality = 5; s.mass = mass; s.tension_stiffness = s.compression_stiffness = stiff; s.shear_stiffness = stiff / 2; s.bending_stiffness = bend; s.air_damping = damp; s.effector_weights.gravity = gravity
+    m.collision_settings.distance_min = thick; m.collision_settings.collision_quality = 2; m.collision_settings.use_self_collision = selfc; m.collision_settings.self_distance_min = thick * .6
     if pins is not None:
         g = o.vertex_groups.new(name='pin'); pn = np.asarray(pins, float)
         for i in np.nonzero(pn)[0]: g.add([int(i)], float(pn[i]), 'REPLACE')
@@ -93,8 +93,8 @@ def drape(key, v, F, colliders, frames=45, pins=None, stiff=8, bend=.6, mass=.35
     for q in made: bpy.data.objects.remove(q)
     for q, hv in hid: q.hide_viewport = hv
     sc.frame_set(1); np.save(fn, r); return r
-def bodycol(P, grow=.004):
-    u, F = sub(P.v, 'body'); v = P.v[u]; N = np.zeros_like(v)
+def bodycol(P, grow=.004, top=None):
+    nz = neutral()[:, 2]; u, F = sub(P.v, 'body', None if top is None else (lambda f: nz[f[0]] < top and nz[f[0]] > .1)); v = P.v[u]; N = np.zeros_like(v)
     for f in F: q = v[f]; N[f] += unit(np.cross(q[1] - q[0], q[2] - q[0]))
     return v + unit(N) * grow, F
 def noise1(x, seed=0, f=1.):
@@ -110,14 +110,14 @@ def hood(P, col, front=-.095, arch=.118, side=.52, depth=.62, top=.012, name='ho
     v = P.hn(np.array(v)); F = grid_faces(n, m); uv = np.array([(s_, t, 0) for s_ in S for t in T]); pins = np.zeros((n, m)); c = n // 2; pins[c - 7:c + 7, 0:2] = pin; pins[c - 5:c + 5, 0:8] = pin * .6
     if sim: v = drape(name, v, F, [bodycol(P)] + list(extra), frames, pins.ravel(), bend=bend, thick=thick)
     return mesh(name, v, F, col, k.pop('kind', 'cloth'), ref=uv, sub=sub_, solid=solid, **k)
-def cowl(P, col, r=.158, h=.165, z=.590, name='cowl', n=80, m=20, frames=60, seed=0, cy=.005, flare=.35, bone='spine01', extra=(), bend=.4, solid=.005, front=.022, grow=.024, **k):
+def cowl(P, col, r=.158, h=.13, z=.565, name='cowl', n=72, m=16, frames=45, seed=0, cy=.005, flare=.35, bone='spine01', extra=(), bend=.4, solid=.005, front=.022, grow=.024, **k):
     """loose cloth ring dropped round the neck: crumples into natural folds on the shoulders"""
     v = []
     for i in range(n):
         a = i / n * 2 * np.pi
         for t in np.linspace(0, 1, m): R_ = r * (1 + flare * (1 - t)) * (1 + .05 * noise1(a * 3, seed) + .03 * noise1(a * 7 + t * 5, seed + 2)); v.append((R_ * np.sin(a), cy - R_ * .92 * np.cos(a) - front * max(0, np.cos(a)), z + h * t + .01 * noise1(a * 4, seed + 5)))
-    v = P.bn(bone, np.array(v)); F = grid_faces(n, m, True); uv = np.array([(i / n, t, 0) for i in range(n) for t in np.linspace(0, 1, m)]); v = drape(name, v, F, [bodycol(P, grow)] + list(extra), frames, None, bend=bend, thick=.006, selfc=True); return mesh(name, v, F, col, k.pop('kind', 'cloth'), ref=uv, sub=1, solid=solid, **k)
-def cape(P, col, r=.125, h=.23, z=.49, flare=1.7, n=130, m=30, seed=9, frames=60, **k): return cowl(P, col, r=r, h=h, z=z, flare=flare, n=n, m=m, seed=seed, frames=frames, name=k.pop('name', 'cape'), **k)
+    v = P.bn(bone, np.array(v)); F = grid_faces(n, m, True); uv = np.array([(i / n, t, 0) for i in range(n) for t in np.linspace(0, 1, m)]); v = drape(name, v, F, [bodycol(P, grow, .64)] + list(extra), frames, None, bend=bend, thick=.006, selfc=True); return mesh(name, v, F, col, k.pop('kind', 'cloth'), ref=uv, sub=1, solid=solid, **k)
+def cape(P, col, r=.125, h=.20, z=.46, flare=1.7, n=100, m=22, seed=9, frames=45, **k): return cowl(P, col, r=r, h=h, z=z, flare=flare, n=n, m=m, seed=seed, frames=frames, name=k.pop('name', 'cape'), **k)
 # ---- backdrops: flat shapes + brush lines, a step paler than the figure
 class Back:
     def __init__(s, W, H, sky, seed=1): s.C = Canvas(W, H); s.W, s.H, s.k = W, H, H / 1100.; s.r = np.random.default_rng(seed); s.C.C.clear(skia.Color4f(*map(float, hexc(sky)), 1)); s.C.C.scale(s.k, s.k)  # units: 900 x 1100
