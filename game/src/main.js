@@ -37,9 +37,15 @@ function enemy(e, t, dt) {
   const rot = e.type === 'missile' ? (e.ang || 0) - Math.PI / 2 : e.rot != null ? e.rot : e.ang != null && !big ? e.ang - Math.PI / 2 : 0;
   let h = e.seg ? -1.1 * e.seg : e._h; if (e.part && e.host && !e.seg) { const hm = fleet.models[modelOf(e.host)], hs = (e.host.vis || 300) / 10; if (hm && hm.top) h = hm.top(-(x - e.host.x) / 10 / hs, -(y - e.host.y) / 10 / hs) * hs * 0.92; }
   const tint = e.turned > 0 ? TURNED : e.shut ? SHUT : e.stasis > 0 ? STASIS : e.frozen > 0 ? ICE : e.ghost ? GHOST : e.shieldHp > 0 && big ? (e.shieldFlash > 0 ? WARDHIT : WARD) : e.enraged ? RAGE : null;
-  compose(wx(x), h, wz(y), big ? -0.05 : 0, Math.PI - rot, e._b * (e.boss ? 0.3 : 1), e.cap === 'reaver' && e.role ? [-size, size, size] : size, M);
+  e._br = (e._br || 0) + ((e.broken > 0 ? 1 : 0) - (e._br || 0)) * Math.min(1, dt * 4);
+  compose(wx(x), h, wz(y), big ? -0.05 - 0.2 * e._br : 0, Math.PI - rot + 0.1 * e._br, e._b * (e.boss ? 0.3 : 1) + 0.24 * e._br * ((e.id || 0) % 2 ? 1 : -1), e.cap === 'reaver' && e.role ? [-size, size, size] : size, M);
   const m = fleet.put(name, M, t + (e.id || 0) * 0.37, e.flash > 0.01 ? (big ? 0.22 : 0.7) : 0, tint, e.boss ? 1.6 : e.cap || e.seg ? 2.4 : 7, e.shut ? -1.1 : 0, e.boss || e.seg ? 0.07 : e.cap ? 0.13 : 0.22);
   if (m && m.nodes) flames(m, M, FLAME[e.f] || '#ff8a2a', t + e._h, e.boss || e.cap ? 0.5 : 0.7); else over.put(K.DOT, x, y, size * 4, size * 4, 0, '#8a5a4a');
+  if (big && e.broken > 0) { // helpless: smoke pours out and the page shouts where to aim
+    if (dt > 0 && Math.random() < 0.5) puffs.puff(x + (Math.random() - 0.5) * size * 5, y + (Math.random() - 0.5) * size * 4, 9 + Math.random() * 8, Math.random() < 0.4 ? 'fire' : 'dust', (Math.random() - 0.5) * 40, -70, 0.8);
+    const q = size * 5.4, n = 16; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + t * 0.5, k = q * (1.05 + 0.08 * Math.sin(t * 9 + i * 2)); over.put(K.SPEED, x + Math.sin(a) * k, y - Math.cos(a) * k * 0.9, 3, size * 0.75, a, i % 2 ? '#1a1117' : '#ffc648'); }
+  } else if (big && e.open > 0) { const k = 1 + 0.06 * Math.sin(t * 12); over.put(K.TARGET, x, y, e.r * 0.85 * k, e.r * 0.85 * k, t, '#ffc648', 1, 0); }
+  if (e.grav && !(e.broken > 0)) for (let i = 0; i < 18; i++) { const a = i * 2.4 + (i % 3) * 0.3, u = (t * 0.7 + i * 0.137) % 1, k = 90 + 330 * (e.grav > 0 ? 1 - u : u); over.put(K.SPEED, x + Math.sin(a) * k, y - Math.cos(a) * k, 2.4, 26, a, e.grav > 0 ? '#5b2f8f' : '#f3e6cb', Math.sin(u * 3.14)); }
   if (e.champ) { const c = CHAMPS[e.champ].color; over.put(K.RING, x, y, size * 6.2, size * 6.2, t, c, 1, 0, 0.07); }
   if (e.shieldHp > 0 && !big) { const r = big && e.vis ? e.vis * 0.53 : e.r * 1.45; over.put(K.BUBBLE, x, y, r, big ? r * 0.8 : r, 0, e.shieldFlash > 0 ? '#ffffff' : '#8fdcf5', 0.45 + 0.5 * e.shieldHp / e.shieldMax); }
   let ix = x - 14; for (const el of ELEMENT_IDS) if (window.stAct ? stAct(e, el) : false) { over.put(K.DOT, ix, y - e.r - 14, 6, 6, 0, ELEMENTS[el].color); ix += 13; }
@@ -51,6 +57,8 @@ function player(t, dt) {
   const n = 'p_' + (HULLS[P.hullId] ? P.hullId : 'kestrel'), sz = HULLSZ[P.hullId] || 86; bank += (Math.max(-0.65, Math.min(0.65, (P.vx || 0) / 620)) - bank) * Math.min(1, dt * 10); const blink = P.inv > 0 && P.surging <= 0 && Math.floor(t * 14) % 2 === 0, x = P.x, y = P.y + (C.recoil > 0 ? 2 : 0);
   ship(n, x, y, sz, bank, t, blink ? T4('#ffffff', .75) : null, 0, 0.6);
   if (P.hp / P.S.maxHp < 0.35 && dt > 0 && Math.random() < 0.3) puffs.puff(x + (Math.random() - 0.5) * 24, y + 16, 7, 'fire', 0, 180, 0.6);
+  if (P.nerve > 0) for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + t * 2.2; over.put(K.SPEED, x + Math.sin(a) * 56, y - Math.cos(a) * 56, 2.6, 9, a, i % 2 ? '#1a1117' : '#46c2ee', Math.min(1, P.nerve * 2)); }
+  if (P.tether) { const S = P.tether.src, n = 15, sag = 26 * Math.sin(t * 13); let px = S.x, py = S.y + S.r * 0.4; for (let i = 1; i <= n; i++) { const u = i / n, qx = S.x + (x - S.x) * u + Math.sin(u * 3.14) * sag * 0.4, qy = S.y + S.r * 0.4 + (y - S.y - S.r * 0.4) * u; const a = Math.atan2(qx - px, py - qy), d = Math.hypot(qx - px, qy - py); over.put(K.BOLT, (px + qx) / 2, (py + qy) / 2, i % 2 ? 5 : 8, d * 0.62, a, i % 2 ? '#c8862e' : '#ffc648'); px = qx; py = qy; } over.put(K.TARGET, x, y, 44, 44, -t * 2, '#ff8a2a', 1, 0); }
   if (P.shield > 0) over.put(K.BUBBLE, x, y, 54, 54, 0, '#6fd6f5', 0.9);
   if (P.drones) for (const d of P.drones) ship('drone', d.x, d.y, 38, 0, t, null, 0, 0.5);
   if (P.blades) for (const b of P.blades) over.put(K.BOLT, b.x, b.y, 5, 20, t * 12, '#bfeaff');
@@ -61,7 +69,7 @@ function player(t, dt) {
 function zone(z, t) {
   switch (z.kind) {
     case 'elaser': z.warn > 0 ? over.line(K.WARN, z.x, -80, z.x, H + 80, z.w, '#e8322a', 0.9) : over.line(K.BEAM, z.x, -140, z.x, H + 140, z.w * 1.5, '#ff4438'); return;
-    case 'ray': { const L = 1400, x1 = z.x + Math.cos(z.ang) * L, y1 = z.y + Math.sin(z.ang) * L; z.warn > 0 ? over.line(K.WARN, z.x, z.y, x1, y1, z.w, '#e8322a', 0.9) : over.line(K.BEAM, z.x, z.y, x1, y1, z.w * 1.5, '#ff4438'); return; }
+    case 'ray': { const L = z.len || 1400, x1 = z.x + Math.cos(z.ang) * L, y1 = z.y + Math.sin(z.ang) * L; z.warn > 0 ? over.line(K.WARN, z.x, z.y, x1, y1, z.w, '#e8322a', 0.9) : over.line(K.BEAM, z.x, z.y, x1, y1, z.w * 1.5, '#ff4438'); return; }
     case 'lane': over.put(K.LANE, z.x, H / 2, z.w / 2, H / 2 + 80, 0, '#e8432a', 0.75); return;
     case 'emine': compose(wx(z.x), 0, wz(z.y), 0, z.spin + t * 0.7, 0, 4.2, M); fleet.put('mine', M, t); over.put(K.RING, z.x, z.y, 27 + 3 * Math.sin(t * 7 + z.spin), 27 + 3 * Math.sin(t * 7 + z.spin), 0, '#e8432a', 0.9, 0, 0.09); return;
     case 'rock': compose(wx(z.x), 0, wz(z.y), z.rot, z.rot * 0.7, 0, z.r / 10 * 1.05, M); rocks.put(M, z.flash > 0 ? 0.75 : 0); return;
@@ -107,6 +115,10 @@ let lastTier = 0, hurt = 0, burst = []; export const hurtK = () => hurt;
 window.FX = (type, d = {}) => { const x = d.x ?? P.x, y = d.y ?? P.y;
   if (type === 'surge') { burst.push({ x, y, r: 150, t: 0.4, l: 0.4, c: '#46c2ee' }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; puffs.puff(x + Math.cos(a) * 40, y + Math.sin(a) * 40, 16, 'dust', Math.cos(a) * 260, Math.sin(a) * 260, 0.6); } }
   else if (type === 'playerHit') hurt = 1; else if (type === 'phase') { burst.push({ x, y, r: 260, t: 0.5, l: 0.5, c: '#ff7a3a' }); puffs.boom(x, y + 40, 150); }
-  else if (type === 'partlost') puffs.boom(x, y, 90); else if (type === 'chain' && (d.tier || 0) > lastTier) burst.push({ x, y, r: 90, t: 0.3, l: 0.3, c: '#ffd36a' }); if (type === 'chain') lastTier = d.tier || 0; };
+  else if (type === 'partlost') puffs.boom(x, y, 90);
+  else if (type === 'break') { burst.push({ x, y, r: 230, t: 0.5, l: 0.5, c: '#ffc648' }); puffs.boom(x, y, 130); }
+  else if (type === 'foldIn' || type === 'foldOut') burst.push({ x, y, r: 70, t: 0.3, l: 0.3, c: '#a765e0' }); else if (type === 'surgeReady' || type === 'nerve') burst.push({ x, y, r: 80, t: 0.35, l: 0.35, c: '#46c2ee' });
+  else if (type === 'rout') burst.push({ x, y, r: 110, t: 0.4, l: 0.4, c: '#ffc648' });
+  else if (type === 'chain' && (d.tier || 0) > lastTier) burst.push({ x, y, r: 90, t: 0.3, l: 0.3, c: '#ffd36a' }); if (type === 'chain') lastTier = d.tier || 0; };
 function bursts(dt) { hurt = Math.max(0, hurt - dt * 2.6); for (let i = burst.length; i--;) { const b = burst[i]; b.t -= dt; if (b.t <= 0) { burst.splice(i, 1); continue; } const k = 1 - b.t / b.l, r = b.r * (0.35 + 0.65 * Math.sqrt(k)); over.put(K.RING, b.x, b.y, r, r, 0, b.c, 1, 0, 0.1 * (1 - k) + 0.02); for (let j = 0; j < 14; j++) { const a = j * 0.449 + b.r, q = r * (1.1 + 0.15 * (j % 3)); over.put(K.SPEED, b.x + Math.sin(a) * q, b.y - Math.cos(a) * q, 3.5 * (1 - k), b.r * 0.22, a, j % 2 ? '#1a1117' : b.c); } } }
 window.Stage3D = { fleet, world, project, setBiome, get q() { return q; }, info: () => R.info.render, frame: () => ({ q, w: rt && rt.width, h: rt && rt.height }) };
