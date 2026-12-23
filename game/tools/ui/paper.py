@@ -16,6 +16,6 @@ for _ in range(240):
         for oy in range(3): d.line([(px + ox * N, py + oy * N) for px, py in pts], fill=c)
 fib = np.asarray(fib.crop((N, N, 2 * N, 2 * N)).filter(ImageFilter.GaussianBlur(.6))) / 255.
 im -= fib[..., None] * np.array([60, 66, 70]); Image.fromarray(im.clip(0, 255).astype('uint8')).save(O + 'paper.webp', quality=70, method=6)
-g = R.normal(0, 1, (N, N)) * .6 + fbm(N, 6, 16, .8) * 1.6; a = np.abs(g); col = np.where(g[..., None] > 0, np.array([255, 246, 220]), np.array([40, 20, 30])); al = np.clip((a - .35) * 26, 0, 30)
+N = 200; g = R.normal(0, 1, (N, N)) * .6 + fbm(N, 6, 16, .8) * 1.6; a = np.abs(g); col = np.where(g[..., None] > 0, np.array([255, 246, 220]), np.array([40, 20, 30])); al = (np.clip((a - .5) * 26, 0, 26) // 9) * 9; col = np.where(al[..., None] > 0, col, 0)
 Image.fromarray(np.dstack([col, al]).astype('uint8'), 'RGBA').save(O + 'grain.webp', quality=60, alpha_quality=60, method=6)
 print({f: os.path.getsize(O + f) for f in ('paper.webp', 'grain.webp')})

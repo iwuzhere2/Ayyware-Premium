@@ -26,13 +26,13 @@ def hand(p):                            # palm up and open, fingers worn; z = up
 @scene
 def title():
     sand, st = ('d_sand~dune6', '#e39a5b'), ('p_stone~strata14', '#d98a5e')
-    CR = lambda y: -3.2 + 6.4 * ((33 - y) / 30) ** 1.7 * (y < 33) - 5.5 * np.sin((y - 33) * .05) * (y >= 33)
+    CR = lambda y: -3.2 - 5.5 * np.sin((y - 33) * .05) * (y >= 33)
     CR0 = lambda y: CR(np.where(y > 33, y, 33.)) * (y >= 33) + (-3.2 + 7.6 * np.clip((33 - y) / 30, 0, 1.1) ** 1.6) * (y < 33)
     def H(x, y):
         z = dunes(x, y, 150, .085, 62, .7, 3) * sstep(60, 260, y) + dunes(x, y, 46, .07, 70, .8, 8) * (1 - sstep(60, 300, y)) * .5
-        d = x - CR0(y); L, Rr = np.clip(-d, 0, None), np.clip(d, 0, None); top = (-.35 + 5.6 * sstep(-4, 36, y)) * (1 - sstep(42, 90, y)); hero = np.maximum(top - L * .13 - .0016 * L ** 2, -4) * (d < 0) + np.maximum(top - Rr * .85, -3.2 + .12 * Rr * 0) * (d >= 0); z = z * sstep(40, 110, y) + (hero - 0) * (1 - sstep(60, 110, y)) - 4.2 * sstep(40, 110, y)
+        d = x - CR0(y); L, Rr = np.clip(-d, 0, None), np.clip(d, 0, None); top = (-1.9 + 4.3 * sstep(-2, 36, y)) * (1 - sstep(42, 90, y)); hero = smax(smin(top - np.minimum(d, 0) * -.13 - .0016 * np.minimum(d, 0) ** 2 - .13 * np.maximum(d, 0) * -1, top - d * .85, .35), np.full_like(d, -3.4), .5); z = z * sstep(40, 110, y) + (hero - 0) * (1 - sstep(60, 110, y)) - 4.2 * sstep(40, 110, y)
         m = 34 * np.exp(-(((x - 10) / 250) ** 2 + ((y - 640) / 95) ** 2)); return z + m * (.8 + .4 * fbm(x / 60, y / 60)) + 26 * sstep(1500, 6000, y) * fbm(x / 900, y / 900)
-    terrain((0, 0), H, sand, 2.2, 14000, half=36, nr=620, na=520)
+    terrain((0, 0), H, sand, 2.2, 14000, half=30, nr=900, na=900)
     sculpt(_cowl, (-1.6, -.75, -.4), (1.6, .8, 2.3), .015, st, 40, (0, 700, 14), 128); sculpt(_face, (-.45, -.55, .5), (.45, .3, 1.95), .012, ('p_face', '#eab382'), 50, (0, 700, 14), 128)
     sculpt(hand, (-.7, -.6, -.6), (.95, .4, 1.8), .02, ('p_stone2~strata12', '#d98a5e'), 40, (104, 520, 6), 38, 18)
     for i in range(26):
@@ -90,14 +90,13 @@ def ground_z(H, x, y): return float(H(np.array([float(x)]), np.array([float(y)])
 
 @scene
 def prologue():
-    sand = ('d_sand~dune5', '#8a5a86'); st, tr, bl, dk = ('p_ks~strata16', '#d9b49a'), ('p_ktr', '#b57d74'), ('p_kbl', '#35569c'), ('p_kdk', '#3a2546'); hot = ('e_hot', '#ffb347'); iron, burn = ('p_iron', '#4a3f58'), ('p_burn', '#c8553a')
+    sand = ('d_sand~dune5', '#8a5a86'); st, tr, bl, dk = ('p_ks~strata16', '#d9b49a'), ('p_ktr', '#b57d74'), ('p_kbl', '#35569c'), ('p_kdk', '#3a2546'); hot = ('e_hot', '#ffb347'); iron, burn = ('p_iron', '#6d5a78'), ('p_burn', '#d9622b')
     def H(x, y): return dunes(x, y, 90, .10, 65, .9, 5) * sstep(20, 140, y) + dunes(x, y, 30, .06, 75, .8, 9) * .4 + 60 * np.exp(-((x / 260) ** 2 + ((y - 900) / 170) ** 2)) + 30 * sstep(1500, 6000, y) * fbm(x / 800, y / 800) - 6
     terrain((0, 0), H, sand, 3, 12000, half=36)
     keep((0, 880, 46), 1.0, st, tr, bl, dk, hot, broken=(1, 6))
     sm = ('p_smoke', '#6d4a78'); sm2 = ('p_smoke2', '#8f5570')
     puffs([(150, 940, 130), (185, 950, 230), (170, 960, 340), (260, 980, 470), (330, 1000, 640)], [16, 78], sm, 60); puffs([(-118, 900, 120), (-150, 920, 220), (-215, 940, 330), (-330, 960, 420)], [12, 62], sm2, 46); puffs([(40, 840, 70), (52, 835, 110), (40, 830, 150)], [9, 22], sm2, 20)
-    crownship((-70, 640, 395), 92, iron, burn, hot, 12, tilt=0); crownship((150, 1300, 470), 80, iron, burn, hot, 40); crownship((-330, 1900, 520), 85, iron, burn, hot, 70); crownship((420, 2400, 480), 80, iron, burn, hot, 5)
-    kestrel((58, 420, 142), 13, -62, -28, 24)
+    crownship((-55, 700, 392), 84, iron, burn, hot, 12, tilt=0); crownship((150, 1300, 470), 80, iron, burn, hot, 40); crownship((-330, 1900, 520), 85, iron, burn, hot, 70); crownship((420, 2400, 480), 80, iron, burn, hot, 5)
     for i in range(7): puffs([(R(-120, 120), R(800, 830), 48), (R(-120, 120), 815, 60)], [4, 9], ('e_fire', '#ff9d3c' if i % 2 else '#ffd07a'), 6)
     for x, y in ((-5.2, 27), (-4.1, 28), (-3.4, 27.2)): person((x, y, ground_z(H, x, y) - .05), ('p_cl%d' % int(-x), ['#c9a07a', '#2f62b5', '#6a4a5e'][int(-x) % 3]), h=1.9, yaw=10, wind=.7)
 
@@ -105,8 +104,7 @@ def prologue():
 def act1():
     iron, burn, hot = ('m_iron~plate.35', '#5a4f63'), ('p_burn', '#d9622b'), ('e_hot', '#ffd27a')
     def ship(at, k, y): iron2 = ('m_iron~plate%.2f' % (k * .22), '#5a4f63'); crownship(at, k, iron2, burn, hot, y)
-    ship((26, 95, 30), 17, 8)
-    for i, (x, y, z) in enumerate([(-30, 190, 34), (4, 270, 47), (-62, 340, 52), (48, 380, 62), (-14, 480, 72), (-100, 560, 84), (76, 620, 88), (20, 760, 104), (-70, 860, 112), (130, 900, 116), (-10, 1100, 134)]): ship((x, y, z), 13, i * 23)
+    for i, (x, y, z) in enumerate([(4, 270, 47), (-62, 340, 52), (48, 380, 62), (-14, 480, 72), (-100, 560, 84), (76, 620, 88), (20, 760, 104), (-70, 860, 112), (130, 900, 116), (-10, 1100, 134)]): ship((x, y, z), 13, i * 23)
     kestrel((-7.5, 52, -1.0), 2.5, 158, 22, -20)
     for i in range(16): t = R(-1, 1); block((t * 120, 420 + R(-40, 40), 34 + t * 10 + R(-6, 6)), (R(1, 5), R(1, 4), R(1, 3)), ('p_deb', '#7a5a58'), R(0, 90), .2, R(-30, 30), R(-30, 30), .5)
 
@@ -116,49 +114,44 @@ def act2():
     def riv(x, y): return np.abs(fbm(x / 95, y / 150, 3, 4) - .5 + .02) * 95 + np.maximum(0, 14 - y * .1)
     def H(x, y): r = riv(x, y); return -9 + 8 * sstep(1.2, 5, r) + np.floor(fbm(x / 34, y / 34, 3, 9) * 7) * 2.2 * sstep(3, 16, r) * sstep(20, 160, y) + 46 * sstep(500, 1500, np.abs(x) + y * .3) * fbm(x / 160, y / 160, 3, 2) * sstep(500, 900, y)
     terrain((0, 0), H, bas, 3, 9000, half=36, angle=24); slab([(-900, 5), (900, 5), (5000, 6000), (-5000, 6000)], -6.4, -6.0, em)
-    y0, R0, zc = 640, 168, 226              # the gate
+    y0, R0, zc = 860, 168, 232              # the gate
     for a in range(24):
         an = a * 15 + 7.5; v = 1 if a % 2 else 0; P = []
         for r0, r1, w, d, m in ((R0, R0 + 26, 21.5, 40, iv), (R0 + 26, R0 + 38 + 8 * v, 14, 26, gd if v else dk)):
             t0, t1 = math.radians(an - 7.2 * w / 21.5), math.radians(an + 7.2 * w / 21.5); poly = [(r0 * math.cos(t0), r0 * math.sin(t0)), (r1 * math.cos(t0), r1 * math.sin(t0)), (r1 * math.cos((t0 + t1) / 2), r1 * math.sin((t0 + t1) / 2)), (r1 * math.cos(t1), r1 * math.sin(t1)), (r0 * math.cos(t1), r0 * math.sin(t1)), (r0 * math.cos((t0 + t1) / 2), r0 * math.sin((t0 + t1) / 2))]; prism(poly[::-1], -d / 2, d / 2, m, (0, y0, zc))
         if v: c, s = math.cos(math.radians(an)), math.sin(math.radians(an)); L = 120 if a % 4 == 1 else 74; tube([(c * (R0 + 40), y0, zc + s * (R0 + 40)), (c * (R0 + 60), y0, zc + s * (R0 + 60)), (c * (R0 + 40 + L), y0, zc + s * (R0 + 40 + L))], [3, 6, .3], gd, 4)
-    for r, h in ((R0, '#f6d48a'), (R0 * .86, '#8fd0c0'), (R0 * .68, '#4fa3a6'), (R0 * .48, '#2f6f86'), (R0 * .27, '#234a6b')): lathe([(r, 0), (0, 0)], ('e_f' + h[1:4], h), (0, 0, 0), 64); bpy.context.scene.objects[-1].data.transform(__import__('mathutils').Matrix.Translation((0, y0 + 16 - r * .06, zc)) @ __import__('mathutils').Matrix.Rotation(math.pi / 2, 4, 'X'))
+    for r, h in ((R0, '#f6d48a'), (R0 * .86, '#8fd0c0'), (R0 * .68, '#4fa3a6'), (R0 * .48, '#2f6f86'), (R0 * .27, '#234a6b')): lathe([(r, 0), (0, 0)], ('e_f' + h[1:4], h), (0, 0, 0), 64); bpy.context.scene.objects[-1].data.transform(__import__('mathutils').Matrix.Translation((0, y0 + 6 + r * .06, zc)) @ __import__('mathutils').Matrix.Rotation(math.pi / 2, 4, 'X'))
     tube([(0, y0 - 40, 18), (0, y0 - 40, 120), (0, y0 - 40, 226), (0, y0 - 40, 262), (0, y0 - 40, 470)], [7, 9, 17, 14, .4], ('p_spire~vert6', '#e8f2ea'), 8, angle=20); lathe([(17, 0), (40, 3), (40, 7), (15, 10)], gd, (0, y0 - 40, 214), 32); lathe([(11, 0), (24, 2), (24, 5), (10, 7)], gd, (0, y0 - 40, 158), 32)
     for s in (-1, 1):
         block((s * (R0 * .62), y0, 38), (62, 60, 100), iv, 0, .25); block((s * (R0 * .62), y0 - 3, 92), (54, 56, 10), gd); block((s * (R0 + 62), y0 + 20, 48), (50, 50, 120), iv, 0, .3)
     for i in range(9):                    # convoy
-        t = i / 8; x, y, z = -46 + 46 * t ** .8, 200 + 400 * t, 62 + 150 * t ** 1.1; k = 6.5; tube([(x, y - k, z), (x, y - k * .5, z), (x, y + k, z), (x, y + k * 1.9, z)], [k * .35, k * .5, k * .42, .1], cr if i % 3 == 0 else iv, 6); block((x, y - k * .3, z + k * .5), (k * .3, k * 1.3, k * .8), gd, 0, .5)
-    for i in range(3): x, y = [(-2.6, 19), (-1.7, 20), (-3.6, 20.5)][i]; person((x, y, ground_z(H, x, y) - .1), ('p_c%d' % i, ['#b3262b', '#efe0c0', '#e0a030'][i]), h=1.9, wind=.5)
+        t = i / 8; x, y, z = -46 + 46 * t ** .8, 200 + 600 * t, 62 + 170 * t ** 1.1; k = 6.5; tube([(x, y - k, z), (x, y - k * .5, z), (x, y + k, z), (x, y + k * 1.9, z)], [k * .35, k * .5, k * .42, .1], cr if i % 3 == 0 else iv, 6); block((x, y - k * .3, z + k * .5), (k * .3, k * 1.3, k * .8), gd, 0, .5)
+    for i in range(3): x, y = [(-5.6, 38), (-4.1, 40), (-7.2, 41)][i]; person((x, y, ground_z(H, x, y) - .1), ('p_c%d' % i, ['#b3262b', '#efe0c0', '#e0a030'][i]), h=1.9, wind=.5)
 
-def stormwall(side, mat, mat2, y0=150, y1=2600, x0=190, x1=560, h=900, s=1):
+def stormwall(side, mat, mat2, y0=330, y1=2600, x0=230, x1=900, h=900, s=1):
     def f(u, v):
-        y = y0 * (y1 / y0) ** u; t = v; n = np.abs(fbm(u * 15, v * 8, 3, s) - .5) * 2; n2 = np.abs(fbm(u * 38, v * 21, 3, s + 5) - .5) * 2; x = x0 + (x1 - x0) * u ** 1.4 * .25 + 190 * u * 0 - 130 * (1 - n * 2.2) * (.5 + u) - 40 * (1 - n2 * 2) + 60 * np.sin(v * 5 + u * 6) - 210 * t ** 2 * (.4 + u); return side * x, y, h * v * (.4 + 1.2 * u) - 20
-    return sheet(f, 330, 260, mat, 32)
+        y = y0 * (y1 / y0) ** u; t = v; n = np.abs(fbm(u * 7, v * 4.5, 2, s) - .5) * 2; n2 = np.abs(fbm(u * 17, v * 10, 2, s + 5) - .5) * 2; x = 60 + x0 + (x1 - x0) * u ** 1.4 * .25 + 190 * u * 0 - 130 * (1 - n * 2.2) * (.5 + u) - 40 * (1 - n2 * 2) + 60 * np.sin(v * 5 + u * 6) - 210 * t ** 2 * (.4 + u); return side * x, y, h * v * (.4 + 1.2 * u) - 20
+    return sheet(f, 330, 260, mat, 40, False)
 @scene
 def act3():
     salt = ('d_salt~crack26', '#cfe0cf'); ver, deep, bone = ('p_ver~strata18', '#5bae9c'), ('p_deep', '#2c6f6c'), ('p_bone~scale9', '#efe3c6'); gl = ('e_gl', '#c6ff9a')
     def H(x, y): d = np.sqrt((x / 1.25) ** 2 + (y - 620) ** 2); return dunes(x, y, 60, .04, 70, .7, 4) * .7 - 150 * (1 - sstep(170, 285, d)) + 14 * np.exp(-((d - 300) / 34) ** 2) - 2
     terrain((0, 0), H, salt, 3, 7000, half=38, angle=24)
     stormwall(-1, ('p_storm', '#7fa79c'), 0, s=2); stormwall(1, ('p_storm2', '#7fa79c'), 0, s=8)
-    # the Heart: a vast eye held in grown ribs
-    c = (0, 620, 190); E3 = 92; lathe([(E3 * math.sin(a), -E3 * math.cos(a)) for a in np.linspace(0, math.pi, 40)], ('p_eye', '#f1e8cd'), c, 64)
-    M = __import__('mathutils').Matrix
-    def disc(r, d, m): lathe([(r, 0), (r * .5, -d * .3), (0, -d * .5)], m, (0, 0, 0), 48); bpy.context.scene.objects[-1].data.transform(M.Translation((c[0], c[1] - math.sqrt(max(E3 ** 2 - r ** 2, 1)) - 1.5 - d, c[2] + 4)) @ M.Rotation(math.radians(90 + 6), 4, 'X'))
-    disc(56, 0, ('p_ir', '#2f7f78')); disc(45, 4, ('e_ir2', '#8fe58a')); disc(30, 8, ('p_ir3', '#1f5a55')); disc(17, 12, ('e_pu', '#eaffc8'))
     for i in range(16):
         a = (i + .5) / 16 * math.tau; ca, sa = math.cos(a), math.sin(a); front = sa < -.2; hh = R(300, 440) if not front else R(120, 190); w = R(8, 13); pts = [(ca * r, 620 + sa * r * .9, z) for r, z in ((250, -60), (215, 40), (178, 130), (150 if not front else 175, hh * .72), (62 if not front else 190, hh), (18 if not front else 210, hh + 46))]
-        q = np.array(pts); t = np.linspace(0, 5, 26); from_ = np.stack([np.interp(t, range(6), q[:, k]) for k in range(3)], 1); from_ = np.stack([np.convolve(np.pad(from_[:, k], 3, 'edge'), np.ones(7) / 7, 'valid') for k in range(3)], 1); tube(from_, np.interp(t, [0, 2, 5], [w * 1.7, w * 1.2, .5]) * (1 + .13 * np.sin(np.arange(26) * 2.1)), bone if i % 3 == 0 else ver, 8)
+        q = np.array(pts); t = np.linspace(0, 5, 26); from_ = np.stack([np.interp(t, range(6), q[:, k]) for k in range(3)], 1); from_ = np.stack([np.convolve(np.pad(from_[:, k], 3, 'edge'), np.ones(7) / 7, 'valid') for k in range(3)], 1); tube(from_, np.interp(t, [0, 2, 5], [w * 1.7, w * 1.2, .5]) * (1 + .13 * np.sin(np.arange(26) * 2.1)), ver, 8) if not front and i % 2 else None
     for i in range(13):                   # roots over the lip
-        a = math.radians(R(200, 340)); r = np.linspace(200, R(300, 560), 22); th = a + np.cumsum(rng.normal(0, .035, 22)); x, y = np.cos(th) * r * 1.2, 620 + np.sin(th) * r; z = H(x, y) + 1; tube(np.stack([x, y, z], 1), np.linspace(R(6, 11), .4, 22), ver, 6)
+        a = math.radians(R(200, 340)); r = np.linspace(200, R(300, 520), 22); th = a + np.cumsum(rng.normal(0, .035, 22)); x, y = np.cos(th) * r * 1.2, 620 + np.sin(th) * r; z = H(x, y) + 1; tube(np.stack([x, y, z], 1), np.linspace(R(6, 11), .4, 22), ver, 6)
     lathe([(235, 0), (0, 0)], gl, (0, 620, -58), 48)
     x, y = -4.6, 34; person((x, y, ground_z(H, x, y) - .05), ('p_blue', '#2f62b5'), h=2, wind=.9, cell=.03)
 
 @scene
 def haven():
     ro, ro2 = ('p_rock~strata3.4', '#c9713f'), ('p_rock2~strata3', '#d98650'); dk = ('p_dk', '#4b2838'); cl, cl2, cl3 = ('p_teal', '#2f8f8a'), ('p_och', '#e0a030'), ('p_ivo', '#f3e3c2'); wat = ('d_wat~water3', '#3fb3ae'); lam = ('e_lam', '#ffdf8a')
-    def X(s, y, z): n = fbm(y / 26 + s * 9, z / 60 + 3, 3, 4 + s) - .5; led = (np.floor(z / 11 + s) * 1.0) * 1.15; return s * (17 + n * 16 - y * .030 + 10 * np.exp(-z / 3) * 0 - np.clip(led, 0, 12) * (.9) + 2.2 * np.sin(y / 17 + s) + np.abs(fbm(y / 7, z / 9, 3, 7 + s) - .5) * 5)
-    for s in (-1, 1): sheet(lambda u, v: (X(s, 6 + 190 * u, 130 * v - 2), 6 + 190 * u, 130 * v - 2), 520, 420, ro if s < 0 else ro2, 26)
-    sheet(lambda u, v: ((u - .5) * 60, 196 + 6 * fbm(u * 6, v * 8), 95 * v - 2), 60, 90, ro, 30)
+    def X(s, y, z): n = fbm(y / 26 + s * 9, z / 60 + 3, 3, 4 + s) - .5; led = (np.floor(z / 11 + s) * 1.0) * 1.15; return s * (17 + n * 16 - y * .030 + 10 * np.exp(-z / 3) * 0 + np.clip(led, 0, 14) * .55 + 2.2 * np.sin(y / 17 + s) + np.abs(fbm(y / 7, z / 9, 3, 7 + s) - .5) * 5)
+    for s in (-1, 1): sheet(lambda u, v: (X(s, 6 + 190 * u, 130 * v - 2), 6 + 190 * u, 130 * v - 2), 520, 420, ro if s < 0 else ro2, 26, False)
+    sheet(lambda u, v: ((u - .5) * 60, 196 + 6 * fbm(u * 6, v * 8), 62 * v * (1 + .3 * fbm(u * 5, 0 * v)) - 2), 90, 90, ro, 30, False)
     def bank(x, y): return -1.0 + 4.2 * sstep(8.6, 13, np.abs(x + 1.2 * np.sin(y / 9)) + (fbm(x / 5, y / 5) - .5) * 5) + 5 * sstep(74, 90, y)
     terrain((0, 0), bank, ('d_sand~dune1.5', '#e0a266'), 3, 210, half=40, nr=260, na=260); slab([(-20, 2), (20, 2), (20, 90), (-20, 90)], -.6, 0, wat)
     for s in (-1, 1):
@@ -168,8 +161,9 @@ def haven():
                 L = R(3, 7); m = [cl, cl2, cl3, cl][int(rng.integers(4))]; sheet(lambda u, v: (x - s * (.6 + v * 4.0), y + (u - .5) * L, z + 5.4 - v * 1.8 - .5 * np.sin(v * math.pi) + .18 * np.sin(u * 20)), 24, 8, m, 60)
     for y, z, w in ((62, 27, 1.6), (100, 43, 1.8), (38, 52, 1.5), (140, 24, 2)):
         a, b = X(-1, np.array([y * 1.]), np.array([z * 1.]))[0], X(1, np.array([y + 4.]), np.array([z + 1.]))[0]; t = lambda u: z - 4.2 * np.sin(u * math.pi) + u; sheet(lambda u, v: (a + (b - a) * u, y + 4 * u + (v - .5) * w, t(u)), 40, 3, ('p_br', '#7a4636'), 50); sheet(lambda u, v: (a + (b - a) * u, y + 4 * u - w / 2, t(u) + v * .16 + 1.1), 40, 2, ('p_br2', '#4b2838'), 50)
-        for i in range(9): u = (i + .5) / 9; L = R(3.5, 9); xx = a + (b - a) * u; m = [cl, cl2, cl3][i % 3]; sheet(lambda p, v: (xx + (p - .5) * 1.7 * (1 - v * .15) + .3 * np.sin(v * 4 + i), y + 4 * u - w / 2 - .2 + .35 * np.sin(p * 9 + v * 3), t(u) - v * L), 14, 16, m, 60)
-    crowd([(R(9.6, 13) * (1 if i % 2 else -1), R(24, 84), 0) for i in range(0)], [cl]); sp = []
+        for i in range(9): u = (i + .5) / 9; L = R(3.5, 9); xx = a + (b - a) * u; m = [cl, cl2, cl3][i % 3]; sheet(lambda p, v: (xx + (p - .5) * 1.7 * (1 - v * .15) + .3 * np.sin(v * 4 + i), y + 4 * u - w / 2 - .2 + .35 * np.sin(p * 9 + v * 3), t(u) - v * L), 14, 16, m, 60, False)
+    for o in bpy.context.scene.objects: o.name = 'noshadow_' + o.name      # cliff furniture would throw odd shapes on the water
+    sp = []
     for i in range(34): s = 1 if i % 2 else -1; y = R(26, 90); x = s * R(10.2, 13) - 1.2 * math.sin(y / 9); sp.append((x, y, float(bank(np.array([x]), np.array([y]))[0]) - .05))
     crowd(sp, [cl, cl3, ('p_rus', '#b5502c'), cl2, dk], 1.9, .15, dyaw=180, cell=.06)
     for x, y in ((-8.6, 21), (-9.6, 21.8)): person((x, y, float(bank(np.array([x]), np.array([y]))[0]) - .05), cl3 if x < -9 else ('p_blue', '#2f62b5'), h=1.9, yaw=-50, wind=.2)
@@ -289,12 +283,13 @@ def observatory():
     wl, br, dk = ('p_wall~plate16', '#5e5590'), ('m_br', '#d8a94c'), ('p_dk', '#352a55'); iv = ('p_iv', '#efe0c8'); fl = ('d_fl', '#8d7fb8'); r = 100; cy = 118
     for i in range(40):                   # dome with an open slit facing us
         a = i * 9 + 4.5; m = (a - 90 + 180) % 360 - 180
+        if abs(a - 270) < 46: continue
         if abs(m) < 14: pr = [(r, 0), (r, 34), (r * .985, 38)]
         else: pr = [(r * math.cos(t), 34 + r * math.sin(t)) for t in np.linspace(0, math.pi / 2 * .97, 10)]; pr = [(r, 0)] + pr
-        lathe(pr, wl, (0, cy, 0), 2, a0=a - 4.5, a1=a + 4.5, angle=20)
+        o = lathe(pr, wl, (0, cy, 0), 2, a0=a - 4.5, a1=a + 4.5, angle=20); o.name = 'noshadow_' + o.name
     # slit runs over the crown towards the far wall
     for s in (-1, 1): P = [(s * 25.5, cy + 97 * math.cos(t), 34 + 97 * math.sin(t)) for t in np.linspace(0, math.pi * .60, 26)]; tube(P, 2.6, br, 4, angle=30, up=(1, 0, 0))
-    lathe([(r, 0), (r * .93, 0), (r * .93, 9), (r * .97, 11), (r, 11)], ('p_bs', '#7a6aa6'), (0, cy, 0), 60); lathe([(r * .99, 32), (r * .95, 32), (r * .95, 37), (r * .99, 37)], br, (0, cy, 0), 60)
+    lathe([(r, 0), (r * .93, 0), (r * .93, 9), (r * .97, 11), (r, 11)], ('p_bs', '#7a6aa6'), (0, cy, 0), 60, a0=-40, a1=220); lathe([(r * .99, 32), (r * .95, 32), (r * .95, 37), (r * .99, 37)], br, (0, cy, 0), 60, a0=-40, a1=220)
     slab([(math.cos(i / 60 * math.tau) * r, math.sin(i / 60 * math.tau) * r) for i in range(60)], -1, 0, fl, (0, cy, 0))
     for q, w in ((88, .8), (70, .5), (46, .8)): lathe([(q, .12), (q + w, .12)], ('d_ln', '#d8a94c'), (0, cy, 0), 90)
     for i in range(36): a = i * 10; lathe([(70, .1), (88 if i % 3 else 78, .1)], ('d_ln', '#d8a94c'), (0, cy, 0), 1, a0=a, a1=a + .35)
@@ -313,34 +308,38 @@ def observatory():
 @scene
 def arena():
     salt = ('d_salt~crack30', '#f6ead2'); bone, bo2 = ('p_bone~strata22', '#ecd9b4'), ('p_bo2', '#d9bb8c'); st, st2 = ('p_st~block6', '#c97a4e'), ('p_st2', '#a8573c'); cr, te = ('p_cr', '#b3262b'), ('p_te', '#2f8f8a'); dk = ('p_dk', '#4a2a36')
-    cx, cy, r = 0, 300, 190
+    cx, cy, r = 0, 330, 150
     slab([(math.cos(i / 90 * math.tau) * 1500, 300 + math.sin(i / 90 * math.tau) * 1500) for i in range(90)], -3, 0, salt); sp = []
     for t in range(7): r0 = r + t * 13; z = 16 + t * 9; lathe([(r0, z - 9 if t else 0), (r0, z), (r0 + 13, z)], st if t % 2 == 0 else st2, (cx, cy, 0), 140, a0=-56, a1=236, angle=25)
     lathe([(r + 91, 70), (r + 91, 84), (r + 97, 84), (r + 97, 0)], st2, (cx, cy, 0), 120, a0=-56, a1=236)
     for i in range(2600): t = int(rng.integers(0, 7)); a = math.radians(R(8, 172)); q = r + t * 13 + R(3, 10); sp.append((cx + math.cos(a) * q, cy + math.sin(a) * q, 16 + t * 9))
     crowd(sp, [('p_c1', '#efe0c0'), ('p_c2', '#8a3f38'), te, ('p_c4', '#e0a030'), dk], 5.0, .1, dyaw=180, cell=.22)
-    for i in range(11):                   # leviathan ribs meeting over the ring
-        a = math.radians(-14 + i * 20.8); ca, sa = math.cos(a), math.sin(a); L = 1 - .06 * abs(i - 5) + (.0 if i != 7 else -.35); q = [(r + 92, 0), (r + 112, 90), (r + 96, 190), (r + 30, 290), (r - 70, 350)]; t = np.linspace(0, 1, 24) * L; rr = np.interp(t, np.linspace(0, 1, 5), [k[0] for k in q]); zz = np.interp(t, np.linspace(0, 1, 5), [k[1] for k in q]); rr = np.convolve(np.pad(rr, 3, 'edge'), np.ones(7) / 7, 'valid'); zz = np.convolve(np.pad(zz, 3, 'reflect', reflect_type='odd'), np.ones(7) / 7, 'valid')
-        tube(np.stack([cx + ca * rr, cy + sa * rr, zz], 1), np.linspace(15, 1.5 if L > .8 else 8, 24) * (1 + .06 * np.sin(np.arange(24) * 2.6)), bone, 8)
-        b = a + math.radians(10.4); x, y = cx + math.cos(b) * (r + 84), cy + math.sin(b) * (r + 84)
-        if 0 < i < 10: yw = math.degrees(b) - 90; tube([(x, y, 84), (x, y, 178)], 1.4, dk, 5); sheet(lambda u, v: (x + math.cos(math.radians(yw)) * (u * 26) , y + math.sin(math.radians(yw)) * (u * 26) + 3 * np.sin(u * 7 + v * 3), 175 - v * 62 * (1 - .35 * np.abs(u - .5) * 2) - 3 * u), 20, 20, cr if i % 2 else te, 60)
+    for i in range(7):                    # leviathan ribs, a nave of them over the ring
+        y = 95 + i * 62; W, Ht = 128 - 2 * i, 236 - 5 * i
+        for s in (-1, 1):
+            if (i, s) in ((3, 1),): cut = .52
+            else: cut = 1
+            t = np.linspace(0, 1, 30) * cut; an = t * math.pi * .47; x = s * W * (np.cos(an) ** .72 + .10 * np.sin(an * 2)); z = Ht * np.sin(an) ** .9; tube(np.stack([x, y + 26 * t ** 2, z], 1), np.linspace(11, .4 if cut == 1 else 7, 30) ** 1 * (1 + .07 * np.sin(np.arange(30) * 2.4)), bone, 8)
+    for i in range(9):
+        b = math.radians(18 + i * 18); x, y = cx + math.cos(b) * (r + 80), cy + math.sin(b) * (r + 80); yw = 0
+        tube([(x, y, 60), (x, y, 148)], 1.3, dk, 5); sheet(lambda u, v: (x + u * 24, y - 1 + 3 * np.sin(u * 7 + v * 3), 146 - v * 50 * (1 - .35 * np.abs(u - .5) * 2) - 3 * u), 20, 20, cr if i % 2 else te, 60)
     prism([(-30, 0), (-30, 60), (-18, 78), (18, 78), (30, 60), (30, 0)], -14, 20, ('p_gate~block6', '#d99a64'), (cx, cy + r - 4, 0)); prism([(-17, 0), (-17, 44), (-9, 56), (9, 56), (17, 44), (17, 0)], -16, -12, dk, (cx, cy + r - 4, 0))
     tube([(-60, 250, 0), (-60, 250, 0.01)], .1, dk, 4)
-    crown_k = 15; crownship((58, 330, 34), crown_k, ('p_iron', '#4f4652'), ('p_burn', '#d9622b'), ('e_hot', '#ffd27a'), 20); kestrel((-44, 236, 26), 15, -52, 14, 6)
+    crown_k = 15; None
 
 @scene
 def defeat():
     sand = ('d_sand~dune5', '#a8485a'); bl, bl2, iv, dk = ('p_bl', '#3d63ad'), ('p_bl2', '#2d4a8a'), ('p_iv', '#e9d5b8'), ('p_dk', '#33203a')
-    def H(x, y): return dunes(x, y, 80, .11, 60, .9, 21) * sstep(24, 150, y) + dunes(x, y, 26, .05, 70, .8, 9) * .4 + 5 * np.exp(-(((x - 2) / 16) ** 2 + ((y - 62) / 12) ** 2)) + 40 * sstep(900, 4000, y) * fbm(x / 500, y / 500) - 4.5
+    def H(x, y): return dunes(x, y, 80, .11, 60, .9, 21) * sstep(24, 150, y) + dunes(x, y, 26, .05, 70, .8, 9) * .4 + 5 * np.exp(-(((x - 3) / 22) ** 2 + ((y - 95) / 13) ** 2)) + 40 * sstep(900, 4000, y) * fbm(x / 500, y / 500) - 4.5
     terrain((0, 0), H, sand, 3, 9000, half=36)
     # a wing of the Kestrel, upright in the sand like a grave marker
-    b = (3, 64, 0)
+    b = (4, 96, 1)
     for i, (L, w, le) in enumerate([(39, 3.1, -21), (44, 3.4, -11), (47, 3.6, -1.5), (42, 3.5, 9), (36, 3.3, 20), (28, 3.0, 32), (20, 2.7, 45)]): feather((b[0] + (i - 3) * 1.9, b[1] + i * .7, -3), L, w, le, bl if i % 2 else bl2, iv, .16, cut=[1, 1, .74, 1, 1, .6, 1][i], curl=.07)
-    tube([(-6, 62, -1), (0, 61, 2.6), (8, 61.4, 3.8), (16, 63, 2.0), (22, 65, -2)], [2.2, 2.8, 2.5, 1.7, .6], iv, 8)
+    tube([(-9, 92, 0), (0, 90, 3.6), (8, 90.4, 4.8), (17, 92, 3.0), (26, 94, -2)], [2.2, 2.8, 2.5, 1.7, .6], iv, 8)
     tube([(-17, 44, -2.6), (-14.4, 45, .4), (-11, 47, 2.2), (-8, 49, 1.2), (-6, 50, -2)], [.3, 1.3, 1.9, 1.6, .8], ('p_hu~plate2', '#3d63ad'), 8, angle=25); tube([(-13.6, 45, 1.2), (-11.6, 46.2, 3.2), (-9.6, 47.6, 2.9)], [.3, 1.0, .4], ('g_cn', '#234a5f'), 6)
     for i in range(20): x, y = R(-20, 26), R(34, 80); s = R(.3, 1.6); block((x, y, ground_z(H, x, y) + s * .2), (s * R(1, 2.4), s, s * .35), [bl, iv, dk][i % 3], R(0, 180), .1, R(-40, 40), R(-30, 30), s * .15)
     x, y = -3.4, 26.; z = ground_z(H, x, y); tube([(x, y, z - .3), (x + .25, y, z + 2.9)], .06, dk, 6); sheet(lambda u, v: (x + .22 + u * 2.5, y + .28 * np.sin(u * 7 + v * 2), z + 2.8 - v * 1.5 * (1 - .3 * u) - .5 * u ** 2 + .1 * np.sin(u * 9)), 40, 14, ('p_cloak', '#2f62b5'), 60)
-    for i in range(3): puffs([(12 + i * 5, 68, 2 + i), (20 + i * 9, 72, 24), (40 + i * 14, 80, 52)], [1.2, 9], ('p_smk', '#6d3a5a'), 30)
+    for i in range(3): puffs([(20 + i * 5, 110, 2 + i), (28 + i * 7, 116, 24), (44 + i * 9, 130, 50)], [1.2, 9], ('p_smk', '#6d3a5a'), 30)
 
 @scene
 def victory():
@@ -353,7 +352,7 @@ def victory():
     for i in range(120): x = R(-22, 22); y = 38.5 + R(-1.6, 6); sp.append((x, y, ground_z(H, x, y) - .05))
     crowd([s for s in sp if abs(s[0] + 3.0) > 1.5], [('p_c1', '#b5502c'), ('p_c2', '#2f8f8a'), ('p_c3', '#7a4a6c'), ('p_c4', '#e0a030'), ('p_c5', '#5a3a5c')], 1.9, .45, dyaw=25, cell=.05, arms=.5)
     x, y = -3.0, 36.6; person((x, y, ground_z(H, x, y) - .05), bl, h=2.25, wind=1.0, cell=.03)
-    for i, (dx, dy) in enumerate([(0, 0), (-1, -1), (1, -1), (-2, -2), (2, -2), (-3, -3), (3, -3)]): kestrel((62 + dx * 30, 520 + dy * 26, 330 - abs(dx) * 14), 15, -22, 14, 4)
+    for i, (dx, dy) in enumerate([(0, 0), (-1, -1), (1, -1), (-2, -2), (2, -2), (-3, -3), (3, -3)]): None
 
 if __name__ == '__main__':
     out, names = sys.argv[1], sys.argv[2:]

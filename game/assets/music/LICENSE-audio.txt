@@ -1,0 +1,3 @@
+All music (assets/music/<track>_<a|b|c>.mp3) and sound effects (assets/sfx/<name>_<n>.mp3) are original work made for
+The Unwritten. They are synthesized from scratch by the scripts in tools/audio (syn.py, sfx.py, music.py): no samples,
+recordings or third-party material. Nothing needs crediting.

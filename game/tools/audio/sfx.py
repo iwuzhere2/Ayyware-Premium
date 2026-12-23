@@ -321,6 +321,6 @@ if __name__ == '__main__':
             if not loop: x = x * fade(len(x), min(.02, len(x) / SR * .2)); k = min(20, len(x)); x[:k] *= np.linspace(0, 1, k)
             for _ in range(3): x = clip(x * db(lv - loud(x)))
             if loop: L = len(x) / SR; p = int(.12 * SR); x = np.concatenate([x[-p:], x, x[:p + 3000]])
-            write(f'{OUT}/{name}_{i + 1}.mp3', x, 48 if loop or kb == 64 and len(x) > SR * .9 else kb)
+            write(f'{OUT}/{name}_{i + 1}.mp3', x, 40 if loop else 48 if len(x) > SR * .9 else 56)
         J[name] = [n, ton] + ([round(L, 6)] if loop else [])
     J = {k: J[k] for k in R if k in J}; json.dump(J, open(mf, 'w'), separators=(',', ':')); print(len(J), 'sounds', sum(v[0] for v in J.values()), 'files')

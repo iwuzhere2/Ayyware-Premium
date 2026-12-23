@@ -197,7 +197,7 @@ def title():
     line(tr, 'a', ney, [(0, 5, 2), (2, 4, 1), (3, 1, 1), (4, 0, 4)], D + 12, 24, .5, .15, .8)
     for inst, o, g, kw in ((brass, 0, .55, dict(att=.25, rel=.6, bright=.6)), (choir, 12, .55, dict(att=.4, rel=.9))): line(tr, 'a', inst, [(0, 0, 3), (3, 7, 1), (4, 8, 2), (6, 4, 2), (8, 8, 2), (10, 7, 2), (12, 5, 2), (14, 4, 1), (15, 1, 1.2), (16, 10, 3), (19, 8, 1), (20, 7, 1), (21, 5, 1), (22, 4, 1), (23, 1, 1), (24, 0, 6)], D + o, 32, g, 0, .6, **kw)
     for b in range(32, 60, 4): tr.put('a', strings(D - 12 + {0: 0, 1: 5, 2: -2, 3: 0}[(b - 32) // 8], 4.6, 1.2, 1.2, 5, .5), b, .35, .1, .5)
-    tr.finish('title', dict(a=96), dict(a=(-18, 0)), order='a')
+    tr.finish('title', dict(a=80), dict(a=(-18, 0)), order='a')
 
 # ------------------------------------------------------------------ MAP: 84 bpm, thinking music. b = drums, for danger and the hunter
 def map_():

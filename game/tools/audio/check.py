@@ -21,3 +21,8 @@ elif sys.argv[1] == 'spec':
     for i, f in enumerate(fs):
         x = read(f)[0]; q = ax[i // c][i % c]; q.specgram(x + 1e-9, NFFT=2048 if c == 1 else 512, noverlap=1024 if c == 1 else 384, Fs=SR, vmin=-130, vmax=-40); q.set_yscale('symlog', linthresh=500); q.set_ylim(30, 16000); q.set_title(os.path.basename(f), fontsize=8)
     plt.tight_layout(); plt.savefig(sys.argv[2], dpi=60)
+elif sys.argv[1] == 'sfx':
+    J = json.load(open(A + '/sfx/sfx.json')); print('name dur loud50ms peak onset(ms) tail | bands', BANDS)
+    for n, m in J.items():
+        for i in range(m[0] if '-v' in sys.argv else 1):
+            x = read(f'{A}/sfx/{n}_{i + 1}.mp3')[0]; a = np.abs(x); on = np.argmax(a > a.max() * .1) / SR * 1000; print(f'{n:22}{len(x) / SR:5.2f}{loud(x):7.1f}{20 * np.log10(a.max()):6.1f}{on:6.0f}{20 * np.log10(a[-300:].max() / a.max() + 1e-6):6.0f} | {bands(x)}')

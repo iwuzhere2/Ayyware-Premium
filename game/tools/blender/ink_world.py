@@ -94,17 +94,15 @@ def arch():
     tube(c, r, ['rock', 'rock2', 'rock', 'rock3', 'rock', 'rock2', 'rock', 'rock2', 'rock3', 'rock', 'rock2', 'rock'], 9)
     for s in (1, -1): cliff(outline(14, 5.4, .14), [(-2, -2), (0, 1.6), (.3, 3.4), (1.6, 3.6), (1.9, 5), (3.2, 5.2)], ['rock2', 'rock', 'rock2', 'rock3', 'rock2'], xf((11.5 * s, .5, 0)), .4)
 # ---------------------------------------------------------------- desert folk
-def tent(x, y, r, mat, mat2, n=6, h=3, rz=0):
-    T = xf((x, y, 0), rz); rs = [[], [], []]
-    for i in range(n * 2):
-        a = pi * i / n; k = 1 if i % 2 == 0 else .62; rs[0].append((r * k * cos(a), r * k * sin(a), .15 if i % 2 == 0 else .75)); rs[1].append((r * k * .45 * cos(a), r * k * .45 * sin(a), h * .46)); rs[2].append((.18 * cos(a), .18 * sin(a), h))
-    for k in range(2):
-        a, b = rs[k], rs[k + 1]; m = n * 2
-        for i in range(m): add([a[i], a[(i + 1) % m], b[(i + 1) % m], b[i]], [[0, 1, 2, 3]], mat if (i // 2) % 2 else mat2, T)
-    tube([(0, 0, h - .4), (0, 0, h + 1.5)], .13, 'dark', 5, T)
-    for i in range(n): a = 2 * pi * i / n; tube([(r * .98 * cos(a), r * .98 * sin(a), .2), (r * 1.3 * cos(a), r * 1.3 * sin(a), -.1)], .07, 'dark', 4, T)
+def tent(x, y, w, l, h, a, b, rz=0):
+    """Long goat-hair tent: a striped ridge roof that sags between its poles, open awning on one side, guy ropes."""
+    T = xf((x, y, 0), rz); n = 6; row = []
+    for i in range(n + 1): t = -l / 2 + l * i / n; k = h * (1 - .20 * (i % 2)); d = .92 + .08 * (i % 2 == 0); row.append([(-w * .5 * d, t, .25), (-w * .30 * d, t, h * .52), (0, t, k), (w * .34 * d, t, h * .60), (w * .72 * d, t, h * .42)])
+    for i in range(n): add(row[i] + row[i + 1], [[j, j + 1, 6 + j, 5 + j] for j in range(4)], a if i % 2 else b, T)
+    for i in (0, n): add(row[i][:4] + [(w * .34, row[i][0][1], 0), (-w * .5, row[i][0][1], 0)], [[0, 1, 2, 3, 4, 5]], 'dark', T)
+    for i in range(0, n + 1, 2): t = row[i][0][1]; tube([(w * .72, t, h * .42), (w * 1.05, t, 0)], .07, 'dark', 4, T); tube([(-w * .5, t, .3), (-w * .75, t, 0)], .07, 'dark', 4, T); tube([(w * .70, t, 0), (w * .70, t, h * .46)], .1, 'dark', 4, T)
 def camp():
-    tent(0, 0, 5, 'cloth', 'pale', 7, 4); tent(7.5, 4, 3.1, 'rust', 'pale', 6, 2.8, .4); tent(6.6, -4.6, 3.3, 'cloth', 'cloth2', 6, 2.8, .2); tent(-7, 4.4, 2.8, 'pale', 'rust', 5, 2.6)
+    tent(0, 0, 6.4, 12, 3.2, 'cloth', 'pale', .25); tent(8.6, 4.4, 4.6, 7.6, 2.5, 'rust', 'pale', -.35); tent(8.4, -5.6, 4.2, 6.4, 2.3, 'pale', 'cloth', .9)
     T = xf((-7, -5, .5), .5)  # sand sledge with a furled sail
     prism([(-1.1, -3), (1.1, -3), (1.3, 1), (0, 4), (-1.3, 1)], 0, .8, 'rust', T, 'pale'); box(0, -1.4, .8, 1.5, 1.8, .9, 'dark', T=T); tube([(0, .4, .6), (0, .4, 5)], .13, 'dark', 5, T); add([(0, .5, 4.8), (0, .5, 1.4), (3.2, -2.4, 1.6)], [[0, 1, 2]], 'cloth', T)
     for s in (1, -1): tube([(1.7 * s, -3.4, 0), (1.7 * s, 2.4, 0), (1.5 * s, 3.6, .5)], .2, 'dark', 5, T)
@@ -134,7 +132,7 @@ def shard():
         p = outline(5, r, .12); rings([[(x + a, y + b, -1) for a, b in p], [(x + tx * .62 + a * .92, y + ty * .62 + b * .92, h * .66) for a, b in p], [(x + tx + a * .1, y + ty + b * .1, h) for a, b in p]], ['rock3', 'rock', 'rock2'])
 def vent():
     p = outline(20, 9, .10); cliff(p, [(-1.5, -2), (1, 1.4), (1.8, 1.6), (3.1, 3.8), (3.8, 4), (5.1, 7), (5.7, 7.2)], ['rock', 'rock2', 'rock3', 'rock2', 'rock', 'rock2'], jag=.45)
-    q = outline(14, 3.2, .1); rings([[(a, b, 7.45) for a, b in q], [(a * .72, b * .72, 6.7) for a, b in q]], ['rock3', 'rock3']); add([(a * .7, b * .7, 6.75) for a, b in q], [list(range(14))], 'e:hot')
+    q = outline(14, 3.5, .1); rings([[(a * k, b * k, z) for a, b in q] for k, z in ((1.12, 7.0), (1, 8.3), (.86, 8.3), (.74, 7.5))], ['rock3', 'rock2', 'rock3'], cap=False); add([(a * .8, b * .8, 7.6) for a, b in q], [list(range(14))], 'e:hot')
     for k in range(3): a = 1.2 + k * 2.1; w = .55; q = [(3 + i * 1.3, .5 * sin(i * 1.7 + k)) for i in range(5)]; z = [7.3, 5.9, 3.7, 1.9, .3]; add([(x, y - w * (1 - i * .12), z[i] + .25) for i, (x, y) in enumerate(q)] + [(x, y + w * (1 - i * .12), z[i] + .25) for i, (x, y) in enumerate(q)], [[i, i + 1, 6 + i, 5 + i] for i in range(4)], 'e:hot', xf(rz=a))
 def foundry():
     lathe([(8, -2), (7.8, 1.2), (7, 1.4)], ['iron', 'iron2'], 8, a0=pi / 8); lathe([(4.6, 1.2), (4.6, 5), (3.9, 5.8), (3.0, 5.8), (2.8, 5.1)], ['rust', 'iron2', 'iron2', 'iron'], 14); add(circ(2.85, 5.2, 14), [list(range(14))], 'e:hot')

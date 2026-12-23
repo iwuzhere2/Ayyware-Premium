@@ -99,18 +99,18 @@ def bodycol(P, grow=.004):
     return v + unit(N) * grow, F
 def noise1(x, seed=0, f=1.):
     r = np.random.default_rng(seed); a = r.random(4) * 6.28; b = r.uniform(.6, 1.6, 4); return sum(np.sin(x * f * b[i] * (i + 1) + a[i]) / (i + 1) for i in range(4)) / 2
-def hood(P, col, front=-.095, arch=.118, side=.52, depth=.62, top=.012, name='hood', n=64, m=44, flare=.10, frames=40, seed=0, fold=.010, pin=.8, extra=(), bend=.5, solid=.004, sub_=1, sim=True, split=0., tilt=0., thick=.007, **k):
+def hood(P, col, front=-.095, arch=.118, side=.52, depth=.62, top=.012, name='hood', n=64, m=44, flare=.16, frames=45, seed=0, fold=.010, pin=.8, extra=(), bend=.5, solid=.004, sub_=1, sim=True, split=0., tilt=0., thick=.007, **k):
     """cloth over the head: front edge over the brow, sides fall past the cheeks to chest and shoulders. side/depth = cloth length from the crown"""
     zt = .872 + top; S = np.linspace(-1, 1, n); T = np.linspace(0, 1, m); v = []
     for i, s_ in enumerate(S):
-        a = abs(s_) * side; th = min(a / arch, np.pi / 2 * 1.05); x = arch * np.sin(th); dz = -arch * 1.15 * (1 - np.cos(th)); r = max(0, a - arch * np.pi / 2); x += min(r, .10) * .10 + max(0, r - .10) * flare * 4; dz -= min(r, .10) + max(0, r - .10) * .75
+        a = abs(s_) * side; th = min(a / arch, np.pi / 2 * 1.05); x = arch * np.sin(th); dz = -arch * 1.15 * (1 - np.cos(th)); r = max(0, a - arch * np.pi / 2); x += r * flare; dz -= min(r, .10) + max(0, r - .10) * .75
         for t in T:
             d = t * depth; b = .27; y = front + min(d, b) * (1 - .25 * min(1, r / .1)); e = max(0, d - b); z = zt + dz - .10 * (min(d, b) / b) ** 2.5 - e * .95 * (1 - .9 * min(1, r / .12)); y += e * .45 + .008 * noise1(a * 40, seed + 1) * t; y -= split * min(1, r / .15) * (1 - t)
             f = fold * noise1(d * 38 + a * 6, seed) * min(1, a / .1); v.append((np.sign(s_) * (x + f + .004 * noise1(d * 90, seed + 3) * min(1, a / .1)), y, z + tilt * (y - front)))
     v = P.hn(np.array(v)); F = grid_faces(n, m); uv = np.array([(s_, t, 0) for s_ in S for t in T]); pins = np.zeros((n, m)); c = n // 2; pins[c - 7:c + 7, 0:2] = pin; pins[c - 5:c + 5, 0:8] = pin * .6
     if sim: v = drape(name, v, F, [bodycol(P)] + list(extra), frames, pins.ravel(), bend=bend, thick=thick)
     return mesh(name, v, F, col, k.pop('kind', 'cloth'), ref=uv, sub=sub_, solid=solid, **k)
-def cowl(P, col, r=.115, h=.26, z=.60, name='cowl', n=80, m=26, frames=45, seed=0, cy=.005, flare=.35, bone='spine01', extra=(), bend=.4, solid=.005, front=.0, **k):
+def cowl(P, col, r=.150, h=.17, z=.60, name='cowl', n=80, m=20, frames=60, seed=0, cy=.005, flare=.35, bone='spine01', extra=(), bend=.4, solid=.005, front=.0, **k):
     """loose cloth ring dropped round the neck: crumples into natural folds on the shoulders"""
     v = []
     for i in range(n):
