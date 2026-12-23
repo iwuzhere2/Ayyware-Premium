@@ -42,7 +42,7 @@ function buildWaves(cfg) {
   if (kind === 'elite') waves.push({ beat: 'build', type: pick(['wheel', 'crossfire', 'hammer']), q: act > 1 ? 1 : 0, f }, { turn: pickTurn(cfg), f }, { elite: true, f });
   return stageWaves(cfg, waves);
 }
-const ACT_HP = [1.4, 17, 200];
+const ACT_HP = [1.4, 17, 270];
 function scaleHp(base) {
   const b = C.battle; return base * ACT_HP[b.act - 1] * (1 + 0.13 * b.row) * FACTION[b.faction].hpMul * diff().hp * threat() * powerScale();
 }
