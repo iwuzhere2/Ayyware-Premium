@@ -257,7 +257,7 @@ const UI = {
   },
   reset(p, kind, place, scene) {
     const run = Game.run, h2 = p.querySelector('h2'), title = h2 ? h2.textContent : '', sub = p.querySelector('.sub'), subH = sub ? sub.innerHTML : '', cards = p.querySelector('.cards'), row = p.querySelector('.row:not(.muted)'), purse = p.querySelector('.row.muted'), list = p.querySelector('.list');
-    if (cards) { cards.className = 'opts'; for (const c of cards.querySelectorAll('.card')) { c.className = 'opt'; c.dataset.ink = 'slip'; const cc = c.style.getPropertyValue('--c').trim(); if (cc) c.style.setProperty('--c', gou(cc, 0.52, 0.66)); c.style.opacity = ''; const n = c.querySelector('.nm'); if (n) n.outerHTML = `<h3>${n.innerHTML}</h3>`; } }
+    if (cards) { cards.className = 'opts cards'; for (const c of cards.querySelectorAll('.card')) { c.className = 'opt card'; c.dataset.ink = 'slip'; const cc = c.style.getPropertyValue('--c').trim(); if (cc) c.style.setProperty('--c', gou(cc, 0.52, 0.66)); c.style.opacity = ''; const n = c.querySelector('.nm'); if (n) n.outerHTML = `<h3>${n.innerHTML}</h3>`; } }
     if (purse) { purse.className = 'purse'; purse.innerHTML = this.purseHTML(); }
     const el = (h) => { const t = document.createElement('div'); t.innerHTML = h; return t.firstElementChild; }, out = [];
     if (kind === 'book') { p.innerHTML = ''; const bk = el(`<div class="bk"><h2 class="pg-h brush">${letter(title)}</h2><div class="leaf" data-ink="leaf"></div></div>`); bk.querySelector('.leaf').appendChild(list); if (row) bk.appendChild(row); p.appendChild(bk); return; }
