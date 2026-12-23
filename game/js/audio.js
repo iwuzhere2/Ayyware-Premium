@@ -47,11 +47,13 @@ window.Audio2 = (() => {
       this._gest = now(); if (c.state !== 'running') c.resume().catch(() => {});
       setInterval(() => this._tick(), 100);
     },
+    _pack() { return this._pk = this._pk || fetch('assets/packs/sfx.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})); }, // one bundle when hosted, single files otherwise
+    _sfx(n) { return this._pack().then((P) => { const b = P[n]; if (!b) return this._file(SFX + n + '.mp3'); const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Promise((ok, no) => this.ctx.decodeAudioData(u.buffer, ok, no)); }); },
     _file(url) { return fetch(url).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))); },
     // Decoders disagree about MP3 lead-in, so measure it.
     load(n) {
       if (!this.list || !this.list[n]) return Promise.resolve();
-      return this._wait[n] = this._wait[n] || Promise.all(Array.from({ length: this.list[n][0] }, (_, i) => this._file(SFX + n + '_' + (i + 1) + '.mp3'))).then((bs) => {
+      return this._wait[n] = this._wait[n] || Promise.all(Array.from({ length: this.list[n][0] }, (_, i) => this._sfx(n + '_' + (i + 1)))).then((bs) => {
         for (const b of bs) { if (this.list[n][2]) continue; const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < 0.0012) i++; b.lead = Math.max(0, i / b.sampleRate - 0.001); }
         this.buffers[n] = bs;
       }).catch(() => { delete this._wait[n]; });

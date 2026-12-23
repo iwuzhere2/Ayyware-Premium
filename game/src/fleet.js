@@ -1,6 +1,6 @@
 // FLEET: every ship is one merged, instanced mesh per moving node, so a full screen of enemies costs a handful of draw calls.
 import * as T from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadModel } from './pack.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { SUN, OUT, GROUND, mat3 } from './ink.js';
 const KIND = { p: 0, m: 1, g: 2, s: 3, e: 4 };
@@ -29,10 +29,10 @@ export class Batch { // one geometry, many instances, optional shadow
 const _m = new T.Matrix4(), _r = new T.Matrix4(), _p = new T.Matrix4(), _q = new T.Quaternion(), _e = new T.Euler(), _v = new T.Vector3(), _s = new T.Vector3();
 export const compose = (x, y, z, rx, ry, rz, s, out = _p) => out.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), typeof s === 'number' ? _s.setScalar(s) : _s.set(...s));
 export class Fleet {
-  constructor(scene) { this.scene = scene; this.models = {}; this.ld = new GLTFLoader(); }
+  constructor(scene) { this.scene = scene; this.models = {}; }
   has(n) { const m = this.models[n]; return !!(m && m.nodes); }
   // Loads on first use; draws nothing until ready.
-  want(name) { if (this.models[name]) return this.models[name].p; const M = this.models[name] = { nodes: null, eng: [], gun: [] }; M.p = this.ld.loadAsync('assets/models/' + name + '.glb').then((g) => this.build(M, g.scene, name), () => { M.missing = true; }); return M.p; }
+  want(name) { if (this.models[name]) return this.models[name].p; const M = this.models[name] = { nodes: null, eng: [], gun: [] }; M.p = loadModel(name).then((g) => this.build(M, g.scene, name), () => { M.missing = true; }); return M.p; }
   build(M, root, name) {
     root.updateMatrixWorld(true); const by = new Map();
     root.traverse((o) => {

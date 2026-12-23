@@ -2,7 +2,7 @@
 // height, light with cast shadows, ink strokes and paint fields. While playing, the terrain costs three texture reads per pixel
 // and every prop type is one instanced draw call. Biome recipes: world_biomes.js.
 import * as T from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadModel } from './pack.js';
 import { SUN, OUT, mat3 } from './ink.js';
 import { BIOMES } from './world_biomes.js';
 
@@ -84,8 +84,8 @@ const FP = `precision highp float; in vec3 n,w,vC,vI; in vec2 q; in float ly; un
  oC=vec4(c, vI.y>.5?1.6:l); oN=vec4(.5,1.,.5,vI.x); }`;
 
 // ---- props: weld, split at creases, colour neighbouring faces with different ids so the ink pass draws every crease
-const load = new GLTFLoader(), cache = {};
-export function getProp(url) { return cache[url] || (cache[url] = load.loadAsync(url).then((g) => facet(g.scene))); }
+const cache = {};
+export function getProp(url) { return cache[url] || (cache[url] = loadModel(url.replace(/^.*\/|\.glb$/g, '')).then((g) => facet(g.scene))); }
 function facet(root) {
   root.updateMatrixWorld(true); const V = [], key = new Map(), tri = [], mats = []; const v = new T.Vector3();
   root.traverse((o) => { if (!o.isMesh) return; const mi = mats.length; mats.push(o.material.name); const p = o.geometry.attributes.position, ix = o.geometry.index, id = new Int32Array(p.count);
