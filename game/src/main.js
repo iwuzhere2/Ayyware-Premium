@@ -1,9 +1,9 @@
 // STAGE: draws the simulation (js/*.js classic scripts: C, P, Game...) as an inked 3D comic. The simulation never knows about this file;
 // it only calls drawCombat(dt), drawScene(dt, act, opts) and playAnim(name, x, y, size), which are installed here.
-import * as T from 'three'; import { makeInk, makeTarget } from './ink.js'; import { Fleet, compose } from './fleet.js'; import { Overlay, K } from './overlay.js'; import { Puffs } from './puffs.js'; import { Impact } from './impact.js'; import { World, skyFor } from './world.js'; import { drawHUD, drawTexts, hudFit } from './hud.js';
+import * as T from 'three'; import { makeInk, makeTarget } from './ink.js'; import { Fleet, compose } from './fleet.js'; import { Overlay, K } from './overlay.js'; import { Puffs } from './puffs.js'; import { Impact } from './impact.js'; import { Beams } from './beams.js'; import { World, skyFor } from './world.js'; import { drawHUD, drawTexts, hudFit } from './hud.js';
 const canvas = document.getElementById('gl');
 const R = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); R.outputColorSpace = T.LinearSRGBColorSpace; R.autoClear = false;
-const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 10, 400), fleet = new Fleet(sc), over = new Overlay(), puffs = new Puffs(sc), world = new World(sc, R), impact = new Impact();
+const sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 10, 400), fleet = new Fleet(sc), over = new Overlay(), puffs = new Puffs(sc), world = new World(sc, R), impact = new Impact(), beams = new Beams(fleet, over, puffs);
 let rt, ink, D = 2, vw = 0, vh = 0, q = 1;
 const v3 = new T.Vector3(), M = new T.Matrix4(), TILT = 0.24;
 export const project = (gx, gy, h = 0) => { v3.set((gx - 270) / 10, h, (gy - 480) / 10).project(cam); return { x: (v3.x + 1) / 2 * vw, y: (1 - v3.y) / 2 * vh }; };
@@ -71,11 +71,11 @@ function player(t, dt) {
   if ((P.boon && P.boon.id === 'twin') || P.S.flags.shadow) ship(n, P.twinX, P.y, sz * 0.92, -bank, t, HOLO, 0);
   if (Input.pointerActive || P.focus) over.put(K.DOT, x, y, 6.5, 6.5, 0, '#ffffff'); 
 }
-function zone(z, t) {
+let Dt = 0; function zone(z, t) {
   switch (z.kind) {
     case 'safe': return;
-    case 'elaser': z.warn > 0 ? over.line(K.WARN, z.x, -80, z.x, H + 80, z.w, '#e8322a', 0.9) : over.line(K.BEAM, z.x, -140, z.x, H + 140, z.w * 1.5, '#ff4438'); return;
-    case 'ray': { const L = z.len || 1400, x1 = z.x + Math.cos(z.ang) * L, y1 = z.y + Math.sin(z.ang) * L; z.warn > 0 ? over.line(K.WARN, z.x, z.y, x1, y1, z.w, '#e8322a', 0.9) : over.line(K.BEAM, z.x, z.y, x1, y1, z.w * 1.5, '#ff4438'); return; }
+    case 'elaser': beams.column(z, t, Dt); return;
+    case 'ray': beams.ray(z, t); return;
     case 'lane': over.put(K.LANE, z.x, H / 2, z.w / 2, H / 2 + 80, 0, '#e8432a', 0.75); return;
     case 'emine': compose(wx(z.x), 0, wz(z.y), 0, z.spin + t * 0.7, 0, 4.2, M); fleet.put('mine', M, t); over.put(K.RING, z.x, z.y, 27 + 3 * Math.sin(t * 7 + z.spin), 27 + 3 * Math.sin(t * 7 + z.spin), 0, '#e8432a', 0.9, 0, 0.09); return;
     case 'rock': compose(wx(z.x), 0, wz(z.y), z.rot, z.rot * 0.7, 0, z.r / 10 * 1.05, M); rocks.put(M, z.flash > 0 ? 0.75 : 0); return;
@@ -141,17 +141,18 @@ function render() { R.setRenderTarget(rt); const c = sky && sky.clear || [0.86, 
 function begin(dt) { chk(); clock += dt; ink.u.t.value = clock; over.begin(clock); fleet.begin(); rocks.begin(); const g = document.getElementById('game').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, g.canvas.width, g.canvas.height); g.setTransform(DPR, 0, 0, DPR, 0, 0); return g; }
 window.drawCombat = (dt) => {
   watch(performance.now()); const g = begin(dt), b = C.battle, t = clock;
-  if (b && b !== bRef) { bRef = b; const l = b.kind === 'boss' ? [['dunes', 'basalt', 'salt'][b.act - 1]] : BY[b.stage] ? [BY[b.stage]] : ACTS[b.act] || ACTS[1]; b.biome = b.biome || l[Math.random() * l.length | 0]; setBiome(b.biome, true); for (const w of ['pk_xp', 'pk_salt', 'pk_heal', 'pk_core', 'missile', 'p_' + P.hullId]) fleet.want(w); }
+  if (b && b !== bRef) { bRef = b; beams.reset(); const l = b.kind === 'boss' ? [['dunes', 'basalt', 'salt'][b.act - 1]] : BY[b.stage] ? [BY[b.stage]] : ACTS[b.act] || ACTS[1]; b.biome = b.biome || l[Math.random() * l.length | 0]; setBiome(b.biome, true); for (const w of ['pk_xp', 'pk_salt', 'pk_heal', 'pk_core', 'missile', 'p_' + P.hullId]) fleet.want(w); }
   const sp = (C.bossRef ? 9 : 15) * (P.surging > 0 && C.sfx && C.sfx.id === 'strider' ? 0.4 : 1); world.update(dt, sp * dt, { x: wx(P.x), z: wz(P.y) });
   // camera: leans with the ship, jolts with hits
   const s = Math.min(1.1, (C.shake || 0) / 16) * FEEL.shake; cam.position.set(home.x + (P.x - 270) * 0.012 + (Math.random() - 0.5) * s * 2, home.y, home.z + (Math.random() - 0.5) * s * 2); cam.updateMatrixWorld(true);
-  for (const z of C.zones) zone(z, t);
+  Dt = dt; for (const z of C.zones) if (z.kind !== 'elaser' && z.kind !== 'ray') zone(z, t);
   scene2(t, dt);
   for (const p of C.pickups) { const a = PK[p.kind]; if (!a) continue; const sz = p.kind === 'xp' && p.v > 3 ? 30 : a[1]; compose(wx(p.x), 0.5, wz(p.y), 0.5, t * 2.4 + p.x, 0, sz / 10, M); const B = p.kind === 'boon' ? BOONS[p.id] : null; if (B) over.put(K.RING, p.x, p.y, 34 + 3 * Math.sin(t * 7), 34 + 3 * Math.sin(t * 7), 0, B.color, 1, 0, 0.09); fleet.put(a[0], M, t); }
   for (const e of C.enemies) enemy(e, t, dt); player(t, dt); puffs.step(dt, sp);
+  for (const z of C.zones) if (z.kind === 'elaser' || z.kind === 'ray') zone(z, t); beams.leave(t, dt); // over the hulls they are bolted to
   for (const z of C.trails || []) { const k = Math.max(0, z.t / z.t0); over.put(K.FLAME, z.x, z.y, z.r * (0.35 + 0.65 * k), z.r * (0.35 + 0.65 * k), 0, ELEMENTS[z.el].color, Math.min(1, k * 2.2), 1 - k, z.x * 0.37 % 1); }
   let prev = null, links = 0; for (const b of C.pb) { if (b.wire && !b.dead) { if (prev && links < 34) { const d = Math.hypot(prev.x - b.x, prev.y - b.y); if (d > 14 && d < 110) { links++; over.line(K.ZAP, prev.x, prev.y, b.x, b.y, 34, '#ffe95a', 0.9, b.x * 0.013 % 1); } } prev = b; } shotLook(b, t, dt); }
-  if (C.beamOn && C.beams && Game.state === 'play') { const c = P.evo ? EVOLUTIONS[P.evo].color : beamTint(t); for (let i = C.beams.length; i--;) { const m = C.beams[i]; over.line(K.BEAM, m.x0, m.y0, m.x1, m.y1, m.w * 1.7, i && !(P.evo) ? beamTint(t + i * 0.7) : c); } }
+  beams.lance(t, dt, beamTint);
   for (const z of C.bolts) for (let i = 1; i < z.pts.length; i++) over.line(K.ZAP, z.pts[i - 1].x, z.pts[i - 1].y, z.pts[i].x, z.pts[i].y, 56, z.color, Math.min(1, z.t * 10), i * 0.31);
   for (const f of C.fx) { const k = Math.max(0, f.t / f.t0); if (f.k === 'p') over.put(K.DOT, f.x, f.y, f.r * 0.5 + f.r * k, f.r * 0.5 + f.r * k, 0, f.color); else if (f.k === 'pop') over.put(K.STAR, f.x, f.y, f.r * (1.15 - 0.4 * k), f.r * (1.15 - 0.4 * k), f.x, k > 0.55 ? '#fff0b0' : f.color, 1, 0, f.x * 0.01 % 1); else if (f.k === 'ring') { const r = Math.max(2, f.inward ? f.r * k : f.r * (1 - k * 0.7)); over.put(K.RING, f.x, f.y, r, r, 0, f.color, 1, 0, 0.03 + 0.09 * k); } else if (f.k === 'boom' && !f._s) { f._s = 1; puffs.boom(f.x, f.y, f.size); } }
   puffs.over(over, dt); bursts(dt);
