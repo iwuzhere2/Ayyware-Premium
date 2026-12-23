@@ -37,16 +37,16 @@ def hoodie(P, col, rx=.098, rz=.122, zc=.775, yf=-.118, depth=.235, low=148, pea
     return mesh(name, P.hn(np.array(v)), grid_faces(n, m), col, k.pop('kind', 'cloth'), ref=uv, sub=1, solid=solid, **k)
 def beard(P, col, L=.012, top=.0, side=1., jag=.0022, mous=True, chinL=.02, seed=2, low=.640, cheek=.0, **k):
     def f(n):
-        ax, y, z = np.abs(n[:, 0]), n[:, 1], n[:, 2]; g = np.interp(ax, [0, .012, .024, .034, .048, .060, .075], [.7135 if mous else .676, .7125 if mous else .676, .704 if mous else .682, .700 + cheek, .712 + cheek, .745 * side + .70 * (1 - side), .75]); u = g + top - z; lip = np.hypot(ax / .0268, (z - .6885) / .0135) - 1; return AND(u, z - low, lip * .012, .036 - np.maximum(y + .045, 0) - .02 * 0)
-    j = np.random.default_rng(seed); s_ = shell(P, 'beard', lambda n: f(n) + jag * np.sin(n[:, 0] * 900) * np.cos(n[:, 2] * 300), lambda n: .003 + L * ss(.0, .03, f(n)) + chinL * np.exp(-((n[:, 0] / .022) ** 2 + ((n[:, 2] - .655) / .014) ** 2)), col, 'hair', solid=0, **k); return s_
+        ax, y, z = np.abs(n[:, 0]), n[:, 1], n[:, 2]; g = np.interp(ax, [0, .012, .024, .034, .048, .060, .075], [.7135 if mous else .676, .7125 if mous else .676, .704 if mous else .682, .700 + cheek, .712 + cheek, .735 * side + .70 * (1 - side), .70]); u = g + top - z; lip = np.hypot(ax / .0268, (z - .6885) / .0135) - 1; return AND(u, z - low, lip * .012, .036 - np.maximum(y + .045, 0) - .02 * 0)
+    j = np.random.default_rng(seed); s_ = shell(P, 'beard', lambda n: f(n) + jag * np.sin(n[:, 0] * 900) * np.cos(n[:, 2] * 300), lambda n: .003 + L * ss(.0, .03, f(n)) + chinL * np.exp(-((n[:, 0] / .022) ** 2 + ((n[:, 2] - .655) / .014) ** 2)), col, 'hair', solid=0, paint=k.pop('paint', None) or (lambda r, N, p: (hexc(col) * np.where(np.sin(r[:, 0] * 1500 + 2.5 * np.sin(r[:, 2] * 160) + 1.5 * np.sin(r[:, 0] * 333)) > .55, .72, 1)[:, None], np.zeros(len(r)))), **k); return s_
 def beardlines(fs, col, a=.8, w=1.7, n=46, seed=1, L=1.3, zmax=71.2):
     g = np.random.default_rng(seed)
     for i in range(n):
         x = g.uniform(-5.4, 5.4); z = g.uniform(65.2, 67.6) + max(0, abs(x) - 2.6) * 1.15; q = x * -.06; fs([(x, z), (x + q, z - L * .5), (x + q * 1.6, z - L * g.uniform(.7, 1.2))], w, col=col, a=a, taper=(.3, .8), tol=.03)
     for i in range(14): x = g.uniform(-2.0, 2.0); fs([(x * .7, 71.05), (x * .95, 70.6), (x * 1.15, 70.1)], w, col=col, a=a, taper=(.3, .7), tol=.03)
-def dome(P, side, col, r=(.085, .088, .070), n=3, kind='metal', trim=None, off=(.0, 0, .012), th=78, seed=0, drop=.032, sp=.0, **k):
+def dome(P, side, col, r=(.085, .088, .070), n=3, kind='metal', trim=None, off=(.0, 0, .0), th=78, seed=0, drop=.032, sp=.0, **k):
     """layered shoulder guard; side +1 = sitter's left"""
-    c = J(P, ('l' if side > 0 else 'r') + '-shoulder') + V3(off[0] * side, off[1], off[2]); ax = unit(V3(side * .55, -.05, .84))
+    c = J(P, ('l' if side > 0 else 'r') + '-shoulder') + V3((off[0] + .012) * side, off[1], off[2] + .022); ax = unit(V3(side * .55, -.05, .84))
     for i in range(n):
         M = frame(unit(ax + V3(side * .34 * i, 0, -.24 * i))); a = np.linspace(0, 2 * np.pi, 30, endpoint=False); e = np.radians(np.linspace(0 if i == 0 else 38, th - 6 * i, 7)); v = np.array([[r[0] * np.sin(q) * np.cos(t), r[1] * np.sin(q) * np.sin(t), r[2] * np.cos(q)] for q in e for t in a]) * (1 - .03 * i) @ M.T + c + V3(side * .012 * i, 0, -drop * i); mesh(f'dome{side}{i}', v, grid_faces(7, 30, False, True), col if i % 2 == 0 or trim is None else trim, kind, solid=.005, **k)
 def collar(P, col, z=.60, h=.10, r=.082, fl=.03, gap=38, top=None, kind='cloth', cy=.004, bone='spine01', solid=.006, name='collar', ell=.95, paint=None, n=60, m=8, curl=0., **k):
@@ -119,7 +119,7 @@ def corran():
     # breather mask hanging under the chin
     c = P.bn('spine01', (0, -.125, .575))[0]; ax = unit(V3(.05, -1, .35)); ball('mask', c, .044, '#4a4550', 'cloth', sc=(1.15, .8, .85)); lathe('valve', [(.024, .02), (.026, .034), (.024, .046), (.015, .048), (.014, .040)], c, ax, BRASS)
     for sd in (-1, 1): lathe(f'can{sd}', [(.017, -.006), (.019, 0), (.019, .030), (.016, .034), (.010, .034)], c + V3(sd * .036, -.010, -.010), V3(sd * .75, -.6, -.2), '#6a6470'); tube(f'hose{sd}', [c + V3(sd * .06, -.02, -.02), c + V3(sd * .10, -.015, -.065), c + V3(sd * .125, .0, -.14), c + V3(sd * .13, .02, -.24)], .0095, '#4a4550', n=8)
-    cam = cam_(P, .60, az=18, el=-5, dz=-.060)
+    cam = cam_(P, .56, az=18, el=-5, dz=-.060)
     def back(b):
         for i in range(4): w = 430 - i * 85; arch(b, 330, 1110, w, 560 - i * 60, ['#5a6f96', '#6d83a8', '#8398b5', '#9fb0c0'][i], ['#4f6389', '#61779d', '#788eae', '#f0b56a'][i], d=22)
         b.disc(330, 560, 70, '#f7dc9a', 1.8); b.fill([(120, 900), (250, 760), (330, 640), (410, 760), (560, 900)], '#2f4f8a', 2.4, close=True); b.hatch([(330, 640), (410, 760), (560, 900), (330, 900)], 9, 60)
@@ -139,8 +139,8 @@ def idrass():
     for sd in (-1, 1):  # mandible-like horns at the temples
         q = P.hn([(sd * .060, -.075, .792), (sd * .082, -.095, .815), (sd * .090, -.105, .852), (sd * .078, -.115, .888)]); tube(f'horn{sd}', q, .0085, '#e9c98a', 'metal', prof=(1, .9, .6, .08), n=8)
     hoodie(P, SAND, seed=3, rx=.106, rz=.130, yf=-.092, paint=lambda r, N, p: (np.where((r[:, 1] < .055)[:, None], hexc(TEAL), hexc(SAND)), (r[:, 1] < .055).astype(int)), fold=.007)
-    torso(P, 'robe', .016, '#8d4a33', z=(.26, .60), seed=2, fold=.008); cowl(P, SAND, r=.205, h=.27, z=.585, name='cape', seed=8, flare=.42, n=110); cowl(P, TEAL, seed=5, r=.142)
-    cam = cam_(P, .60, az=-16, el=-7, dz=-.055)
+    torso(P, 'robe', .016, '#8d4a33', z=(.26, .60), seed=2, fold=.008); cape(P, SAND, seed=8); cowl(P, TEAL, seed=5)
+    cam = cam_(P, .56, az=-16, el=-7, dz=-.055)
     def back(b):
         b.fill([(-10, 1110), (-10, 200), (90, 120), (250, 60), (460, 40), (690, 90), (820, 190), (910, 260), (910, 1110)], '#b56a48', 2.4); w = arch(b, 640, 700, 150, 330, '#a35b3d', '#f3d08a', d=30); b.disc(660, 330, 60, '#fbeec4', 1.6); b.fill([(490, 640), (560, 600), (640, 620), (720, 585), (790, 620), (790, 700), (490, 700)], '#dca064', 1.8, close=True)
         for i in range(7): y = 250 + i * 120; b.line([(-10, y + 60), (160, y + 20), (330, y + 50), (480, y + 20)], 1.8, .5)
@@ -151,11 +151,12 @@ def idrass():
 # ------------------------------------------------------------------ Corvane
 @person
 def draegh():
-    P = Person(skin='#e0b896', sex=1., age=29, muscle=.55, weight=.40, race=(.95, 0, .05), ideal=.8, iris='#c98a2e', gaze=(5, -4), face={'cheek/cheek-bones-incr': .9, 'cheek/cheek-volume-decr': .5, 'chin/chin-prominent-incr': .4, 'chin/chin-cleft-incr': .4, 'chin/chin-width-incr': .1, 'nose/nose-scale-vert-incr': .25, 'nose/nose-point-up': .15, 'eyes/eye-scale-incr': .3, 'eyes/eye-corner2-up': .5}, expr={'mouth-corner-puller': .35, 'eyebrows-left-extern-up': .7, 'eyebrows-right-down': .3, 'eye-slit': .22}, pose={'neck02': (0, 5, 8), 'head': (-10, 5, 14)})
+    P = Person(skin='#e0b896', sex=1., age=29, muscle=.55, weight=.40, race=(.95, 0, .05), ideal=.8, iris='#c98a2e', gaze=(5, -4), face={'cheek/cheek-bones-incr': .9, 'cheek/cheek-volume-decr': .5, 'chin/chin-prominent-incr': .4, 'chin/chin-cleft-incr': .4, 'chin/chin-width-incr': .1, 'nose/nose-scale-vert-incr': .25, 'nose/nose-point-up': .15, 'eyes/eye-scale-incr': .3, 'eyes/eye-corner2-up': .5}, expr={'mouth-corner-puller': .30, 'mouth-compression': .35, 'eyebrows-left-extern-up': .6, 'eyebrows-right-down': .3, 'eye-slit': .15}, pose={'neck02': (0, 4, 8), 'head': (-5, 5, 14)})
     Hd = Head(P); hc, h2 = '#a5401f', '#c65a2a'; crop(P, Hd, '#6b3426', .0022, up=.0, temple=.0); g = np.random.default_rng(2)
-    for r_, lf in ((0, .012), (1, .022)):
-        for x in np.linspace(-34, 34, 8):  # slicked straight back, long at the nape
-            a = x + g.normal(0, 2); Hd.lock([(a * .9, 34 + r_ * 5 - abs(a) * .12, .006), (a * 1.05, 52, lf + .006), (a * 1.6, 74, lf + .004), (180 - a * 1.5, 62, lf), (180 - a * 1.2, 30, lf), (180 - a, 2, lf * .8), (180 - a, -16, .014 + g.uniform(0, .01))], .0135, hc if g.random() < .6 else h2)
+    for x in np.linspace(-38, 38, 9):  # slicked back in heavy waves, long at the nape
+        a = x + g.normal(0, 2); q = 1 - abs(a) / 60; Hd.lock([(a * .85, 31 - abs(a) * .10, .002), (a * .95, 42, .016 + .020 * q), (a * 1.2, 62, .020 + .022 * q), (a * 2.2, 80, .026), (180 - a * 1.6, 58, .020), (180 - a * 1.3, 26, .018), (180 - a * 1.2, -4, .018), (180 - a * 1.3, -20, .022)], .0165, hc if g.random() < .6 else h2, prof=(.5, 1, 1.1, 1, 1, .9, .7, .1))
+    for sd in (-1, 1):
+        for i in range(3): a = 44 + i * 13; Hd.lock([(sd * a, 24 - i * 4, .003), (sd * (a + 22), 30 - i * 5, .012), (sd * (a + 55), 20 - i * 6, .013), (sd * (a + 85), -4 - i * 5, .016), (sd * (a + 95), -20 - i * 3, .02)], .0125, hc if i % 2 else h2)
     torso(P, 'under', .006, '#3a3540', z=(.3, .63), arm=.2, fold=0)
     def cp(r, N, p): ax, z = np.abs(r[:, 0]), r[:, 2]; c = np.zeros(len(r), int); op = .012 + np.maximum(.60 - z, 0) * .55; c[(r[:, 1] < 0) & (ax < op + .012)] = 1; q = np.floor(((ax - op) * 100) / 2.6).astype(int); c2 = (ax - op) * 100 % 5.2 < .5; c[c2 & (ax > op + .02) & (r[:, 1] < 0) & (ax < .15)] = 2; return pal(ORANGE, MELT, '#a5431c')[c], c
     torso(P, 'coat', .020, ORANGE, field=lambda n: OR(np.abs(n[:, 0]) - .012 - np.maximum(.60 - n[:, 2], 0) * .55, n[:, 1]), z=(.26, .60), paint=cp, seed=4)
@@ -164,7 +165,7 @@ def draegh():
     for a in np.arange(72, 290, 24):  # crown of claws on the collar
         t = np.radians(a); hh = .17 * (.50 + .5 * ss(35, 120, min(a, 360 - a))); R_ = .092 + .075; o = V3(np.sin(t), -np.cos(t) * .95, 0); p0 = V3(0, .004, .585 + hh) + o * R_; tube(f'claw{a}', P.bn('spine01', [p0 - V3(0, 0, .03), p0 + o * .012 + V3(0, 0, .02), p0 + V3(0, 0, .062) - o * .004]), .011, '#6a6470', 'metal', prof=(1, .8, .05), n=6)
     for sd in (1, -1): dome(P, sd, '#4a4652', n=3, trim=ORANGE, off=(-.006, 0, -.002), r=(.09, .09, .07)); [tube(f'sp{sd}{i}', [J(P, ('l' if sd > 0 else 'r') + '-shoulder') + q for q in (V3(sd * (.01 + i * .035), -.02, .055 - i * .022), V3(sd * (.03 + i * .045), -.02, .095 - i * .02), V3(sd * (.022 + i * .05), -.03, .125 - i * .02))], .012, '#8a8494', 'metal', prof=(1, .7, .05), n=6) for i in range(2)]
-    cam = cam_(P, .60, az=22, el=-9, dz=-.040)
+    cam = cam_(P, .56, az=22, el=-6, dz=-.045)
     def back(b):
         stacks(b, (120, 300, 520, 730, 860), 1110, '#8f4a30', '#c9784a', (170, 430), 90); b.fill([(-10, 1110), (-10, 700), (150, 660), (310, 720), (480, 640), (700, 700), (910, 630), (910, 1110)], '#5f3330', 2.4)
         for x in range(30, 900, 95): b.fill([(x, 860), (x, 790), (x + 38, 790), (x + 38, 860)], MELT, 1.8, close=True)

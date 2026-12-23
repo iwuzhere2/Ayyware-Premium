@@ -9,11 +9,11 @@ export const VISTAS = {
     post: `if(zn>420.) col=mix(col,vec3(.98,.95,.86),beam(p,vec2(-.168,.706),vec2(-.40,.622),.0026,.0006));`,
     ships: [{ url: 'assets/models/p_kestrel.glb', at: [-44, 300, 113], s: 32, rot: [62, 0, 0], spin: -62 }] },
 
-  prologue: { cam: { at: [0, 0, 1.6], look: [0, 100, 15.5], fov: 50, near: 2, far: 16000 }, sun: [.72, .28, .34], shade: [0, 700, 100, 700], shadow: '#4c3f86', lit: '#ffb68a', ink: '#170e1f', groundLine: .6, haze: { col: '#8a3f6a', ink: '#3a1c48', near: 500, far: 4600, max: .8, steps: 6, h0: 20, h1: 420 },
+  prologue: { cam: { at: [0, 0, 1.6], look: [0, 100, 15.5], fov: 50, near: 2, far: 16000 }, sun: [.80, -.10, .34], shade: [0, 700, 100, 700], shadow: '#4c3f86', lit: '#ffb68a', ink: '#170e1f', groundLine: .6, haze: { col: '#8a3f6a', ink: '#3a1c48', near: 500, far: 4600, max: .8, steps: 6, h0: 20, h1: 420 },
     sky: bands([1, '#241d4f'], [.86, '#38265f', .06, 2.4], [.70, '#5d2f6c', .07, 2.7], [.55, '#97406a', .06, 3.2], [.46, '#d8634f', .05, 4], [.40, '#f59a4c', .03, 5]) + `if(p.y>.62) c=stars(c,p,46.,vec3(.96,.86,.80));`,
-    post: `if(zn>430.) col=mix(col,vec3(1.,.86,.62),beam(p,vec2(-.118,.592),vec2(-.02,.44),.0024,.0006)); if(zn>300.){ float b=max(beam(p,vec2(-.055,.735),vec2(-.13,.47),.006,.030),beam(p,vec2(.085,.70),vec2(.10,.46),.004,.022)); col=mix(col,vec3(1.,.80,.50),b*.30); } col=mix(col,vec3(1.,.74,.36),motes(p,34.,.09)*step(.30,p.y)*.9);`,
+    post: `if(zn>430.) col=mix(col,vec3(1.,.86,.62),beam(p,vec2(-.132,.600),vec2(-.060,.505),.0026,.0006)); if(zn>300.){ float b=max(beam(p,vec2(-.055,.735),vec2(-.13,.47),.006,.030),beam(p,vec2(.085,.70),vec2(.10,.46),.004,.022)); col=mix(col,vec3(1.,.80,.50),b*.30); } col=mix(col,vec3(1.,.74,.36),motes(p,34.,.09)*step(.30,p.y)*.9);`,
     lights: [{ at: [0, 790, 70], r: 170, col: '#ff8a3c' }, { at: [150, 860, 110], r: 150, col: '#ff7a3a' }, { at: [-118, 850, 110], r: 130, col: '#ff7a3a' }],
-    ships: [{ url: 'assets/models/p_kestrel.glb', at: [-51, 420, 99], s: 42, rot: [62, 0, 0], spin: 48 }] },
+    ships: [{ url: 'assets/models/p_kestrel.glb', at: [-62, 420, 106], s: 48, rot: [62, 0, 0], spin: 48 }] },
   act1: { cam: { at: [0, 0, 26], look: [0, 100, 31], fov: 46, near: 2, far: 6000 }, sun: [-.70, -.35, .62], shade: [0, 400, 50, 520], shadow: '#7a5a86', haze: { col: '#6a3a56', ink: '#2c1730', near: 240, far: 1500, max: .72, steps: 5 },
     sky: `c=${hex('#33203f')}; c=mix(${hex('#432646')},c,st_(.80+eg(vec2(p.x*2.,p.y*3.),.16),p.y)); c=stars(c,p,38.,vec3(.98,.90,.78)); c=stars(c,p+3.1,17.,vec3(.98,.78,.58));
       { float d=length(p-vec2(-.175,.865))-.052; vec2 m=(p-vec2(-.175,.865))/.052; vec3 k=mix(${hex('#e9d3b4')},${hex('#8c6a7c')},step(.12,m.x*.8-m.y*.5+eg(m*3.,.35))); k=mix(k,k*.86,step(.62,fbm(m*2.6+4.))); if(d<0.) c=k; e=max(e,ring(d,.0011)); }

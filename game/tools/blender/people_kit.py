@@ -110,13 +110,14 @@ def hood(P, col, front=-.095, arch=.118, side=.52, depth=.62, top=.012, name='ho
     v = P.hn(np.array(v)); F = grid_faces(n, m); uv = np.array([(s_, t, 0) for s_ in S for t in T]); pins = np.zeros((n, m)); c = n // 2; pins[c - 7:c + 7, 0:2] = pin; pins[c - 5:c + 5, 0:8] = pin * .6
     if sim: v = drape(name, v, F, [bodycol(P)] + list(extra), frames, pins.ravel(), bend=bend, thick=thick)
     return mesh(name, v, F, col, k.pop('kind', 'cloth'), ref=uv, sub=sub_, solid=solid, **k)
-def cowl(P, col, r=.150, h=.17, z=.60, name='cowl', n=80, m=20, frames=60, seed=0, cy=.005, flare=.35, bone='spine01', extra=(), bend=.4, solid=.005, front=.0, **k):
+def cowl(P, col, r=.158, h=.135, z=.578, name='cowl', n=80, m=20, frames=60, seed=0, cy=.005, flare=.35, bone='spine01', extra=(), bend=.4, solid=.005, front=.022, **k):
     """loose cloth ring dropped round the neck: crumples into natural folds on the shoulders"""
     v = []
     for i in range(n):
         a = i / n * 2 * np.pi
         for t in np.linspace(0, 1, m): R_ = r * (1 + flare * (1 - t)) * (1 + .05 * noise1(a * 3, seed) + .03 * noise1(a * 7 + t * 5, seed + 2)); v.append((R_ * np.sin(a), cy - R_ * .92 * np.cos(a) - front * max(0, np.cos(a)), z + h * t + .01 * noise1(a * 4, seed + 5)))
     v = P.bn(bone, np.array(v)); F = grid_faces(n, m, True); uv = np.array([(i / n, t, 0) for i in range(n) for t in np.linspace(0, 1, m)]); v = drape(name, v, F, [bodycol(P)] + list(extra), frames, None, bend=bend, thick=.006, selfc=True); return mesh(name, v, F, col, k.pop('kind', 'cloth'), ref=uv, sub=1, solid=solid, **k)
+def cape(P, col, r=.125, h=.23, z=.49, flare=1.7, n=130, m=30, seed=9, frames=60, **k): return cowl(P, col, r=r, h=h, z=z, flare=flare, n=n, m=m, seed=seed, frames=frames, name=k.pop('name', 'cape'), **k)
 # ---- backdrops: flat shapes + brush lines, a step paler than the figure
 class Back:
     def __init__(s, W, H, sky, seed=1): s.C = Canvas(W, H); s.W, s.H, s.k = W, H, H / 1100.; s.r = np.random.default_rng(seed); s.C.C.clear(skia.Color4f(*map(float, hexc(sky)), 1)); s.C.C.scale(s.k, s.k)  # units: 900 x 1100

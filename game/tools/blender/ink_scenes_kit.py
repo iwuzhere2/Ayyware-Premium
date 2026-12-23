@@ -1,7 +1,8 @@
 """Helpers for the story vistas (ink_scenes.py): numpy signed-distance sculpting, dune fields, blocks, tiny people; GLB export
 through Blender. z is up. A material is a (name, colour) pair, name = <kind>_<id>[~<stroke><scale>] (see tools/ink/vista.js)."""
 import sys, os, math, numpy as np
-sys.path.append('/tmp/claude-0/s/666842114555/scratchpad/scn/pylib')
+# needs bpy, numpy, scikit-image (set INK_PYLIB to a folder holding it if it is not installed)
+sys.path.append(os.environ.get('INK_PYLIB', '/tmp/claude-0/s/666842114555/scratchpad/scn/pylib'))
 import bpy
 from skimage.measure import marching_cubes
 rng = np.random.default_rng(7); _mats = {}; _n = [0]
