@@ -13,11 +13,12 @@ _neu = {}
 def neutral():
     if 'v' not in _neu: _neu['v'] = B.body(.5, 25)
     return _neu['v']
-ARMS = {'shoulder01.L': (0, 12, 0), 'shoulder01.R': (0, -12, 0), 'upperarm01.L': (0, 34, 0), 'upperarm01.R': (0, -34, 0)}  # rest A-pose to arms down
+ARMS = {'shoulder01.L': (0, 17, 0), 'shoulder01.R': (0, -17, 0), 'upperarm01.L': (0, 36, 0), 'upperarm01.R': (0, -36, 0)}  # rest A-pose to arms down
 class Person:
-    def __init__(s, skin='#c98f68', sex=0., age=25, muscle=.5, weight=.5, race=(1, 0, 0), ideal=.6, face=None, expr=None, pose=None, arms=True, gaze=(0, 0), iris='#5a7a8a', eyes=1., **k):
+    def __init__(s, skin='#c98f68', sex=0., age=25, muscle=.5, weight=.5, race=(1, 0, 0), ideal=.6, face=None, expr=None, pose=None, arms=True, gaze=(0, 0), iris='#5a7a8a', shoulders=1., extra=None, **k):
         """gaze: (right, up) degrees relative to the head, seen from the viewer. Everything else: people_body.body"""
-        s.skin = hexc(skin); s.iris = hexc(iris); s.v0 = B.body(sex, age, muscle, weight, race, ideal, face, expr); s.age = age; s.sex = sex
+        s.skin = hexc(skin); s.iris = hexc(iris); s.v0 = B.body(sex, age, muscle, weight, race, ideal, face, expr); s.age = age; s.sex = sex; n = neutral(); w_ = ss(.60, .54, n[:, 2]) * ss(.03, .12, np.abs(n[:, 0])); dx = s.v0[:, 0] - np.clip(s.v0[:, 0], -.17, .17); s.v0[:, 0] = np.clip(s.v0[:, 0], -.17, .17) * (1 + (shoulders - 1) * w_) + dx
+        if extra: s.v0 = s.v0 + extra(n)
         sp = dict(ARMS) if arms else {}
         for b, a in (pose or {}).items(): sp[b] = tuple(np.add(sp.get(b, (0, 0, 0)), a))
         s.v = B.pose(s.v0, sp); s.M = dict(B.pose.mats); n = neutral(); s.H = s.M['head']; s.face_rot = s.H[:3, :3]
@@ -86,7 +87,7 @@ def draw(cam, P, A, W, H, back, *, lips='#a5524a', liptone=.75, brow=None, lash=
     # light
     l = cv2.GaussianBlur(cv2.medianBlur(A['key'], 5), (0, 0), 1.2 * k) + (nz(14, 1) - .5) * .05 + (nz(60, 2) - .5) * .05; sky = cv2.GaussianBlur(A['sky'], (0, 0), 1.5 * k); A['rim'] = cv2.GaussianBlur(cv2.medianBlur(A['rim'], 5), (0, 0), 1.5 * k); wd = .035
     lit = ss(thr - wd, thr + wd, l); sh = np.where(skin[..., None], np.array(skinshadow), np.array(shadowtint)); base = col.copy(); lit = np.where(fig, lit, 1); out = base * mix(sh, 1, lit[..., None]); half = np.where(fig, ss(.46, .50, l), 1); out *= np.where(skin, mix(.90, 1, np.maximum(half, 1 - lit)), 1)[..., None] ** np.array([.6, 1., 1.])
-    hi = ss(.86, .90, l) * np.where(skin, .55, np.where(kind == 'm', 1.6, .8)); out = np.where(fig[..., None], np.minimum(out + (out * .13 + .045) * hi[..., None], 1), out)
+    hi = ss(.86, .90, l) * np.where(skin, .55, np.where(kind == 'h', .45, np.where(kind == 'm', 1.6, .8))); out = np.where(fig[..., None], np.minimum(out + (out * .13 + .045) * hi[..., None], 1), out)
     if (kind == 'm').any():  # metal: hard bands
         V = cam.pos - A['P']; V /= np.linalg.norm(V, axis=-1)[..., None] + 1e-9; Ld = cam.M[:3, :3] @ np.array([-.5, .62, .6]); Hh = V + Ld / np.linalg.norm(Ld); Hh /= np.linalg.norm(Hh, axis=-1)[..., None] + 1e-9; sp = np.clip((N * Hh).sum(-1), 0, 1); mm = kind == 'm'; out = np.where((mm & (sp > .955) & (lit > .5))[..., None], np.minimum(base * .5 + .55, 1), out); out = np.where((mm & (l < thr) & ((N * -cam.up).sum(-1) > .55))[..., None], base * np.array(shadowtint) * 1.35 + .04, out)
     deep = ss(.34, .24, sky) * (1 - lit); out = np.where(fig[..., None], out * mix(1, .62, deep)[..., None], out)

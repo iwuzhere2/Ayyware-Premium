@@ -61,7 +61,11 @@ class Head:
         h = s.b.find_nearest(Vector(p)); q, n = np.array(h[0]), np.array(h[1]); d = (p - q) @ n; return p if d > lift else q + n * lift
     def lock(s, pts, w, col, prof=(.55, 1, 1, .75, .05), flat=.35, name='hair', n=8, line=.8, free=False, **k):
         """pts: (az, el, lift) triples or ('f', x, y, z) free rest-space points"""
-        p = np.array([s.at(*q) if q[0] != 'f' else s.P.n2v(q[1:])[0] for q in pts]); q = spline(p, 8); q = q if free else np.array([s.out(a, .002) for a in q]); up = q - (s.c + V3(0, .01, -.02)); up[:, 2] *= .5; v, F = tube_g(q, w, n, prof, flat, up, True, 0); return mesh(name + str(len(OBJ)), s.P.hp(v), F, col, k.pop('kind', 'hair'), line=line, **k)
+        p = np.array([s.at(*q) if not isinstance(q[0], str) else V3(*q[1:]) if q[0] == 'v' else s.P.n2v(q[1:])[0] for q in pts]); q = spline(p, 8); q = q if free else np.array([s.out(a, .002) for a in q]); up = q - (s.c + V3(0, .01, -.02)); up[:, 2] *= .5; v, F = tube_g(q, w, n, prof, flat, up, True, 0); return mesh(name + str(len(OBJ)), s.P.hp(v), F, col, k.pop('kind', 'hair'), line=line, **k)
+    def fall(s, a0, e0, a1, L, wind=(0, 0), lift=.018, w=.015, col='#33262b', e1=4, curl=0., **k):
+        """lock from the parting (a0, e0) over the skull to azimuth a1, then hanging L metres, blown by wind (x, y) metres at the tip"""
+        A = [s.at(a0, e0, .010), s.at(a0 + (a1 - a0) * .45, e0 + (e1 - e0) * .35, lift), s.at(a0 + (a1 - a0) * .85, e0 + (e1 - e0) * .7, lift * 1.15), s.at(a1, e1, lift)]; o = unit(s.dir(a1, 0)); b = A[-1]; W_ = V3(wind[0], wind[1], 0)
+        A += [b + V3(0, 0, -L * .5) + W_ * .22 + o * curl * .5, b + V3(0, 0, -L) + W_ - o * curl]; return s.lock([('v', *q) for q in A], w, col, **k)
     def cap(s, name, keep, off, col, kind='hair', **k): return shell(s.P, name, keep, off, col, kind, **k)
 def scalp(n, back=.70, up=0., temple=0.):  # signed hair region in neutral coordinates
     x, y, z = n.T; ax = np.abs(x); return np.minimum(z - np.interp(y, [-.14, -.115, -.09, -.05, -.02, .02, .09], [.832 + up, .826 + up, .805 + up, .782 + temple, .765, .73, back]), z - back)
@@ -93,6 +97,26 @@ def bodycol(P, grow=.004):
     u, F = sub(P.v, 'body'); v = P.v[u]; N = np.zeros_like(v)
     for f in F: q = v[f]; N[f] += unit(np.cross(q[1] - q[0], q[2] - q[0]))
     return v + unit(N) * grow, F
+def noise1(x, seed=0, f=1.):
+    r = np.random.default_rng(seed); a = r.random(4) * 6.28; b = r.uniform(.6, 1.6, 4); return sum(np.sin(x * f * b[i] * (i + 1) + a[i]) / (i + 1) for i in range(4)) / 2
+def hood(P, col, front=-.095, arch=.118, side=.52, depth=.62, top=.012, name='hood', n=64, m=44, flare=.10, frames=40, seed=0, fold=.010, pin=.8, extra=(), bend=.5, solid=.004, sub_=1, sim=True, split=0., tilt=0., thick=.007, **k):
+    """cloth over the head: front edge over the brow, sides fall past the cheeks to chest and shoulders. side/depth = cloth length from the crown"""
+    zt = .872 + top; S = np.linspace(-1, 1, n); T = np.linspace(0, 1, m); v = []
+    for i, s_ in enumerate(S):
+        a = abs(s_) * side; th = min(a / arch, np.pi / 2 * 1.05); x = arch * np.sin(th); dz = -arch * 1.15 * (1 - np.cos(th)); r = max(0, a - arch * np.pi / 2); x += min(r, .10) * .10 + max(0, r - .10) * flare * 4; dz -= min(r, .10) + max(0, r - .10) * .75
+        for t in T:
+            d = t * depth; b = .27; y = front + min(d, b) * (1 - .25 * min(1, r / .1)); e = max(0, d - b); z = zt + dz - .10 * (min(d, b) / b) ** 2.5 - e * .95 * (1 - .9 * min(1, r / .12)); y += e * .45 + .008 * noise1(a * 40, seed + 1) * t; y -= split * min(1, r / .15) * (1 - t)
+            f = fold * noise1(d * 38 + a * 6, seed) * min(1, a / .1); v.append((np.sign(s_) * (x + f + .004 * noise1(d * 90, seed + 3) * min(1, a / .1)), y, z + tilt * (y - front)))
+    v = P.hn(np.array(v)); F = grid_faces(n, m); uv = np.array([(s_, t, 0) for s_ in S for t in T]); pins = np.zeros((n, m)); c = n // 2; pins[c - 7:c + 7, 0:2] = pin; pins[c - 5:c + 5, 0:8] = pin * .6
+    if sim: v = drape(name, v, F, [bodycol(P)] + list(extra), frames, pins.ravel(), bend=bend, thick=thick)
+    return mesh(name, v, F, col, k.pop('kind', 'cloth'), ref=uv, sub=sub_, solid=solid, **k)
+def cowl(P, col, r=.115, h=.26, z=.60, name='cowl', n=80, m=26, frames=45, seed=0, cy=.005, flare=.35, bone='spine01', extra=(), bend=.4, solid=.005, front=.0, **k):
+    """loose cloth ring dropped round the neck: crumples into natural folds on the shoulders"""
+    v = []
+    for i in range(n):
+        a = i / n * 2 * np.pi
+        for t in np.linspace(0, 1, m): R_ = r * (1 + flare * (1 - t)) * (1 + .05 * noise1(a * 3, seed) + .03 * noise1(a * 7 + t * 5, seed + 2)); v.append((R_ * np.sin(a), cy - R_ * .92 * np.cos(a) - front * max(0, np.cos(a)), z + h * t + .01 * noise1(a * 4, seed + 5)))
+    v = P.bn(bone, np.array(v)); F = grid_faces(n, m, True); uv = np.array([(i / n, t, 0) for i in range(n) for t in np.linspace(0, 1, m)]); v = drape(name, v, F, [bodycol(P)] + list(extra), frames, None, bend=bend, thick=.006, selfc=True); return mesh(name, v, F, col, k.pop('kind', 'cloth'), ref=uv, sub=1, solid=solid, **k)
 # ---- backdrops: flat shapes + brush lines, a step paler than the figure
 class Back:
     def __init__(s, W, H, sky, seed=1): s.C = Canvas(W, H); s.W, s.H, s.k = W, H, H / 1100.; s.r = np.random.default_rng(seed); s.C.C.clear(skia.Color4f(*map(float, hexc(sky)), 1)); s.C.C.scale(s.k, s.k)  # units: 900 x 1100

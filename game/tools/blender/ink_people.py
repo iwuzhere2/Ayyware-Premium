@@ -18,38 +18,40 @@ def fur(P, ring, r, cols, n=90, rows=6, ln=.045, w=.0065, seed=1, spread=(-10, 2
             b = a + d * r * .55; e1 = b + (d + s_ * .4 + V3(0, 0, -hang * .2)) * L * .55; e2 = b + (d * .8 + s_ + V3(0, 0, -hang)) * L; v, f = tube_g([b, e1, e2], w * g.uniform(.7, 1.3), 5, (.8, 1, .7, .05), .4, np.cross(d, tn) + d, True, 4); z = g.integers(len(cols)); V[z].append(v); F[z] += [[m + K[z] for m in y] for y in f]; K[z] += len(v)
     for z, cc in enumerate(cols):
         if V[z]: mesh(f'fur{z}', np.concatenate(V[z]), F[z], cc, 'hair', line=line, grp='fur')
+def folds(amp=.006, sx=26., sz=20., seed=0):
+    """cloth folds for shells: a few travelling ridges, stronger away from the chest centre"""
+    a, b, c = np.random.default_rng(seed).random(3) * 6.28
+    return lambda n: amp * (np.sin(n[:, 0] * sx * 1.7 + n[:, 2] * sz * 1.9 + a + 1.6 * np.sin(n[:, 2] * sz + b)) + .7 * np.sin(-n[:, 0] * sx * 2.9 + n[:, 2] * sz * 2.3 + c + n[:, 1] * 30)) * ss(.02, .2, np.abs(n[:, 0]))
 def ringat(P, z, rx, ry, cy=.0, tilt=0., n=12, bone='neck01', dz=None):
     a = np.linspace(0, 2 * np.pi, n, endpoint=False); p = np.stack([rx * np.sin(a), cy - ry * np.cos(a), z - tilt * np.cos(a) + (dz(a) if dz else 0)], 1); return P.bn(bone, p)
 # ------------------------------------------------------------------ Vantaris
 @person
 def seren():
-    P = Person(skin='#d6a07a', sex=.0, age=21, muscle=.55, weight=.42, race=(.62, .12, .26), ideal=.8, iris='#5fa9c9', gaze=(-4, 1),
-        face={'eyes/eye-scale-incr': .75, 'cheek/cheek-bones-incr': .75, 'cheek/cheek-volume-decr': .35, 'head/head-oval': .3, 'chin/chin-width-decr': .25, 'nose/nose-scale-horiz-decr': .4, 'nose/nose-point-up': .2, 'mouth/mouth-upperlip-volume-incr': .35, 'mouth/mouth-lowerlip-volume-incr': .35, 'eyes/eye-corner2-up': .45, 'neck/neck-scale-vert-incr': .2},
+    P = Person(skin='#d6a07a', sex=.0, age=19, muscle=.5, weight=.40, race=(.62, .12, .26), ideal=.8, shoulders=.9, iris='#5fa9c9', gaze=(-4, 1),
+        face={'eyes/eye-scale-incr': .95, 'cheek/cheek-bones-incr': .75, 'cheek/cheek-volume-decr': .35, 'head/head-oval': .3, 'chin/chin-width-decr': .35, 'head/head-scale-horiz-decr': .25, 'chin/chin-triangle': .2, 'nose/nose-scale-horiz-decr': .4, 'nose/nose-point-up': .2, 'mouth/mouth-upperlip-volume-incr': .1, 'mouth/mouth-lowerlip-volume-incr': .25, 'mouth/mouth-scale-horiz-decr': .25, 'eyes/eye-corner2-up': .45, 'neck/neck-scale-vert-incr': .2},
         expr={'eyebrows-down': .35, 'eye-slit': .10, 'mouth-compression': .12}, pose={'neck02': (0, 0, -9), 'head': (4, -5, -13)})
     Hd = Head(P)
     # flight suit neck and coat
     def suit(r, N, p): b = np.floor((r[:, 2] * 100 + .15 * np.sin(r[:, 0] * 90)) / 1.15).astype(int); return np.where((b % 2 == 0)[:, None], hexc('#33476f'), hexc('#26365a')), b % 2
-    shell(P, 'suit', lambda n: AND(.655 - n[:, 2] - .25 * np.maximum(-n[:, 1] - .02, 0), n[:, 2] - .46, .17 - np.abs(n[:, 0])), .004, '#2b3b60', paint=suit, disp=lambda n: .0022 * np.sin(n[:, 2] * 545))
+    shell(P, 'suit', lambda n: AND(.655 - n[:, 2] - .25 * np.maximum(-n[:, 1] - .02, 0), n[:, 2] - .30, .17 - np.abs(n[:, 0])), .004, '#2b3b60', paint=suit, disp=lambda n: .0022 * np.sin(n[:, 2] * 545))
     def coat(r, N, p):
         ax, z = np.abs(r[:, 0]), r[:, 2]; op = .028 + (z - .40) * .22; fr = r[:, 1] < -.0; c = np.zeros(len(r), int); c[fr & (ax < op + .045)] = 1; c[fr & (ax < op + .008)] = 2; c[(ax > .165) & (ax < .176)] = 2; c[(ax > .215) & (ax < .245)] = 3; return pal(BLUE, '#e9d9b6', BRASS, '#e9d9b6')[c], c
-    shell(P, 'coat', lambda n: AND(.625 - n[:, 2], n[:, 2] - .28, .60 - np.abs(n[:, 0]), OR(np.abs(n[:, 0]) - .028 - (n[:, 2] - .40) * .22, n[:, 1] + .02)), lambda n: .020 + .012 * ss(.12, .17, np.abs(n[:, 0])), BLUE, paint=coat, solid=.008)
+    shell(P, 'coat', lambda n: AND(.625 - n[:, 2], n[:, 2] - .28, .60 - np.abs(n[:, 0]), OR(np.abs(n[:, 0]) - .028 - (n[:, 2] - .40) * .22, n[:, 1] + .02)), lambda n: .018 + .008 * ss(.12, .17, np.abs(n[:, 0])), BLUE, paint=coat, solid=.008, disp=folds(.007))
     fur(P, ringat(P, .612, .105, .100, .012, .040, dz=lambda a: .030 * (np.cos(a / 2) ** 2 < .5)), .030, ['#f3e6cb', '#e6d3ae', '#fbf2dd'], ln=.045)
-    # hair: short, wind-blown to the viewer's right, one brass-ringed braid
-    hc = '#33262b'; Hd.cap('cap', lambda n: scalp(n), .006, hc); g = np.random.default_rng(4)
-    for az in np.arange(-65, 66, 9):  # fringe rows from a side parting, swept across
-        for el0, w in ((62, .013), (50, .012)):
-            a = az + g.normal(0, 3); e1 = el0 - 14; Hd.lock([(a - 16, el0 + 14, .012), (a - 4, el0 + 2, .020), (a + 14, e1, .020), (a + 30 + g.uniform(0, 8), e1 - 12 - g.uniform(0, 8), .014 + g.uniform(0, .012))], w, hc if g.random() < .7 else '#46343a')
-    for sd in (-1, 1):
-        for az in np.arange(70, 176, 11):
-            for el0, L in ((55, 34), (30, 38), (8, 34)):
-                a = sd * az + g.normal(0, 4); Hd.lock([(a, el0 + 12, .010), (a + 4, el0 - 4, .020), (a + 10, el0 - L * .6, .020), (a + 24 + g.uniform(-6, 12), el0 - L - g.uniform(0, 8), .014 + g.uniform(0, .02))], .014, hc if g.random() < .7 else '#46343a')
-    for i in range(12): a = -80 + i * 15; Hd.lock([(a, 70, .010), (a + 14, 64, .022), (a + 34, 52, .022), (a + 52, 40, .016)], .014, hc if i % 3 else '#46343a')
+    # hair: jaw-length, parted on the right, blown by the hangar wind
+    hc, h2 = '#35272d', '#4b373d'; Hd.cap('cap', lambda n: scalp(n, up=-.010, temple=-.006), .007, hc); g = np.random.default_rng(4); cc = lambda: hc if g.random() < .62 else h2
+    for rw, (lf, dl) in enumerate(((.016, .0), (.027, -.012))):
+        for a1 in np.arange(48, 185, 10): Hd.fall(-24 + max(0, a1 - 60) * .25 + g.normal(0, 3), 66 + rw * 8, a1 + g.normal(0, 4), .085 + dl + g.uniform(-.012, .022), (.030 + g.uniform(0, .035), .0), lf, .0165, cc(), e1=14 if a1 < 60 else 4, curl=g.uniform(-.008, .012))
+        for a1 in np.arange(-66, -180, -10): Hd.fall(-30 - max(0, -a1 - 60) * .2 + g.normal(0, 3), 64 + rw * 8, a1 + g.normal(0, 4), .080 + dl + g.uniform(-.012, .02), (.012 + g.uniform(0, .02), .01), lf, .0165, cc(), curl=g.uniform(-.006, .012))
+    for a1, e1, L, w, wx in ((34, 24, .05, .013, .045), (44, 20, .075, .014, .05), (22, 30, .035, .010, .05), (56, 16, .10, .013, .06)): Hd.fall(-22, 60, a1, L, (wx, -.012), .026, w, cc(), e1=e1, curl=.008)
+    for a1, e1, L, w, wx in ((8, 27, .022, .012, .030), (-6, 31, .012, .010, .022), (20, 24, .035, .012, .040), (-40, 22, .06, .010, .012)): Hd.fall(-24, 58, a1, L, (wx, -.010), .022, w, cc(), e1=e1, curl=.006)
+    for a1, L, wx in ((60, .12, .085), (95, .12, .09)): Hd.fall(-20, 68, a1, L, (wx, -.01), .034, .006, hc, e1=10, line=.6, curl=.014)
     # braid in front of the ear on the near side
-    b0 = Hd.at(-74, 12, .012); br = [b0, b0 + V3(-.004, -.006, -.03), b0 + V3(-.006, -.012, -.07), b0 + V3(-.004, -.02, -.115)]; q = P.hp(spline(br, 8))
+    b0 = Hd.at(-70, 10, .034); br = [b0, b0 + V3(-.004, -.006, -.03), b0 + V3(-.006, -.012, -.07), b0 + V3(-.004, -.02, -.115)]; q = P.hp(spline(br, 8))
     for i in range(0, len(q) - 1, 3): ball(f'br{i}', q[i], .0085, hc, 'hair', sc=(1, .8, 1.25), n=10, grp=f'br{i % 2}')
     for i in (10, 19): lathe(f'ring{i}', [(.0098, -.005), (.011, 0), (.0098, .005)], q[i], q[i + 1] - q[i - 1], BRASS)
     # ear comm with a kestrel feather
-    e0 = P.hp(Hd.at(-90, -7, .012))[0]; ex = P.face_rot @ V3(-1, 0, 0); lathe('comm', [(.017, -.004), (.019, 0), (.019, .006), (.012, .011), (.006, .012)], e0, ex, BRASS); lathe('comm2', [(.009, .0), (.009, .014), (.006, .016)], e0, ex, CYAN, 'glow')
+    e0 = P.hp(Hd.at(-92, 4, .040))[0]; ex = P.face_rot @ V3(-1, 0, 0); lathe('comm', [(.017, -.004), (.019, 0), (.019, .006), (.012, .011), (.006, .012)], e0, ex, BRASS); lathe('comm2', [(.009, .0), (.009, .014), (.006, .016)], e0, ex, CYAN, 'glow')
     fe = P.face_rot @ np.stack([V3(0, .55, .83), V3(0, .83, -.55), V3(-1, 0, 0)], 1); plate('feather', [(0, -.006), (.05, -.012), (.105, -.008), (.135, .004), (.10, .012), (.05, .010), (0, .004)], .003, e0 + ex * .008, fe, BLUE, 'cloth'); plate('feather2', [(0, -.002), (.12, .001), (0, .002)], .003, e0 + ex * .011, fe, IVORY, 'cloth')
     cam = Cam(P.hn((0, -.03, .745))[0] + [.012, 0, -.045], .56, az=-14, el=-3, roll=-2)
     def back(b):
@@ -57,9 +59,18 @@ def seren():
         b.dunes(600, 900, ['#e0a566', '#d59555', '#e6b274', '#cf8a50'], 4, 60)
         for x, y, s in ((700, 190, 1.), (790, 245, .7), (610, 150, .55)): b.fill(np.array([(-46, 6), (-14, -8), (0, -26), (14, -8), (46, 6), (12, 4), (0, 22), (-12, 4)]) * s + [x, y], '#2f4f8a', 2, close=True)
     def strokes(C, fs, pr, k):
-        for m in (False, True): fs([(3.05, 74.75), (3.2, 73.8), (3.15, 72.6), (2.95, 71.7)], 9, mirror=m, col='#2b5cae', a=.9, taper=(.1, .75), prof=[.8, 1, .8, .4])
+        for i, (x0, L) in enumerate(((3.3, 1.5), (4.15, 1.9), (4.95, 1.5))): fs([(-x0, 73.95 + i * .12), (-x0 - .10, 73.5), (-x0 + .12, 73.95 - L)], 7.5, col='#2b5cae', a=.92, taper=(.12, .8))
         fs([(-1.5, 77.9), (-1.0, 77.3), (-.75, 76.7)], 2.2, col='#8c4f42')
-    return go(cam, P, ('#efc98d', back), lips='#a84a48', brow=dict(col='#2a1c20', w=11, inn=-.25, arch=.1), lash=1.15, strokes=strokes, blush=.4)
+    return go(cam, P, ('#efc98d', back), lips='#b4574f', liptone=.6, brow=dict(col='#2a1c20', w=11, inn=-.25, arch=.1), lash=1.15, strokes=strokes, blush=.4)
+# ------------------------------------------------------------------ Qasirin
+@person
+def idrass():
+    P = Person(skin='#8a5636', sex=1., age=48, muscle=.6, weight=.38, race=(.55, .35, .1), ideal=.5, iris='#c9a24a', gaze=(3, -1), face={'cheek/cheek-bones-incr': .7, 'nose/nose-hump-incr': .6, 'nose/nose-scale-vert-incr': .3, 'chin/chin-jaw-drop-incr': .3, 'head/head-rectangular': .3}, expr={'eyebrows-down': .3}, pose={'neck02': (0, 0, 7), 'head': (3, 3, 10)})
+    Hd = Head(P)
+    hood(P, SAND, seed=3); cowl(P, TEAL, seed=5)
+    cam = Cam(P.hn((0, -.03, .745))[0] + [0, 0, -.05], .60, az=14, el=-6)
+    def back(b): b.dunes(400, 900, ['#c98f62', '#b97a4e'], 3)
+    return go(cam, P, ('#8f4b33', back), lips='#7a4035', brow=dict(col='#1d1414', w=13), lash=.4, wr=.6)
 if __name__ == '__main__':
     a = [x for x in sys.argv[1:] if not x.startswith('--')]; out = next((x.split('=')[1] for x in sys.argv if x.startswith('--out=')), os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/portraits')))
     for n in (list(CASTFN) if a == ['all'] else a): t = time.time(); reset(); im = CASTFN[n](); save(f'{out}/{n}.' + ('png' if DRAFT else 'webp'), im, (675, 825) if DRAFT else (900, 1100)); print(n, round(time.time() - t, 1), 's', flush=True)

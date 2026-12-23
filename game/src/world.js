@@ -38,10 +38,10 @@ const VQ = `out vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); 
 const passH = (b) => mat3({ depthTest: false, depthWrite: false, uniforms: UB(), vertexShader: VQ, fragmentShader: `${BAKE} in vec2 u; ${OUT}
  ${b.fn || ''}
  void main(){ vec2 p=vec2((u.x-.5)*${2 * HW}.,u.y*P); float h=${Y0}.; vec4 f=vec4(0.); float mound=0.;
-  float flat_=0., fy=0.; for(int i=0;i<nS;i++){ vec4 s=S[i],t=S2[i]; vec2 d=vec2(p.x-s.x,dz(p.y,s.y)); if(abs(d.y)>s.z*2.6||abs(d.x)>s.z*2.6) continue; float r=length(d)/s.z;
-   if(t.x<.5) mound+=s.w*exp(-r*r*2.2)*(1.+.35*sin(atan(d.y,d.x)*3.+t.y*9.)*smoothstep(.2,1.,r)); else { float w=smoothstep(1.35,.95,r); if(w>flat_){ flat_=w; fy=s.w; } } }
+  float flat_=0., fy=0., cr=9., ch=0.; vec2 rag=vec2(F(p,26.,3,71.),F(p,26.,3,72.))-.5; for(int i=0;i<nS;i++){ vec4 s=S[i],t=S2[i]; vec2 d=vec2(p.x-s.x,dz(p.y,s.y)); if(abs(d.y)>s.z*2.6||abs(d.x)>s.z*2.6) continue; float r=length(d)/s.z; r*=1.+(rag.x+rag.y*.6)*.55;
+   if(t.x<.5) mound+=s.w*exp(-r*r*2.2)*(1.+.35*sin(atan(d.y,d.x)*3.+t.y*9.)*smoothstep(.2,1.,r)); else if(t.x>1.5){ cr=min(cr,r); ch+=r<1.?-s.w*(1.-r*r)*(1.+.25*smoothstep(.45,.4,r)):0.; ch+=s.w*.42*exp(-pow((r-1.02)*(r<1.?7.:2.6),2.)); } else { float w=smoothstep(1.35,.95,r); if(w>flat_){ flat_=w; fy=s.w; } } }
   ${b.H}
-  h=mix(h,fy+(h-fy)*.12,flat_)+mound; float hi=floor((h-(${Y0}.))*4.)*.25; oC=vec4(hi,(h-(${Y0}.))-hi,0.,1.); oN=f; }` });
+  h=mix(h,fy+(h-fy)*.12,flat_)+mound; h+=ch; float hi=floor((h-(${Y0}.))*4.)*.25; oC=vec4(hi,(h-(${Y0}.))-hi,0.,1.); oN=f; }` });
 const passL = (b) => mat3({ depthTest: false, depthWrite: false, uniforms: { ...UB(), H: { value: null }, SH: { value: null }, L: { value: SUN } }, vertexShader: VQ, fragmentShader: `precision highp float; in vec2 u; uniform sampler2D H,SH; uniform vec3 L; layout(location=0) out vec4 o;
  const ivec2 SZ=ivec2(${TX},${TZ}); const vec2 TS=vec2(${(TX / (2 * HW)).toFixed(4)},${(TZ / P).toFixed(4)});
  float ht(ivec2 i){ i.x=clamp(i.x,0,SZ.x-1); i.y=(i.y+SZ.y)%SZ.y; vec2 v=texelFetch(H,i,0).xy; return v.x+v.y; }
@@ -70,9 +70,13 @@ const FT = (b) => `precision highp float; in vec2 q; in float hy; uniform sample
  ink=max(X(.42,a.z+(m.x-.5)*.35), ${b.crease === false ? '0.' : 'X(.55,-a.z+(m.y-.5)*.5)*.75'});
  ${b.F}
  c=mix(c,INK,ink*iA); oC=vec4(c,l); oN=vec4(.5,1.,.5,id); }`;
+// veil: weather between the land and the ships, cut out in hard-edged strokes (no blending, so it stays paper-flat)
+const FV = (b) => `precision highp float; in vec2 q; in float hy; uniform sampler2D NT; uniform float t,s; ${OUT} vec4 nz(vec2 k,vec2 o){ return texture(NT,q*k/${P}.+o); }
+ void main(){ vec3 c=${glc(b.veil.col)}; float l=.64; ${b.veil.F} oC=vec4(c,l); oN=vec4(.5,1.,.5,.1); }`;
+const VV = (b) => `uniform float s; out vec2 q; out float hy; void main(){ vec3 p=position; hy=0.; q=vec2(p.x,p.z-s); p.y=${b.veil ? b.veil.y.toFixed(1) : '0.'}; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.); }`;
 const VP = `in vec3 aC; in vec3 aI; uniform float s,rcv; out vec3 n,w; out vec3 vC; out vec3 vI; out vec2 q; out float ly; void main(){ mat4 M=modelMatrix*instanceMatrix; n=mat3(M)*normal; vec4 p=M*vec4(position,1.); w=p.xyz; ly=position.y; vC=aC; vI=aI; q=vec2(p.x,p.z-s)-vec2(${(SUN.x / SUN.y).toFixed(5)},${(SUN.z / SUN.y).toFixed(5)})*(p.y-(${Y0}.)); gl_Position=projectionMatrix*viewMatrix*p; }`;
 const FP = `precision highp float; in vec3 n,w,vC,vI; in vec2 q; in float ly; uniform sampler2D SH,A,NT; uniform vec3 L,dust,haze; uniform float s,rcv,dusty,hz0,hz1; ${OUT}
- void main(){ vec3 N=normalize(n); if(!gl_FrontFacing) N=-N; float d=dot(N,L), l=.60+(d-.5)*.62; l=max(l,.30); float y=w.y-(${Y0}.); vec4 k=texture(NT,vec2(w.x+w.y*.7,w.z-s+w.y*.5)*${(40 / P).toFixed(5)}); vec3 c=vC;
+ void main(){ vec3 N=normalize(n); if(!gl_FrontFacing) N=-N; float d=dot(N,L), l=.60+(d-.5)*.62; l=max(l,.33); float y=w.y-(${Y0}.); vec4 k=texture(NT,vec2(w.x+w.y*.7,w.z-s+w.y*.5)*${(40 / P).toFixed(5)}); vec3 c=vC;
  if(rcv>.5){ vec2 f=vec2(q.x/${2 * HW}.+.5,q.y/${P}.), e=vec2(.5/${TX}.,.5/${TZ}.); float z=y+.55; float sh=step(z,texture(SH,f+e).x)+step(z,texture(SH,f-e).x)+step(z,texture(SH,f+vec2(e.x,-e.y)).x)+step(z,texture(SH,f+vec2(-e.x,e.y)).x); l=mix(l,min(l,.36),sh*.25); 
   float g=y-texture(A,vec2(w.x/${2 * HW}.+.5,(w.z-s)/${P}.)).x; c=mix(c,dust,dusty*step(g+(k.x-.5)*3.4*max(N.y,.25),.5+N.y*.5)); }
  c=mix(c,c*vec3(.9,.86,.88),step(.56,k.x)*.6); c=mix(c,haze,clamp((hz0-y)/hz1,0.,.85));
@@ -115,7 +119,7 @@ export class World {
     this.rtH = new T.WebGLRenderTarget(TX, TZ, rtO(2, T.NearestFilter)); this.rtH.textures[1].minFilter = this.rtH.textures[1].magFilter = T.LinearFilter;
     this.qs = new T.Scene(); this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs.add(this.quad); this.qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const nx = Math.round(2 * HW / CX), nz = Math.round((Z1 - Z0) / CZ), g = new T.PlaneGeometry(2 * HW, nz * CZ, nx, nz).rotateX(-Math.PI / 2); g.translate(0, 0, Z0 + nz * CZ / 2); g.deleteAttribute('normal'); g.deleteAttribute('uv');
-    this.mesh = new T.Mesh(g, null); this.mesh.frustumCulled = false; this.mesh.renderOrder = -1; this.group.add(this.mesh); this.u = { s: { value: 0 }, t: { value: 0 }, A: { value: this.rtA.texture }, B: { value: this.rtH.textures[1] }, SH: { value: this.rtS.texture }, NT: { value: this.nt }, L: { value: SUN } };
+    this.mesh = new T.Mesh(g, null); this.mesh.frustumCulled = false; this.mesh.renderOrder = -1; this.group.add(this.mesh); this.veil = new T.Mesh(new T.PlaneGeometry(2 * HW, Z1 - Z0).rotateX(-Math.PI / 2).translate(0, 0, (Z0 + Z1) / 2), null); this.veil.frustumCulled = false; this.veil.renderOrder = -0.5; this.veil.visible = false; this.group.add(this.veil); this.u = { s: { value: 0 }, t: { value: 0 }, A: { value: this.rtA.texture }, B: { value: this.rtH.textures[1] }, SH: { value: this.rtS.texture }, NT: { value: this.nt }, L: { value: SUN } };
     // flattens props along the sun and keeps the highest point: one map gives crisp cast shadows on land and on the props themselves
     this.castM = mat3({ depthTest: false, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, transparent: true, uniforms: { L: { value: SUN } }, vertexShader: `uniform vec3 L; out float y; void main(){ vec4 p=instanceMatrix*vec4(position,1.); y=p.y-(${Y0}.); vec2 q=p.xz-L.xz/L.y*y; gl_Position=vec4(q.x/${HW}.,q.y/${P / 2}.-1.,0.,1.); }`, fragmentShader: `precision highp float; in float y; layout(location=0) out vec4 o; void main(){ o=vec4(y,0.,0.,1.); }` });
   }
@@ -134,20 +138,20 @@ export class World {
     const dz = (a, c) => { const d = a - c; return Math.abs(d - P * Math.round(d / P)); };
     const L = { r, rx, P, items, stamps,
       free: (x, z, rad) => taken.every(([a, c, q]) => Math.hypot(a - x, dz(z, c)) > rad + q), take: (x, z, rad) => taken.push([x, z, rad]),
-      put: (name, x, z, o = {}) => { z = ((z % P) + P) % P; items.push({ name, x, z, y: o.y ?? null, s: o.s || 1, ry: o.ry ?? 0, rx: o.rx || 0, rz: o.rz || 0, sink: o.sink || 0, bob: o.bob || 0, spin: o.spin || 0, sy: o.sy || 1 }); if (o.rad) taken.push([x, z, o.rad]); if (o.mound) stamps.push([x, z, o.mr || (o.rad || 6), o.mound, 0, r()]); if (o.flat !== undefined) stamps.push([x, z, o.rad || 8, o.flat, 1, 0]); },
+      put: (name, x, z, o = {}) => { z = ((z % P) + P) % P; items.push({ name, x, z, y: o.y ?? null, s: o.s || 1, ry: o.ry ?? 0, rx: o.rx || 0, rz: o.rz || 0, sink: o.sink || 0, bob: o.bob || 0, spin: o.spin || 0, sy: o.sy || 1, sx: o.sx || 1, sz: o.sz || 1 }); if (o.rad) taken.push([x, z, o.rad]); if (o.mound) stamps.push([x, z, o.mr || (o.rad || 6), o.mound, 0, r()]); if (o.flat !== undefined) stamps.push([x, z, o.rad || 8, o.flat, 1, 0]); },
       stamp: (x, z, rad, h, type = 0) => stamps.push([x, ((z % P) + P) % P, rad, h, type, r()]) };
     b.place && b.place(L); return { rivers, items, stamps, geo };
   }
   setU(m, seed, W) { const u = m.uniforms; u.seed.value = seed % 9973; u.R.value = W.rivers.flatMap((a) => [new T.Vector4(a[0], a[1], a[2], a[3]), new T.Vector4(a[4], a[5], a[6], a[7])]); const S = W.stamps.slice(0, 48), pad = (f) => Array.from({ length: 48 }, (_, i) => (S[i] ? f(S[i]) : new T.Vector4(9999, 0, 1, 0))); u.S.value = pad((s) => new T.Vector4(s[0], s[1], s[2], s[3])); u.S2.value = pad((s) => new T.Vector4(s[4], s[5], 0, 0)); u.nS.value = S.length; }
   pass(m, rt) { this.quad.material = m; this.R.setRenderTarget(rt); this.R.render(this.qs, this.qc); }
   paint(b, seed, W) {
-    const R = this.R, old = R.getRenderTarget(), ac = R.autoClear; R.autoClear = false; const M = this.mats[b.key] || (this.mats[b.key] = { H: passH(b), L: passL(b), T: mat3({ uniforms: this.u, vertexShader: VT, fragmentShader: FT(b) }) });
+    const R = this.R, old = R.getRenderTarget(), ac = R.autoClear; R.autoClear = false; const M = this.mats[b.key] || (this.mats[b.key] = { H: passH(b), L: passL(b), T: mat3({ uniforms: this.u, vertexShader: VT, fragmentShader: FT(b) }), V: b.veil && mat3({ uniforms: this.u, vertexShader: VV(b), fragmentShader: FV(b), depthWrite: false }) });
     this.setU(M.H, seed, W); this.pass(M.H, this.rtH);
     this.build(b, W);
     const cc = new T.Color(), ca = R.getClearAlpha(); R.getClearColor(cc); R.setRenderTarget(this.rtS); R.setClearColor(new T.Color(-99, 0, 0), 1); R.clear(true, false, false); // depth-of-shadow map starts "nothing above"
     this.quad.material = this.clearM || (this.clearM = mat3({ depthTest: false, depthWrite: false, vertexShader: VQ, fragmentShader: `precision highp float; layout(location=0) out vec4 o; void main(){ o=vec4(-99.,0.,0.,1.); }` })); R.render(this.qs, this.qc);
     const cs = new T.Scene(); for (const p of this.props) if (p.cast) { p.fill(true); const m = new T.InstancedMesh(p.mesh.geometry, this.castM, p.capS); m.instanceMatrix = p.castMtx; m.count = p.nCast; m.frustumCulled = false; cs.add(m); } R.render(cs, this.qc);
-    M.L.uniforms.H.value = this.rtH.textures[0]; M.L.uniforms.SH.value = this.rtS.texture; this.pass(M.L, this.rtA); this.mesh.material = M.T;
+    M.L.uniforms.H.value = this.rtH.textures[0]; M.L.uniforms.SH.value = this.rtS.texture; this.pass(M.L, this.rtA); this.mesh.material = M.T; this.veil.visible = !!M.V; if (M.V) this.veil.material = M.V;
     R.setClearColor(cc, ca); R.setRenderTarget(old); R.autoClear = ac;
   }
   // Heights are needed on the CPU to stand props on the land: read back a coarse copy.
@@ -163,7 +167,7 @@ export class World {
       const g = new T.BufferGeometry(); for (const k of ['position', 'normal', 'aI']) g.setAttribute(k, G.g.attributes[k]); g.setAttribute('aC', new T.BufferAttribute(col, 3)); const rcv = !def.float;
       const m = mat3({ uniforms: { ...this.u, rcv: { value: rcv ? 1 : 0 }, dust: { value: hex(def.dust || b.dust || '#e6b06e') }, dusty: { value: def.dusty ?? b.dusty ?? 0.8 }, haze: { value: hex(b.haze || '#e6b06e') }, hz0: { value: b.hz0 ?? -99 }, hz1: { value: b.hz1 ?? 10 } }, vertexShader: VP, fragmentShader: FP, side: T.DoubleSide });
       const cap = its.length, mesh = new T.InstancedMesh(g, m, cap); mesh.frustumCulled = false; mesh.renderOrder = -1; mesh.instanceMatrix.setUsage(T.DynamicDrawUsage); this.group.add(mesh);
-      const base = its.map((i) => { const s = i.s, y = (i.y ?? hAt(i.x, i.z)) - i.sink; return { i, y, m: new T.Matrix4().compose(new T.Vector3(i.x, y, i.z), new T.Quaternion().setFromEuler(new T.Euler(i.rx, i.ry, i.rz, 'YXZ')), new T.Vector3(s, s * i.sy, s)), rad: G.g.boundingSphere.radius * s + G.g.boundingSphere.center.length() * s }; });
+      const base = its.map((i) => { const s = i.s, y = (i.y ?? hAt(i.x, i.z)) - i.sink; return { i, y, m: new T.Matrix4().compose(new T.Vector3(i.x, y, i.z), new T.Quaternion().setFromEuler(new T.Euler(i.rx, i.ry, i.rz, 'YXZ')), new T.Vector3(s * i.sx, s * i.sy, s * i.sz)), rad: (G.g.boundingSphere.radius + G.g.boundingSphere.center.length()) * s * Math.max(i.sx, i.sz) }; });
       const p = { mesh, base, cast: def.shadow !== false, capS: cap * 2, tris: G.tris, moving: its.some((i) => i.bob || i.spin), fill: () => { const a = []; for (const q of base) { a.push(q.m); for (const [t, d] of [[q.i.z < 60, P], [q.i.z > P - 60, -P]]) if (t) { const c = q.m.clone(); c.elements[14] += d; a.push(c); } } p.nCast = a.length; const f = new Float32Array(a.length * 16); a.forEach((c, i) => c.toArray(f, i * 16)); p.castMtx = new T.InstancedBufferAttribute(f, 16); } };
       this.props.push(p); this.stats.calls++; this.stats.props += G.tris * cap; }
   }
@@ -177,7 +181,7 @@ export class World {
   }
 }
 const MM = new T.Matrix4(), RR = new T.Matrix4(), EE = new T.Euler();
-const DEF = { rock: '#b5694a', rock2: '#cf8a5f', rock3: '#8e4b3d', pale: '#efdcb4', dark: '#4a3b46', cloth: '#2f8f8a', rust: '#b5502c', brass: '#d8a94c', bone: '#eadfc4', hot: '#ffb35c' };
+const DEF = { pale2: '#d9c096', cloth2: '#3f7f86', iron: '#5c5260', iron2: '#7a6f7c',  rock: '#b5694a', rock2: '#cf8a5f', rock3: '#8e4b3d', pale: '#efdcb4', dark: '#4a3b46', cloth: '#2f8f8a', rust: '#b5502c', brass: '#d8a94c', bone: '#eadfc4', hot: '#ffb35c', glow: '#c8ffa0', glass: '#a9cfc4', glass2: '#d4ecdc' };
 // Colours other parts need: clear colour, shadow tints for makeInk (shG ground, shO objects), ink, and the biome's main hues.
 export function skyFor(biome) { const b = BIOMES[biome] || BIOMES.dunes; const c = (h) => { const v = hex(h); return new T.Color(v.x, v.y, v.z); }; return { sky: c(b.sky), shG: new T.Color(...b.shG), shO: new T.Color(...(b.shO || [0.42, 0.38, 0.58])), ink: c(b.inkPost || '#1a1117'), accent: b.accent, pal: b.pal }; }
 export const BIOME_NAMES = Object.keys(BIOMES);

@@ -10,7 +10,7 @@ const flat = mat3({ side: T.DoubleSide, uniforms: { L: { value: sun } }, vertexS
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function orthoCam(l, r, b, t) { const c = new T.OrthographicCamera(l, r, t, b, 1, 2000); c.position.copy(DIR).multiplyScalar(1000); c.lookAt(0, 0, 0); c.updateMatrixWorld(); return c; }
 // {n, s (width in map units), k (px per map unit), D, rot, top, line} -> {png,w,h,ax,ay} in map units; ax,ay = where the ground centre is
-window.sprite = async (o) => { const S = o.s / 10, sc = new T.Scene(), g = new T.Group(); g.add((await model(o.n)).clone()); g.scale.setScalar(S); if (o.rot) g.rotation.set(...o.rot.map((d) => d * Math.PI / 180)); sc.add(g); g.updateMatrixWorld(true);
+window.sprite = async (o) => { const S = o.s / 10, sc = new T.Scene(), g = new T.Group(); g.add((await model(o.n)).clone()); g.scale.setScalar(S); if (o.rot) g.rotation.set(...o.rot.map((d) => d * Math.PI / 180)); g.position.y = o.lift || 0; sc.add(g); g.updateMatrixWorld(true);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const v = new T.Vector3(), up = o.top ? new T.Vector3(0, 0, -1) : new T.Vector3(0, ce, -se), add = (p) => { const y = p.dot(up); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); };
   g.traverse((m) => { if (!m.isMesh) return; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); add(v); if (!o.top) { v.addScaledVector(sun, -v.y / sun.y); add(v); } } });
   const pad = .5, k = o.k * 10; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad; const w = Math.ceil((x1 - x0) * k), h = Math.ceil((y1 - y0) * k); R.setSize(w, h);
