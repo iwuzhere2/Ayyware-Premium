@@ -92,7 +92,7 @@ const Game = {
     C.battle = null;
     if (P.S.flags.interest) { const g = Math.min(40, Math.round(P.salt * 0.1)); if (g > 0) { P.salt += g; UI.toast('Guild interest +◆' + g, '#ffd36a'); } }
     if (P.S.flags.resolveeach) P.resolveUsed = false;
-    let mended = 0; const D = DIFFS.indexOf(diff()), mend = (b.kind === 'boss' ? 0 : [0.16, run.act === 1 ? 0.13 : 0.1, 0][D] || 0) * GRADES[g.i][3]; // the crew patches what it can between fights
+    let mended = 0; const D = DIFFS.indexOf(diff()), mend = (b.kind === 'boss' ? 0 : [0.16, 0.14, 0][D] || 0) * GRADES[g.i][3]; // the crew patches what it can between fights
     if (mend && P.hp < P.S.maxHp) { const h0 = P.hp; P.heal(P.S.maxHp * mend); if (P.hp - h0 >= 1) mended = Math.round(P.hp - h0); }
     const bonus = [22, 12, 5, 0][g.i] * run.act, dug = b.deep ? Math.round((P.salt - b.salt0) * 0.35 * b.deep) : 0; P.salt += bonus + dug; const pay = [bonus && '◆ ' + bonus + ' for the flying', dug && '◆ ' + dug + ' from the deep', mended && 'Crew repairs ' + mended + ' hull'].filter(Boolean).join('. ') || 'No bonus this time.';
     const earned = P.salt - b.salt0;

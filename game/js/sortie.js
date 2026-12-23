@@ -49,7 +49,7 @@ function gatesUpdate(dt) {
   const G = C.gates, b = C.battle; if (!G) return; const y0 = G.y; G.y += (G.y < H * 0.40 ? 260 : 92) * dt; if (!(y0 < P.y && G.y >= P.y) && G.y < H + 60) return;
   const deep = Math.abs(P.x - G.deep) < G.r && G.y < H + 40; C.gates = null; C.waveT = 9; ring(deep ? G.deep : G.home, P.y, 120, deep ? '#ff7a4a' : '#8dd6a0'); C.shake = Math.max(C.shake, 6);
   if (!deep) { b.home = true; addText(W / 2, H * 0.4, 'Home', '#8dd6a0', 1.7, true); SX('play', 'oath_kept', 0.7); return; }
-  b.deep = (b.deep || 0) + 1; const pool = capPool(b.act).filter((c) => c !== b.cap); b.cap = pick(pool); b.role = 'deep'; SX('play', 'act', 0.8);
+  b.deep = (b.deep || 0) + 1; const met = Game.run.capsMet = Game.run.capsMet || [], pool = capPool(b.act).filter((c) => c !== b.cap), fresh = pool.filter((c) => !met.includes(c)); b.cap = pick(fresh.length ? fresh : pool); met.push(b.cap); b.role = 'deep'; SX('play', 'act', 0.8);
   b.waves.push({ leg: b.legN + 1, name: DEEP_NAMES[b.deep - 1] }, ...composeLeg(b.act, b.row, b.faction, b.legN + 1, { deep: 1, turns: b.deep - 1 }), { elite: true, f: b.faction });
 }
 function sortieUpdate(dt) { C.rush = Math.max(0, (C.rush || 0) - dt / 2.4); gatesUpdate(dt); }

@@ -733,7 +733,7 @@ function hurtPlayer(dmg) {
   const R = Game.run, early = R && R.act === 1 ? R.totalNodes || 0 : 9, A = R ? R.act : 0;
   dmg *= (early < 4 ? 0.7 + 0.075 * early : 1) * 0.58; // flights are long: one mistake costs less, a run of them still ends you
   // // the first few places teach before they punish
-  if (DIFFS.indexOf(diff()) < 2) dmg *= A === 1 && C.bossRef && C.bossRef.cap ? 0.78 : A === 2 ? 0.88 : 1; // Unwritten gives no quarter
+  if (DIFFS.indexOf(diff()) < 2) dmg *= A === 1 && C.bossRef && C.bossRef.cap ? 0.78 : A === 2 ? 0.68 : A === 3 ? 0.84 : 1; // Unwritten gives no quarter
   const S = P.S; if (C.battle) C.battle.hitsTaken++;
   if (Math.random() < S.dodge) { addText(P.x, P.y - 40, 'EVADE', '#9fc4ff', 1, true); P.inv = 0.3; if (S.flags.evadeblade) { P.evadeBuff = 0.5; const t = nearestEnemy(P.x, P.y, 600); if (t) { C.bolts.push({ pts: [{ x: P.x, y: P.y }, { x: t.x, y: t.y }], t: 0.12, color: '#fff' }); hitEnemy(t, 30 * pDmg(), { src: 'blade', el: 'kinetic' }); } } return; }
   if (P.shield > 0) { fxEv('shieldHit', { x: P.x, y: P.y }); if (S.flags.lastplate) { ring(P.x, P.y, 170, '#7fe3ff'); for (const b of C.eb) if (dist2(b, P) < 170 * 170) b.dead = true; } P.shield--; P.shieldT = 0; P.inv = 0.6; ring(P.x, P.y, 50, '#7fe3ff'); SX('play', 'ward_hit'); return; }
@@ -939,7 +939,7 @@ function stepCombat(dt) {
   const live = C.enemies.filter((e) => !e.ghost && e.type !== 'missile').length;
   if (!C.done && !C.turn) {
     // The next beat comes in on the heels of the last one, or on the clock if you are slow. Big ships wait for a clear sky.
-    const nx = b.waves[C.waveIdx], big = nx && (nx.turn || nx.leg != null || nx.elite || nx.boss || nx.mini || nx.hunter), few = nx && nx.turn ? 1 : nx && nx.beat === 'climax' ? 3 : 3 + b.act, minT = nx && (nx.beat === 'breathe' || nx.leg != null) ? 2 : C.waveIdx && b.waves[C.waveIdx - 1].leg != null ? 2.2 : 3.6;
+    const nx = b.waves[C.waveIdx], big = nx && (nx.turn || nx.leg != null || nx.elite || nx.boss || nx.mini || nx.hunter), few = nx && nx.turn ? 1 : nx && nx.beat === 'climax' ? 3 : 3 + b.act, minT = nx && (nx.beat === 'breathe' || nx.leg != null) ? 2 : C.waveIdx && b.waves[C.waveIdx - 1]?.leg != null ? 2.2 : 3.6;
     if (nx && !C.bossRef && C.waveT > minT && live <= (big && !nx.turn ? 0 : few)) nextWave();
     else if (nx && (!big || nx.turn) && !C.bossRef && C.waveT > (nx.beat === 'climax' ? 13 : 10.5) && live < 30) nextWave();
     else if (live && live <= 2 && C.waveIdx >= b.waves.length && C.waveT > 14 && !C.bossRef) for (const e of C.enemies) { if (e.mode === 'form' && e.type !== 'heavy' && e.type !== 'carrier') e.diveCd = Math.min(e.diveCd, 0.4); }
