@@ -81,6 +81,7 @@ addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && Game.state === 'play') e.preventDefault();
   if ((e.code === 'Escape' || e.code === 'KeyP') && window.UI) UI.togglePause();
   if ((e.code === 'KeyE' || e.code === 'Space') && Game.state === 'play' && !e.repeat) window.trySurge && trySurge();
+  if ((e.code === 'KeyQ' || e.code === 'KeyF') && Game.state === 'play' && !e.repeat) Input.deflect = true;
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
     const now = performance.now();
     if (now - (Input.lastShift || 0) < 300) Input.tapBlink = true;
@@ -95,19 +96,20 @@ function toLogical(e) {
 }
 cv.addEventListener('pointerdown', (e) => {
   if (Game.state !== 'play') return;
-  cv.setPointerCapture(e.pointerId);
+  if (Input.drag && e.pointerId !== Input.pid) { Input.deflect = true; if (P.S.flags.foldengine) Input.tapBlink = true; return; } // a second finger deflects
+  cv.setPointerCapture(e.pointerId); Input.pid = e.pointerId;
   Input.drag = toLogical(e); Input.pointerActive = true;
   const now = performance.now();
   if (now - (Input.lastTap || 0) < 280) Input.tapBlink = true;
   Input.lastTap = now;
 });
 cv.addEventListener('pointermove', (e) => {
-  if (!Input.drag) return;
+  if (!Input.drag || e.pointerId !== Input.pid) return;
   const p = toLogical(e);
   Input.dx += p.x - Input.drag.x; Input.dy += p.y - Input.drag.y;
   Input.drag = p;
 });
-const endDrag = () => { Input.drag = null; Input.pointerActive = false; };
+const endDrag = (e) => { if (e.pointerId !== Input.pid) return; Input.drag = null; Input.pointerActive = false; };
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', endDrag);
 

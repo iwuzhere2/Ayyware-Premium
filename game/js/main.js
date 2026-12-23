@@ -109,7 +109,7 @@ const Game = {
     flushLevels(() => {
       if (stageReward(b, earned, finish)) return;
       if (b.kind === 'elite') {
-        const ups = Player.draft(P, 3, 'rare');
+        const ups = withTrophy(b.cap, Player.draft(P, 3, 'rare'));
         UI.draft('Elite Destroyed', `Salvage recovered: ◆ ${earned}. Claim a rare prize.`, ups, finish, { skipSalt: 25 });
       } else {
         UI.draft('Battle Won', `◆ ${earned} Veyl-salt salvaged. ${b.kills} ships destroyed.`, Player.draft(P, 3), finish, { skipSalt: 12 });

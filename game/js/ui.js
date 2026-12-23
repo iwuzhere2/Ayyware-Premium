@@ -62,7 +62,7 @@ const badge = (u) => { const m = /_(infuse|potency|dur|affinity)$/.exec(u.id || 
 const scenery = (u, w, h) => { const s = Ink.hash(u.id || u.name || 'x'), k = u.rarity === 'legendary' || u.rarity === 'epic' ? 'rays' : ['dunes', 'dots', 'speed', 'rings', 'dunes'][s % 5]; return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${Ink.backdrop(k, w, h, s)}</svg>`; };
 const SLASH = '<svg class="slash" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M98.500-1L102-1 86.500 101 82.500 101 89 55z"/></svg>';
 const tagName = (t) => (ELEMENTS[t] ? ELEMENTS[t].name : t[0].toUpperCase() + t.slice(1));
-const hintsFor = (u) => Player.convHints(P, u).map((h) => `<div class="hint${h.done ? ' done' : ''}">${h.done ? 'Completes' : 'Toward'} ${esc(h.name)}${h.done ? '' : ` ${h.h}/${h.t}`}</div>`).join('');
+const hintsFor = (u) => Player.convHints(P, u).map((h) => h.evo ? `<div class="hint">${h.h ? 'Ready to become' : 'Can become'} ${esc(h.name)} at weapon level ${EVO_LEVEL}</div>` : `<div class="hint${h.done ? ' done' : ''}">${h.done ? 'Completes' : 'Toward'} ${esc(h.name)}${h.done ? '' : ` ${h.h}/${h.t}`}</div>`).join('');
 const HOUSEC = { corvane: ['#d9622b', '#e98a4b', '#46424c'], ashguard: ['#b3262b', '#cf4a3a', '#e3ae3f'], throne: ['#2a3d6b', '#41578c', '#ece0c6'], lattice: ['#1f5a55', '#2f7a70', '#e8dcc0'], riftborn: ['#43265f', '#61408a', '#eab7c4'] };
 const HULLC = { kestrel: ['#e6a558', '#f0bd78', '#d08a42'], strider: ['#7fb9ae', '#98cabd', '#5f9f96'], bulwark: ['#d98a5a', '#e6a273', '#b96a40'], wraith: ['#a58ac4', '#b9a2d3', '#8469a6'] };
 
@@ -74,7 +74,7 @@ const UI = {
     for (const s of document.querySelectorAll('.screen')) s.classList.toggle('on', s.id === id);
     this.cur = id; $('ui').classList.toggle('covered', id !== null);
     $('pausebtn').style.display = id === null && Game.state === 'play' ? 'block' : 'none';
-    const sb = $('surgebtn'); sb.classList.toggle('can', id === null && typeof trySurge === 'function'); sb.classList.toggle('lefty', !!store.get('vf_left', 0));
+    const sb = $('surgebtn'); sb.classList.toggle('can', id === null && typeof trySurge === 'function'); sb.classList.toggle('lefty', !!store.get('vf_left', 0)); $('deflectbtn').classList.toggle('can', id === null); $('deflectbtn').classList.toggle('lefty', !!store.get('vf_left', 0));
   },
   hideAll() { this.show(null); },
   toast(msg, color = '#c23b22') {
@@ -208,9 +208,9 @@ const UI = {
 
   // ---------------- Drafts ----------------
   cardHTML(u, used, o = {}) {
-    const n = P.ups[u.id] || 0, k = o.emb || emblemFor(u, used), t = ((Ink.hash(u.id || u.name) % 9) - 4) + 'deg';
-    return `<div class="clip"><div class="scn">${scenery(u, 150, 180)}</div>${SLASH}</div><div class="tx"><h3>${esc(u.name)}</h3><div class="ds">${icons(esc(u.desc))}</div>${o.plain ? '' : hintsFor(u)}<div class="tags">${[...new Set(u.tags)].map(tagName).map(esc).join(', ')}</div></div>
-      <img class="em" style="--tilt:${t}" src="${emb(k, u.rarity === 'common')}" alt="" draggable="false">${badge(u)}<div class="rar" data-ink="${{ epic: 'burst', legendary: 'burst' }[u.rarity] || 'tab'}" data-w="2.8">${o.rar || RARN[u.rarity] + (u.max > 1 ? ` ${n}/${u.max}` : '')}</div>`;
+    const live = u.form && !o.plain, n = P.ups[u.id] || 0, k = o.emb || (live ? 'kinetic' : emblemFor(u, used)), t = ((Ink.hash(u.id || u.name) % 9) - 4) + 'deg';
+    return `<div class="clip"><div class="scn">${scenery(u, 150, 180)}${live ? `<canvas class="shots" data-form="${u.id}" width="300" height="360"></canvas>` : ''}</div>${SLASH}</div><div class="tx"><h3>${esc(u.name)}</h3><div class="ds">${icons(esc(u.desc))}</div>${o.plain ? '' : hintsFor(u)}<div class="tags">${[...new Set(u.tags)].map(tagName).map(esc).join(', ')}</div></div>
+      ${live ? '' : `<img class="em" style="--tilt:${t}" src="${emb(k, u.rarity === 'common')}" alt="" draggable="false">`}${badge(u)}<div class="rar" data-ink="${{ epic: 'burst', legendary: 'burst' }[u.rarity] || 'tab'}" data-w="2.8">${o.rar || RARN[u.rarity] + (u.max > 1 ? ` ${n}/${u.max}` : '')}</div>`;
   },
   deal(items, onPick) {
     const box = $('dr-cards'); box.innerHTML = ''; box.className = 'cards'; let picked = false;
@@ -219,6 +219,7 @@ const UI = {
       b.onclick = () => { if (picked) return; picked = true; Audio2.play('power', 0.5); b.classList.add('pick'); box.classList.remove('deal'); box.classList.add('drop'); if (REDUCED) onPick(it); else setTimeout(() => onPick(it), 330); };
       box.appendChild(b);
     });
+    for (const c of box.querySelectorAll('canvas.shots')) try { formPreview(c, c.dataset.form); } catch (e) { /* a picture, nothing more */ }
     void box.offsetWidth; box.classList.add('deal');
   },
   small(text, fn, cls = '') { const b = document.createElement('button'); b.className = 'btn small ' + cls; b.dataset.ink = 'btn'; b.innerHTML = text; b.onclick = fn; $('dr-row').appendChild(b); return b; },
@@ -358,6 +359,7 @@ const UI = {
       if (tab === 'build') {
         const Wd = WEAPONS[P.weapon], S = P.S, st = (n, v) => `<div><span>${n}</span><b>${v}</b></div>`;
         body += `<div class="li"><b style="color:#8c2a1c">${esc(Wd.name)}</b><span class="rr">Level ${P.wlevel}/8</span> ${this.el(Wd.elem)}<br>${esc(Wd.desc)}</div>`;
+        { const EV = EVOLUTIONS[P.weapon], u = UPG['f_' + EV.form] || UPG[EV.form]; body += `<div class="li${P.evo ? ' active' : ''}"><b style="color:#8c2a1c">${esc(EV.name)}</b><span class="rr">${P.evo ? 'Evolved' : `${Math.min(2, P.ups[u.id] || 0)}/2, level ${P.wlevel}/${EVO_LEVEL}`}</span><br>${esc(EV.desc)}<br><i class="muted">${esc(Wd.name)} at level ${EVO_LEVEL} with two of ${esc(u.name)}</i></div>`; }
         body += `<div class="li"><b style="color:#8c2a1c">${esc(P.hull.name)}</b><br>${esc(P.hull.desc)}</div>`;
         body += `<div class="li"><div class="stats">${st('Hull', Math.ceil(P.hp) + '/' + S.maxHp)}${st('Armour', S.armor)}${st('Damage', '×' + S.dmg.toFixed(2))}${st('Fire rate', '×' + S.rate.toFixed(2))}${st('Critical', Math.round(S.crit * 100) + '%')}${st('Crit damage', '×' + S.critMult.toFixed(2))}${st('Pierce', '+' + S.pierce)}${st('Extra shots', '+' + S.extraProj)}${st('Shields', S.shieldMax)}${st('Evasion', Math.round(S.dodge * 100) + '%')}${st('Area', '×' + S.area.toFixed(2))}${st('Reactions', '×' + S.reactDmg.toFixed(2))}</div>
           ${ELEMENT_IDS.some((e) => S.infuse[e] > 0) ? 'Infusions: ' + ELEMENT_IDS.filter((e) => S.infuse[e] > 0).map((e) => this.el(e) + ' ' + Math.round(S.infuse[e] * 100) + '%').join(', ') : ''}</div>`;
@@ -402,7 +404,7 @@ const UI = {
     if ($('vol-m')) $('vol-m').oninput = (e) => Audio2.setVol('music', +e.target.value);
     if ($('vol-s')) $('vol-s').oninput = (e) => Audio2.setVol('sfx', +e.target.value);
     if ($('st-shake')) $('st-shake').oninput = (e) => { FEEL.shake = +e.target.value; store.set('vf_feel', { shake: FEEL.shake, hitstop: FEEL.hitstop }); };
-    if ($('st-hand')) for (const b of $('st-hand').children) b.onclick = () => { store.set('vf_left', +b.dataset.l); $('surgebtn').classList.toggle('lefty', b.dataset.l === '1'); for (const o of $('st-hand').children) for (const k of ['on', 'primary']) o.classList.toggle(k, o === b); };
+    if ($('st-hand')) for (const b of $('st-hand').children) b.onclick = () => { store.set('vf_left', +b.dataset.l); for (const q of ['surgebtn', 'deflectbtn']) $(q).classList.toggle('lefty', b.dataset.l === '1'); for (const o of $('st-hand').children) for (const k of ['on', 'primary']) o.classList.toggle(k, o === b); };
     if ($('st-diff')) this.diffPicker($('st-diff'), $('st-diffd'), 'btn small');
   },
   codex() {
@@ -432,7 +434,8 @@ const UI = {
 { // Surge: its own finger, never the one that is steering.
   const sb = $('surgebtn');
   sb.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const f = window.trySurge || (typeof trySurge === 'function' ? trySurge : null); if (f) f(); });
-  for (const t of ['touchstart', 'click', 'dblclick']) sb.addEventListener(t, (e) => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); }, { passive: false });
+  const db = $('deflectbtn'); db.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (window.tryDeflect) tryDeflect(); });
+  for (const q of [sb, db]) for (const t of ['touchstart', 'click', 'dblclick']) q.addEventListener(t, (e) => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); }, { passive: false });
 Ink.watch($('frame'));
   // decode what a first draft will need before it is asked for
   addEventListener('load', () => setTimeout(() => { for (const n of ['em_reaction', 'em_mask', 'em_kinetic_1', 'em_hull_1', 'em_thermal_1', 'ship_p_kestrel']) new Image().src = UIA + n + '.webp'; }, 900));

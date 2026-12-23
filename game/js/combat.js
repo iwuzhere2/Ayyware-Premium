@@ -26,7 +26,7 @@ let P = null; // the player during a run (set by Game)
 // ---------- Battle setup ----------
 function startBattle(cfg) {
   C.enemies.length = 0; C.pb.length = 0; C.eb.length = 0; C.pickups.length = 0; C.fx.length = 0; C.zones.length = 0; C.texts.length = 0; C.bolts.length = 0;
-  C.sched = []; C.hitstop = 0; C.t = 0; C.dmgDone = 0; C.waveIdx = 0; C.waveT = 0; C.done = false; C.bossRef = null; C.auxT = {}; C.hits = 0; C.shotCount = 0;
+  C.sched = []; C.hitstop = 0; C.t = 0; C.heavyT = C.strikeT = C.lensT = -9; C.lastStop = -9; C.dmgDone = 0; C.waveIdx = 0; C.waveT = 0; C.done = false; C.bossRef = null; C.auxT = {}; C.hits = 0; C.shotCount = 0; C.trails = []; C.moonAt = C.rainT = C.spkT = C.raT = C.wireT = 0; C.turn = null; C.arena = null; C.gale = C.galeT = 0; P.defT = P.defCd = 0; P.stolen = null;
   C.battle = cfg; cfg.mods = cfg.mods || []; spiceStart(cfg); cfg.waves = buildWaves(cfg); cfg.kills = 0; cfg.salt0 = P.salt; stageStart(cfg);
   P.x = W / 2; P.y = H - 170; P.inv = 1.5; P.shield = P.S.shieldMax; P.blinkCd = 0;
   if (P.S.flags.resolveeach) P.resolveUsed = false;
@@ -39,7 +39,7 @@ function buildWaves(cfg) {
   if (kind === 'boss') return stageWaves(cfg, waves);
   if (kind === 'elite') waves.push({ beat: 'open', type: pick(['chevron', 'pincer', 'ribbon2', 'checker']), q: act > 1 ? 1 : 0, f });
   else waves.push(...composeBattle(act, row, f, (hasMod('dense') ? 2 : 0) + (hasMod('rich') ? 1 : 0)));
-  if (kind === 'elite') waves.push({ elite: true, f });
+  if (kind === 'elite') waves.push({ beat: 'build', type: pick(['wheel', 'crossfire', 'hammer']), q: act > 1 ? 1 : 0, f }, { turn: pickTurn(cfg), f }, { elite: true, f });
   return stageWaves(cfg, waves);
 }
 const ACT_HP = [1.4, 17, 200];
@@ -51,6 +51,7 @@ function nextWave() {
   if (C.waveIdx >= b.waves.length) return;
   const w = b.waves[C.waveIdx++]; C.waveT = 0; C.waveN = 0;
   fxEv('wave', { i: C.waveIdx, n: b.waves.length, beat: w.boss ? 'boss' : w.elite || w.mini || w.hunter ? 'captain' : w.beat || 'build', type: w.type });
+  if (w.turn) return startTurn(w.turn);
   if (w.boss) return spawnBoss(w.boss);
   if (w.elite) return spawnElite();
   if (stageWave(w)) return;
@@ -94,7 +95,7 @@ function spawnBoss(act) {
 }
 
 // ---------- Player firing ----------
-function pDmg() { return P.S.dmg * (P.S.flags.stillsuit && P.still ? 1.35 : 1) * (P.S.flags.conflux ? 1 + 0.07 * distinctElems() : 1) * wrathDmg() * (P.nerve > 0 ? 1.25 : 1) * (P.S.flags.cornered && P.hp < P.S.maxHp * 0.4 ? 1.35 : 1); }
+function pDmg() { return P.S.dmg * (P.S.flags.ledger ? 1 + Math.min(0.25, P.salt / 2500) : 1) * (P.S.flags.stillsuit && P.still ? 1.35 : 1) * (P.S.flags.conflux ? 1 + 0.07 * distinctElems() : 1) * wrathDmg() * (P.nerve > 0 ? 1.25 : 1) * (P.S.flags.cornered && P.hp < P.S.maxHp * 0.4 ? 1.35 : 1); }
 function distinctElems() { let n = 0; for (const e of ELEMENT_IDS) if (P.hasElem(e)) n++; return n; }
 function fireRate() { return P.S.rate * (P.S.flags.momentum && !P.still ? 1.2 : 1) * (P.evadeBuff > 0 ? 1.5 : 1) * (P.boon && P.boon.id === 'overdrive' ? 1.8 : 1) * (P.surging > 0 && P.hullId === 'strider' ? 1.7 : 1) * (P.S.flags.cornered && P.hp < P.S.maxHp * 0.4 ? 1.2 : 1) * (P.weapon === 'pulse' && mile(8) ? 1 + 0.1 * (C.tier || 0) : 1) * (P.S.flags.warcrown && C.tier >= 3 ? 1.2 : 1); }
 const mile = (n) => P.wlevel >= n; // weapon milestones: see WEAPONS[id].miles
@@ -106,7 +107,7 @@ function addPB(o) {
   C.shotCount++; C.recoil = 0.04;
   if (b.src !== 'aux' && P.S.flags.prism && C.shotCount % (P.S.flags.prismfast ? 2 : 4) === 0) b.prism = pick(ELEMENT_IDS);
   C.pb.push(b);
-  if (P.boon && P.boon.id === 'twin' && b.src !== 'aux' && !b.raw) C.pb.push(Object.assign({}, b, { x: P.twinX + (b.x - P.x), dmg: b.dmg * 0.6, src: 'aux', hit: b.hit ? new Set() : null }));
+  const tw = P.boon && P.boon.id === 'twin' ? 0.6 : P.S.flags.shadow ? 0.3 : 0; if (tw && !b.src && !b.raw) C.pb.push(Object.assign({}, b, { x: P.twinX + (b.x - P.x), dmg: b.dmg * tw, src: 'aux', hit: b.hit ? new Set() : null }));
   return b;
 }
 function updateWeapon(dt) {
@@ -119,13 +120,13 @@ function updateWeapon(dt) {
   if (C.fireT > 0) return;
   C.fireT += 1 / Wd.rate;
   if (C.fireT < -0.2) C.fireT = 0;
-  if (P.weapon === 'scatter' && mile(8) && (C.volleyN || 0) % 3 === 2) { C.volleyN++; later(0.1, () => fireVolley(Wd, L, S, w, el, col, dmg, spd)); }
-  C.volleyN = (C.volleyN || 0) + 1; fireVolley(Wd, L, S, w, el, col, dmg, spd);
-  if (S.flags.afterimage && C.volleyN % 5 === 0) later(0.07, () => fireVolley(Wd, L, S, w, el, col, dmg, spd));
+  if (P.weapon === 'scatter' && mile(8) && (C.volleyN || 0) % 3 === 2) { C.volleyN++; later(0.1, () => volley(Wd, L, S, w, el, col, dmg, spd)); }
+  C.volleyN = (C.volleyN || 0) + 1; volley(Wd, L, S, w, el, col, dmg, spd);
+  if (S.flags.afterimage && C.volleyN % 5 === 0) later(0.07, () => volley(Wd, L, S, w, el, col, dmg, spd));
 }
 function fireVolley(Wd, L, S, w, el, col, dmg, spd) {
   const x = P.x, y = P.y - 30, N = C.volleyN;
-  if (Wd.kind === 'flame') SX('hold', 'lp_ember'); else SX('shot', P.weapon, x);
+  if (Wd.kind === 'flame') SX('hold', 'lp_ember'); else { SX('shot', P.weapon, x); fxEv('muzzle', { c: P.evo ? EVOLUTIONS[P.evo].color : Wd.elem === 'kinetic' ? '#ffd27a' : col, s: Wd.rate > 5 ? 15 : Wd.kind === 'rail' ? 34 : 25 }); if (Wd.rate < 4) { C.recoil = 0.12; C.shake = Math.max(C.shake, 1.6); } }
   const xp = S.extraProj + (S.flags.warcrown && C.tier >= 3 ? 1 : 0);
   switch (Wd.kind) {
     case 'stream': {
@@ -135,9 +136,9 @@ function fireVolley(Wd, L, S, w, el, col, dmg, spd) {
       for (let i = 0; i < n; i++) {
         const off = (i - (n - 1) / 2);
         const ang = off * (L >= 5 ? 0.06 : 0.035);
-        addPB({ x: x + off * 12, y, vx: Math.sin(ang) * spd, vy: -Math.cos(ang) * spd, dmg: dmg * over, el, color: el === 'kinetic' ? '#a9e1ff' : col, r: 4 + (Wd.pierce ? 0 : 1), pierce: Wd.pierce || 0, home: w.home * 2, grow: w.grow, spr: 'proj_player' });
+        addPB({ x: x + off * 12, y, vx: Math.sin(ang) * spd, vy: -Math.cos(ang) * spd, dmg: dmg * over, el, color: el === 'kinetic' ? '#58c8f2' : col, r: 4 + (Wd.pierce ? 0 : 1), pierce: Wd.pierce || 0, home: w.home * 2, grow: w.grow, spr: 'proj_player' });
       }
-      if (P.weapon === 'pulse' && mile(3)) for (const s of [-1, 1]) addPB({ x: x + s * 26, y: y + 14, vx: Math.sin(s * 0.3) * spd, vy: -Math.cos(0.3) * spd, dmg: dmg * 0.7, el, color: '#a9e1ff', r: 5 });
+      if (P.weapon === 'pulse' && mile(3)) for (const s of [-1, 1]) addPB({ x: x + s * 26, y: y + 14, vx: Math.sin(s * 0.3) * spd, vy: -Math.cos(0.3) * spd, dmg: dmg * 0.7, el, color: '#58c8f2', r: 5 });
       if (P.weapon === 'pulse' && mile(5) && N % 9 === 0) { addPB({ x, y, vy: -spd * 1.15, dmg: dmg * 7, el, color: '#ffffff', r: 12, pierce: 3, grow: 1 }); }
       if (P.weapon === 'rime' && S.flags.hoarfrost && C.rimeCount % 6 === 0) for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.14; addPB({ x, y, vx: Math.sin(a) * spd, vy: -Math.cos(a) * spd, dmg: dmg * 0.8, el, color: col, r: 4, pierce: 1 }); }
      
@@ -217,20 +218,17 @@ function updateBeam(dt) {
   const dmgPerTick = Wd.dmg * pDmg() * (1 + 0.08 * (L - 1));
   C.beamTick = (C.beamTick || 0) - dt * fireRate();
   const tick = C.beamTick <= 0; if (tick) C.beamTick += 1 / Wd.rate;
-  const beams = [{ x: P.x, w: width, m: 1 }];
-  if (S.w.twin) { beams.push({ x: P.x - 26, w: width * 0.6, m: 0.4, ang: -0.18 }); beams.push({ x: P.x + 26, w: width * 0.6, m: 0.4, ang: 0.18 }); }
+  const beams = beamPieces(width);
   C.beams = beams;
   if (!tick) return;
   if (mile(8)) for (const b of C.eb) if (!b.dead && b.y < P.y && Math.abs(b.x - P.x) < width / 2 + b.r) { b.dead = true; spark(b.x, b.y, '#9ad8ff', 2); }
   // The lance bites deeper the longer it rests on one hull.
-  let first = null; for (const e of C.enemies) if (!e.dead && e.delay <= 0 && e.y < P.y && e.y > -30 && !e.mute && Math.abs(e.x - P.x) < width / 2 + e.r && (!first || (e.boss || e.cap ? 1 : 0) > (first.boss || first.cap ? 1 : 0) || (e.y > first.y && !(first.boss || first.cap)))) first = e;
+  let first = null; for (const e of C.enemies) if (!e.dead && e.delay <= 0 && e.y < P.y && e.y > -30 && !e.mute && segHit(beams[0], e) && (!first || (e.boss || e.cap ? 1 : 0) > (first.boss || first.cap ? 1 : 0) || (e.y > first.y && !(first.boss || first.cap)))) first = e;
   if (first && first === C.focus) C.focusT = Math.min(1, C.focusT + 1 / Wd.rate / 1.8); else { C.focus = first; C.focusT = 0; }
   const bite = 1 + C.focusT * (mile(3) ? 1 : 0.5);
-  for (const bm of beams) for (const e of C.enemies) {
-    if (e.dead || e.delay > 0 || e.y > P.y || e.y < -40) continue;
-    const bx = bm.x + (bm.ang || 0) * (P.y - e.y);
-    if (Math.abs(e.x - bx) < bm.w / 2 + e.r) hitEnemy(e, dmgPerTick * bm.m * (e === first ? bite : 1), { el: 'veyl', canCrit: true, infuse: true, procMult: 0.25 });
-  }
+  for (const bm of beams) for (const e of C.enemies) if (!e.dead && e.delay <= 0 && e.y > -40 && segHit(bm, e)) hitEnemy(e, dmgPerTick * bm.m * (e === first ? bite : 1), { el: 'veyl', canCrit: true, infuse: true, procMult: 0.25 });
+  if (first && C.t > (C.lensT || 0)) { C.lensT = C.t + 0.2; formHit({ x: first.x + rand(-14, 14), y: first.y + first.r * 0.6, r: 8, dmg: dmgPerTick * 4.5, blast: fm('blast'), barb: fm('barb') * 2, rain: fm('rain'), el: 'veyl', color: '#6fdcff' }, first); }
+  beamSparks(dmgPerTick * Wd.rate);
   if (mile(5) && first && (C.refr = (C.refr || 0) + 1) % 3 === 0) { const used = new Set([first]); for (let i = 0; i < 2; i++) { const t = nearestEnemy(first.x, first.y, 260, used); if (!t) break; used.add(t); C.bolts.push({ pts: [{ x: first.x, y: first.y }, { x: t.x, y: t.y }], t: 0.07, color: '#9ad8ff' }); hitEnemy(t, dmgPerTick * 1.3, { el: 'veyl', canCrit: true, infuse: true, procMult: 0.4 }); } }
 }
 function chainLightning(from, tgt, dmg, jumps, el, used, col, decay = 0.85) {
@@ -510,6 +508,7 @@ function killEnemy(e) {
   if (e.part) { if (!e.sweep) partLost(e); else { boom(e.x, e.y, 60); return; } }
   if (e.bomb && !e.sweep) { vatBurst(e, true); gainSurge(2); return; }
   if (e.type === 'missile') { spark(e.x, e.y, '#ffb347', 6); if (!e.sweep) gainSurge(1); return; }
+  if (e.crate && C.turn) C.turn.got++;
   if (e.rb && !e.sweep) ribbonKill(e);
   if (e.purse) spillPurse(e);
   fxEv('kill', { x: e.x, y: e.y, r: e.r, size: e.vis || e.size, f: e.f, type: e.type, big: !!(e.boss || e.cap), boss: e.boss, cap: e.cap, champ: e.champ, part: !!e.part, id: e.id });
@@ -523,9 +522,9 @@ function killEnemy(e) {
   if (Math.random() < 0.33 || e.elite) boom(e.x, e.y, e.elite ? 130 : Math.min(e.size, 60));
   if (true) boom(e.x, e.y, e.size); else { spark(e.x, e.y, '#fba64c', 6); spark(e.x, e.y, '#dcd1b8', 3); if (e.size > 60) C.shake = Math.max(C.shake, e.size / 14); Audio2.play(e.size > 80 ? 'boom' : 'explode', e.size > 80 ? 0.6 : 0.3, rand(0.9, 1.2), 0.04); }
   if (!e.sweep) {
-    const xpv = e.xp * S.xpGain * wrathLoot();
+    const long = C.battle.kind === 'battle' ? 0.62 : 0.85, xpv = e.xp * S.xpGain * wrathLoot() * long; // more ships to a fight, each worth a little less
     for (let i = 0, n = Math.min(6, Math.ceil(xpv / 2)); i < n; i++) C.pickups.push({ kind: 'xp', x: e.x + rand(-12, 12), y: e.y + rand(-12, 12), vx: rand(-60, 60), vy: rand(-80, 20), v: xpv / n });
-    if (Math.random() < Math.min(1, e.salt * 0.5)) C.pickups.push({ kind: 'salt', x: e.x, y: e.y, vx: rand(-40, 40), vy: rand(-60, 0), v: Math.max(1, Math.round(e.salt * 1.4 * S.saltGain * wrathLoot())) });
+    if (Math.random() < Math.min(1, e.salt * 0.5 * long)) C.pickups.push({ kind: 'salt', x: e.x, y: e.y, vx: rand(-40, 40), vy: rand(-60, 0), v: Math.max(1, Math.round(e.salt * 1.4 * S.saltGain * wrathLoot())) });
     const coreCh = (e.boss || (e.elite && !e.mate) ? 1 : e.type === 'carrier' ? 0.06 : e.type === 'heavy' ? 0.025 : 0.003) * (S.flags.salvage ? 1.4 : 1);
     const owed = C.battle && !C.battle.coreGiven && C.waveIdx >= 2 && C.battle.kind === 'battle' && (C.battle.act === 1 ? C.battle.row <= 1 : C.battle.row === 0);
     if (!e.part && (owed || Math.random() < coreCh)) { if (C.battle) C.battle.coreGiven = true; C.pickups.push({ kind: 'core', x: e.x, y: e.y, vx: 0, vy: -40 }); }
@@ -595,6 +594,7 @@ function updateEnemy(e, dt) {
     return;
   }
   if (e.boss || e.elite) return updateBigShip(e, sdt, dt);
+  if (e.mode === 'turn' && turnFly(e, sdt)) return;
   if (['ram', 'homing', 'ribbon', 'drop', 'vat'].includes(e.mode) && moveSpecial(e, sdt)) return;
   switch (e.mode) {
     case 'path': {
@@ -672,17 +672,18 @@ function updateBigShip(e, sdt, dt) {
     const fr = e.hp / e.maxHp;
     const ph = fr > 0.66 ? 1 : fr > 0.36 ? 2 : fr > 0.12 ? 3 : 4;
     if (ph !== e.phase) { e.phase = ph; e.shieldHp = e.shieldMax * 0.6; C.eb.length = 0; fxEv('phase', { e, phase: ph, x: e.x, y: e.y, r: e.vis / 2 }); ring(e.x, e.y, 200, '#fff'); C.shake = Math.max(C.shake, 10); hitstop(0.12); if (window.UI) UI.bossPhase(e); if (ph < 4) return bridge(e, ph); }
-  } else if (e.cap && e.phase < 2 && e.hp < e.maxHp * 0.5) {
+  } else if (e.cap && e.phase < 2 && e.hp < e.maxHp * 0.62) {
     e.phase = 2; e.pattern = 0; e.shieldHp = e.shieldMax * 0.5; fxEv('phase', { e, phase: 2, x: e.x, y: e.y, r: e.vis / 2 }); ring(e.x, e.y, 200, '#ff9b3a'); C.shake = Math.max(C.shake, 10); hitstop(0.1); UI.toast(e.name + ' is wounded, and angry', '#ff5a4a');
     if (e.role === 'hunter' && !Game.run.hunterBled) { Game.run.hunterBled = true; e.mode = 'flee'; UI.toast('"Not today, then."', '#d9d4c7'); }
   }
+  else if (e.cap && e.phase === 2 && e.hp < e.maxHp * 0.26 && !(e.mate) && e.mode === 'hover') { lastStand(e); return; }
   e.spin += sdt * (e.boss === 3 ? 1.6 : 1.1);
   if (e.patT > 0) return;
   const ph = e.phase || 1;
   const pats = e.boss ? BOSS_PATTERNS[e.boss][ph - 1] : CAPTAINS[e.cap].phases[ph - 1];
   const name = pats[e.pattern++ % pats.length];
   runPattern(e, name, act);
-  e.patT /= (0.55 + 0.45 * gunRate()) * (e.phase === 4 || e.enraged ? 1.4 : 1) * 1.22 * (1 + 0.16 * (act - 1));
+  e.patT /= (0.55 + 0.45 * gunRate()) * (e.phase === 4 || e.enraged ? 1.3 : 1) * 1.22 * (1 + 0.16 * (act - 1));
 }
 function runPattern(e, name, act) {
   const a0 = aimAt(e);
@@ -717,9 +718,16 @@ function addText(x, y, s, color, scale = 1, label = false) {
   C.texts.push({ x, y: Math.max(label ? 96 : 84, y), s: String(s), color, t: label ? 0.9 : 0.6, t0: label ? 0.9 : 0.6, scale, label });
 }
 
+// The weight of a blow: how much of the hull it took, never less than a tap. Heavy ones stop time for a blink, shake the page and boom.
+function strike(b, e) {
+  const big = e.boss || e.elite, w = clamp(b.dmg / (big ? e.maxHp * 0.006 : e.maxHp * 0.3), 0, 2.4), k = 0.55 + 0.55 * w + (b.r > 11 ? 0.5 : 0) + (b.kind === 'rail' ? 0.8 : 0), heavy = k > 1.45 && C.t - (C.heavyT || -9) > 0.11;
+  if (b.kind === 'flame' && Math.random() > 0.16) return; if (!heavy && C.t - (C.strikeT || -9) < 0.012) return; C.strikeT = C.t;
+  fxEv('strike', { x: b.x, y: b.y, a: Math.atan2(b.vx, -b.vy), c: ELEMENTS[b.prism || b.tin || b.el].color, k: b.kind === 'flame' ? 0.4 : k, heavy, e });
+  if (heavy) { C.heavyT = C.t; C.shake = Math.max(C.shake, 2.5 + k * 1.3); if (k > 2) hitstop(0.035); SX('play', 'part_break', 0.32, 1.35, 0.1, e.x); }
+}
 // ---------- Player update ----------
 function hurtPlayer(dmg) {
-  if (P.inv > 0 || Game.state !== 'play' || C.done) return;
+  if (P.inv > 0 || Game.state !== 'play' || C.done || parry()) return;
   const R = Game.run, early = R && R.act === 1 ? R.totalNodes || 0 : 9, A = R ? R.act : 0;
   dmg *= early < 4 ? 0.7 + 0.075 * early : 1; // the first few places teach before they punish
   if (DIFFS.indexOf(diff()) < 2) dmg *= A === 1 && C.bossRef && C.bossRef.cap ? 0.78 : A === 2 ? 0.88 : 1; // Unwritten gives no quarter
@@ -767,7 +775,7 @@ function updatePlayer(dt) {
     for (const e of C.enemies) if (!e.dead && e.delay <= 0) { const t = ((e.x - ox2) * (P.x - ox2) + (e.y - oy2) * (P.y - oy2)) / (160 * 160); const cx = ox2 + (P.x - ox2) * clamp(t, 0, 1), cy = oy2 + (P.y - oy2) * clamp(t, 0, 1); if ((e.x - cx) ** 2 + (e.y - cy) ** 2 < (e.r + 30) ** 2) react(e, 'veyl', 'void', 40 * pDmg(), 2); }
     C.bolts.push({ pts: [{ x: ox2, y: oy2 }, { x: P.x, y: P.y }], t: 0.25, color: '#ffffff' }); Audio2.play('warp', 0.5, 1.3);
   }
-  Input.tapBlink = false;
+  Input.tapBlink = false; if (Input.deflect) { Input.deflect = false; tryDeflect(); } if (S.flags.shadow && !(P.boon && P.boon.id === 'twin')) P.twinX = clamp(W - P.x, 24, W - 24);
   P.trail = (P.trail || 0) + dt;
 }
 
@@ -776,14 +784,15 @@ function stepCombat(dt) {
   C.t += dt; C.waveT += dt; if (C.recoil > 0) C.recoil -= dt;
   if (C.sched.length) { const due = C.sched.filter((j) => j.at <= C.t); if (due.length) { C.sched = C.sched.filter((j) => j.at > C.t); for (const j of due) j.fn(); } }
   updatePlayer(dt); zoneSounds();
-  updateWeapon(dt); updateBeam(dt); updateAux(dt); spiceUpdate(dt); stageUpdate(dt);
+  updateWeapon(dt); updateBeam(dt); updateAux(dt); spiceUpdate(dt); stageUpdate(dt); formsUpdate(dt); deflectUpdate(dt); turnUpdate(dt); setsUpdate(dt);
   const S = P.S;
   // player bullets
   for (const b of C.pb) {
     if (b.dead) continue;
     b.age += dt; b.life -= dt;
     if (b.life <= 0) { if (b.kind === 'orb' && (S.flags.orbcollapse || mile(8))) { aoe(b.x, b.y, b.r * 2.2, b.dmg * 3 * (S.flags.orbcollapse && mile(8) ? 2 : 1) * (b.fed || 1), 'void'); ring(b.x, b.y, b.r * 2.2, '#b46bff', true); } b.dead = true; continue; }
-    if (b.home || b.kind === 'missile') {
+    if (b.fx && formStep(b, dt)) continue;
+    if ((b.home && !b.back2) || b.kind === 'missile') {
       const t = nearestEnemy(b.x, b.y, b.kind === 'missile' ? 700 : 260);
       if (t) { const a = Math.atan2(t.y - b.y, t.x - b.x), cur = Math.atan2(b.vy, b.vx); let d = a - cur; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; const na = cur + clamp(d, -b.home * dt, b.home * dt); const sp = b.kind === 'missile' ? Math.min(b.maxSpd, Math.hypot(b.vx, b.vy) + 900 * dt) : Math.hypot(b.vx, b.vy); b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp; }
       else if (b.kind === 'missile') b.vy -= 600 * dt;
@@ -800,17 +809,17 @@ function stepCombat(dt) {
       if (b.tick <= 0) { b.tick = 0.12; for (const e of C.enemies) if (!e.dead && e.delay <= 0 && dist2(e, b) < (b.r + e.r) ** 2) hitEnemy(e, b.dmg * (b.fed || 1) * (e.boss || e.elite ? 2 : 1), { el: 'void', canCrit: true, infuse: true, procMult: 0.4, prism: b.prism }); }
     }
     b.x += b.vx * dt; b.y += b.vy * dt;
-    if (b.y < -60 || b.y > H + 60 || b.x < -60 || b.x > W + 60) { b.dead = true; continue; }
+    if ((b.y < -60 && b.src !== 'sky') || b.y > H + 60 || b.x < -60 || b.x > W + 60) { b.dead = true; continue; }
     if (b.kind === 'orb') continue;
     if (S.flags.bulletcut && b.src !== 'aux') for (const eb of C.eb) if (!eb.dead && (eb.x - b.x) ** 2 + (eb.y - b.y) ** 2 < (b.r + eb.r) ** 2 && Math.random() < 0.25) { eb.dead = true; spark(eb.x, eb.y, '#fff', 3); }
     if (b.burn) for (const eb of C.eb) if (!eb.dead && (eb.x - b.x) ** 2 + (eb.y - b.y) ** 2 < (b.r + eb.r) ** 2 && Math.random() < 0.3) eb.dead = true;
-    if (b.slow) for (const eb of C.eb) if (!eb.slowed && !eb.orbit && Math.abs(eb.y - b.y) < 16 && Math.abs(eb.x - b.x) < b.ww) { eb.slowed = true; eb.vx *= 0.6; eb.vy *= 0.6; }
+    if (b.slow) for (const eb of C.eb) if (!eb.slowed && !eb.orbit && waveTouches(b, eb.x, eb.y, 0, 16)) { eb.slowed = true; eb.vx *= 0.6; eb.vy *= 0.6; }
     if (P.weapon === 'rime' && mile(8) && b.src !== 'aux' && b.kind === 'bolt') for (const eb of C.eb) if (!eb.slowed && !eb.orbit && (eb.x - b.x) ** 2 + (eb.y - b.y) ** 2 < 900) { eb.slowed = true; eb.vx *= 0.55; eb.vy *= 0.55; }
-    if (b.kind === 'wave' && (S.flags.wavecut || b.eat)) for (const eb of C.eb) if (!eb.dead && Math.abs(eb.y - b.y) < 14 && Math.abs(eb.x - b.x) < b.ww) eb.dead = true;
+    if (b.kind === 'wave' && (S.flags.wavecut || b.eat)) for (const eb of C.eb) if (!eb.dead && waveTouches(b, eb.x, eb.y, 0, 14)) eb.dead = true;
     for (const e of C.enemies) {
       if (e.dead || e.delay > 0 || e.y < -30) continue;
       let hit;
-      if (b.kind === 'wave') hit = Math.abs(e.y - b.y) < e.r + 10 && Math.abs(e.x - b.x) < b.ww + e.r;
+      if (b.kind === 'wave') hit = waveTouches(b, e.x, e.y, e.r, 10);
       else hit = (e.x - b.x) ** 2 + (e.y - b.y) ** 2 < (e.r + b.r) ** 2;
       if (!hit || (b.hit && b.hit.has(e))) continue;
       if (b.hit) b.hit.add(e);
@@ -820,14 +829,15 @@ function stepCombat(dt) {
       if (P.weapon === 'rime' && mile(5) && e.frozen > 0 && b.kind === 'bolt' && b.src !== 'aux') for (const s of [-1, 1]) { const nb = addPB({ x: b.x, y: b.y, vx: s * 520, vy: -620, dmg: b.dmg * 0.6, el: 'cryo', color: '#bff4ff', r: 4, life: 0.6, src: 'aux', infuse: false }); nb.hit = nb.hit || new Set(); nb.hit.add(e); }
       if (b.freeze && !e.dead && !e.boss && !e.cap) e.frozen = Math.max(e.frozen, 1);
       if (b.kind === 'wave' && S.flags.wavechill) applyStatusRaw(e, 'cryo', b.dmg);
-      if (b.kind !== 'flame') { spark(b.x, b.y, b.color, 2); if (Math.random() < 0.35) C.fx.push({ k: 'p', x: b.x, y: b.y - 6, vx: 0, vy: 0, t: 0.12, t0: 0.12, color: '#ffffff', r: 7 }); if (!e.boss && !e.elite) e.ky = 2; }
+      strike(b, e);
       if (b.splash) { aoe(b.x, b.y, b.splash * S.area, b.dmg * 0.6, b.el === 'kinetic' ? null : b.el, e); ring(b.x, b.y, b.splash * S.area, b.color);
         if (b.hop) { const nb = addPB({ x: b.x, y: b.y, vx: rand(-60, 60), vy: -360, dmg: b.dmg * 0.75, el: b.el, color: b.color, r: 7, splash: b.splash * 0.85, kind: 'glob', mini: true, life: 0.34, src: 'aux', pop: true }); nb.hit = new Set([e]); }
         if (b.kind === 'glob' && S.flags.sludge) C.zones.push({ kind: 'blight', x: b.x, y: b.y, t: 2.5, r: 40 * S.area, dmg: b.dmg * 0.3, tick: 0 });
         if (b.kind === 'glob' && S.flags.cluster && !b.mini) for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (i - 1) * 0.6; addPB({ x: b.x, y: b.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, dmg: b.dmg * 0.4, el: b.el, color: b.color, r: 6, splash: 30, kind: 'glob', mini: true, life: 0.4, src: 'aux' }); } }
       if (b.kind === 'split' && b.gen > 0) for (let i = 0; i < 3; i++) { const a = Math.atan2(b.vy, b.vx) + (i - 1) * 0.6; const nb = addPB({ x: b.x, y: b.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, dmg: b.dmg * 0.5, el: b.el, color: b.color, r: 4, kind: 'split', gen: b.gen - 1, life: b.bounce ? 0.8 : 0.5, src: 'aux', bounce: b.bounce, seek: b.seek, home: b.seek ? 5 : 0 }); nb.hit = new Set([e]); }
-      if (S.flags.fracture && b.src !== 'aux' && Math.random() < 0.2) for (let i = -1; i <= 1; i += 2) { const a = Math.atan2(b.vy, b.vx) + i * 0.5; const nb = addPB({ x: b.x, y: b.y, vx: Math.cos(a) * 600, vy: Math.sin(a) * 600, dmg: b.dmg * 0.5, el: b.el, color: b.color, r: 3, life: 0.5, src: 'aux' }); nb.hit = new Set([e]); }
-      if (S.flags.ricochet && !b.ric && b.kind !== 'wave' && b.kind !== 'flame') { const t = nearestEnemy(b.x, b.y, 300, b.hit || new Set([e])); if (t) { const a = Math.atan2(t.y - b.y, t.x - b.x), sp = Math.hypot(b.vx, b.vy); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.ric = true; if (!b.hit) b.hit = new Set(); b.hit.add(e); continue; } }
+      if (b.fx && formHit(b, e)) break;
+      if (S.flags.fracture && b.src !== 'aux' && Math.random() < 0.1 + 0.1 * S.flags.fracture) for (let k = 0; k <= S.flags.fracture; k++) { const a = Math.atan2(b.vy, b.vx) + (k - S.flags.fracture / 2) * 0.8; const nb = addPB({ x: b.x, y: b.y, vx: Math.cos(a) * 600, vy: Math.sin(a) * 600, dmg: b.dmg * 0.5, el: b.el, color: b.color, r: 3, life: 0.5, src: 'aux' }); nb.hit = new Set([e]); }
+      if ((b.ric || 0) < (S.flags.ricochet || 0) && b.kind !== 'wave' && b.kind !== 'flame') { const t = nearestEnemy(b.x, b.y, 300, b.hit || new Set([e])); if (t) { const a = Math.atan2(t.y - b.y, t.x - b.x), sp = Math.hypot(b.vx, b.vy); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.ric = (b.ric || 0) + 1; b.dmg *= 1.1; b.boom = 0; if (!b.hit) b.hit = new Set(); b.hit.add(e); continue; } }
       if (b.pierce > 0) { b.pierce--; if (b.kind === 'rail' && S.flags.shockwake) { const ex = e.x, ey = e.y, dd = b.dmg * 0.5; later(0.4, () => { aoe(ex, ey, 30, dd); ring(ex, ey, 30, '#e9f6ff'); }); } continue; }
       b.dead = true; break;
     }
@@ -853,7 +863,7 @@ function stepCombat(dt) {
     bulletStep(b, edt); b.x += b.vx * edt; b.y += b.vy * edt; b.life -= edt;
     if (b.life <= 0 || b.y > H + 20 || b.y < -40 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
     const d2 = (b.x - P.x) ** 2 + (b.y - P.y) ** 2;
-    if (d2 < (b.r + 7) ** 2) { b.dead = true; hurtPlayer(b.dmg); continue; }
+    if (d2 < (b.r + 7) ** 2 && !(P.defT > 0)) { b.dead = true; hurtPlayer(b.dmg); continue; }
     if (!b.grazed && P.inv <= 0 && d2 < grazeR() ** 2) grazeShot(b);
   }
   // zones
@@ -924,15 +934,15 @@ function stepCombat(dt) {
   // waves
   const b = C.battle;
   const live = C.enemies.filter((e) => !e.ghost && e.type !== 'missile').length;
-  if (!C.done) {
+  if (!C.done && !C.turn) {
     // The next beat comes in on the heels of the last one, or on the clock if you are slow. Big ships wait for a clear sky.
-    const nx = b.waves[C.waveIdx], big = nx && (nx.elite || nx.boss || nx.mini || nx.hunter), few = nx && nx.beat === 'climax' ? 3 : 3 + b.act, minT = nx && nx.beat === 'breathe' ? 2 : 3.6;
-    if (nx && !C.bossRef && C.waveT > minT && live <= (big ? 0 : few)) nextWave();
-    else if (nx && !big && !C.bossRef && C.waveT > (nx.beat === 'climax' ? 13 : 10.5) && live < 30) nextWave();
+    const nx = b.waves[C.waveIdx], big = nx && (nx.turn || nx.elite || nx.boss || nx.mini || nx.hunter), few = nx && nx.turn ? 1 : nx && nx.beat === 'climax' ? 3 : 3 + b.act, minT = nx && nx.beat === 'breathe' ? 2 : 3.6;
+    if (nx && !C.bossRef && C.waveT > minT && live <= (big && !nx.turn ? 0 : few)) nextWave();
+    else if (nx && (!big || nx.turn) && !C.bossRef && C.waveT > (nx.beat === 'climax' ? 13 : 10.5) && live < 30) nextWave();
     else if (live && live <= 2 && C.waveIdx >= b.waves.length && C.waveT > 14 && !C.bossRef) for (const e of C.enemies) { if (e.mode === 'form' && e.type !== 'heavy' && e.type !== 'carrier') e.diveCd = Math.min(e.diveCd, 0.4); }
     else if (live === 0 && C.waveIdx >= b.waves.length && stageHold()) { /* stage keeps the fight going */ }
-    else if (live === 0 && C.waveIdx >= b.waves.length && C.waveT > 3.6) { C.done = true; finishPower(); fxEv('cleared', {}); C.doneT = 1.6; for (const e of C.enemies) e.dead = true; C.eb.length = 0; C.zones = C.zones.filter((z) => !['elaser', 'ray', 'lob', 'lane', 'emine'].includes(z.kind)); }
-  } else {
+    else if (live === 0 && C.waveIdx >= b.waves.length && C.waveT > (b.waves.length && b.waves[b.waves.length - 1].turn ? 0.8 : 3.6)) { C.done = true; finishPower(); fxEv('cleared', {}); C.doneT = 1.6; for (const e of C.enemies) e.dead = true; C.eb.length = 0; C.zones = C.zones.filter((z) => !['elaser', 'ray', 'lob', 'lane', 'emine'].includes(z.kind)); }
+  } else if (C.done) {
     C.doneT -= dt;
     if (C.doneT <= 0 && C.pickups.length === 0) Game.onBattleWon();
   }
@@ -950,7 +960,7 @@ function coreCharge() {
 }
 function gainCore() {
   Audio2.play('power', 0.6); const Wd = WEAPONS[P.weapon];
-  if (P.wlevel < 8) { P.wlevel++; const m = Wd.miles && Wd.miles[P.wlevel]; UI.toast(m ? `${Wd.name} ${P.wlevel}: ${m[0]}. ${m[1]}` : Wd.name + ', level ' + P.wlevel, ELEMENTS[Wd.elem].color); fxEv('weaponUp', { level: P.wlevel, milestone: m ? m[0] : null }); }
+  if (P.wlevel < 8) { P.wlevel++; Player.recompute(P); const m = Wd.miles && Wd.miles[P.wlevel]; UI.toast(m ? `${Wd.name} ${P.wlevel}: ${m[0]}. ${m[1]}` : Wd.name + ', level ' + P.wlevel, ELEMENTS[Wd.elem].color); fxEv('weaponUp', { level: P.wlevel, milestone: m ? m[0] : null }); }
   else if (P.S.flags.overcharge) { P.overchargeBonus += 0.04; Player.recompute(P); UI.toast('Overcharge +4% damage', '#ffd36a'); }
   else { P.salt += 15; UI.toast('+15 Veyl-salt (weapon at max)', '#ffd36a'); }
 }

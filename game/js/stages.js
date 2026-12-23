@@ -130,14 +130,14 @@ function stageIntro(n, go) {
 // Called from combat.js
 function stageWaves(cfg, waves) {
   const f = cfg.faction, act = cfg.act;
-  if (cfg.kind === 'boss') return [{ beat: 'open', type: pick(['phalanx', 'chevron', 'ribbon2']), q: act > 1 ? 1 : 0, f }, { boss: act }];
+  if (cfg.kind === 'boss') return [{ beat: 'open', type: pick(['phalanx', 'chevron', 'ribbon2']), q: act > 1 ? 1 : 0, f }, { beat: 'build', type: pick(['pincer', 'crossfire', 'wheel']), q: 1, f }, { boss: act }];
   switch (cfg.stage) {
-    case 'bounty': return [{ beat: 'open', type: pick(['chevron', 'crossfire', 'wheel']), q: 0, f }, { mini: act, f }];
+    case 'bounty': return [{ beat: 'open', type: pick(['chevron', 'crossfire', 'wheel']), q: 0, f }, { turn: pickTurn(cfg), f }, { mini: act, f }];
     case 'hunter': return [{ hunter: 1, f }];
-    case 'warden': return [{ beat: 'open', type: 'pincer', q: act > 1 ? 1 : 0, f }, { elite: true, f }];
+    case 'warden': return [{ beat: 'open', type: 'pincer', q: act > 1 ? 1 : 0, f }, { beat: 'build', type: pick(['chevron', 'wheel']), q: 1, f }, { elite: true, f }];
     case 'siege': return [{ type: 'flank', f }];
     case 'arena': return cfg.round === 0 ? [{ beat: 'open', type: 'phalanx', q: 1, f }, { beat: 'climax', type: 'wheel', q: 1, with: 'flankers', f }] : cfg.round === 1 ? [{ elite: true, f }] : [{ beat: 'open', type: 'hammer', q: 1, f }, { elite: true, f }];
-    case 'convoy': return [{ convoy: 3, f }, { convoy: 4, f, beat: 'climax' }];
+    case 'convoy': return [{ convoy: 3, f }, { turn: pickTurn(cfg, ['drop', 'gates']), f }, { convoy: 3, f }, { beat: 'build', type: 'pincer', q: 1, f }, { convoy: 4, f, beat: 'climax' }];
     case 'gauntlet': return [{ type: 'swarm', f }];
     case 'rift': waves.push({ type: 'swarm', f }); return waves;
   }
@@ -147,8 +147,8 @@ function stageStart(cfg) {
   C.stageT = 0; C.hazT = 2.5; cfg.escaped = 0; cfg.caught = 0;
   if (cfg.kind === 'boss') cfg.stage = ['bossDesert', 'bossSun', 'bossLattice'][cfg.act - 1];
   if (cfg.stage === 'asteroid') { for (let i = 0; i < 5; i++) spawnRock(rand(40, W - 40), rand(-400, 200)); cfg.keyRock = false; }
-  if (cfg.stage === 'gauntlet') { cfg.timer = 35; }
-  if (cfg.stage === 'siege') { cfg.timer = 42; cfg.fort = { hp: 100, max: 100 }; }
+  if (cfg.stage === 'gauntlet') { cfg.timer = 48; }
+  if (cfg.stage === 'siege') { cfg.timer = 56; cfg.fort = { hp: 100, max: 100 }; }
   if (cfg.stage === 'bounty') cfg.timer = null;
 }
 function spawnRock(x, y, big) {
@@ -192,7 +192,7 @@ function stageUpdate(dt) {
     if (C.stageT >= b.timer) { C.waveIdx = b.waves.length; for (const e of C.enemies) if (!e.boss) { e.hp = 0; killEnemy(e); } }
   }
   if (st === 'bounty' && boss && boss.cap && !boss.dead && !C.done) {
-    boss.fleeT = (boss.fleeT ?? 70) - dt;
+    boss.fleeT = (boss.fleeT ?? 95) - dt;
     if (boss.fleeT <= 0 && boss.mode !== 'flee') { boss.mode = 'flee'; UI.toast(boss.name + ' is escaping!', '#ff9b3a'); }
   }
   if (boss && boss.cap && boss.mode === 'flee' && boss.mate && !boss.mate.dead) boss.mate.mode = 'flee';
@@ -252,6 +252,8 @@ function moveHauler(e, dt) { e.y += 62 * dt; e.x += Math.sin(C.t * 0.8 + e.anim)
 
 // ---------- Rewards ----------
 // Returns true when it handled the reward screen.
+// What a captain leaves behind goes at the front of the table, once.
+function withTrophy(cap, ups) { const t = UPG['t_' + cap]; if (t && !P.ups[t.id]) { ups = [t, ...ups].slice(0, Math.max(3, ups.length)); } return ups; }
 function stageReward(b, earned, next) {
   const st = b.stage;
   const run = Game.run;
@@ -262,7 +264,7 @@ function stageReward(b, earned, next) {
   if (st === 'bounty') {
     if (b.fled) return UI.draft('The Quarry Escaped', `They slipped into the fold. You salvage what they left: ◆ ${earned}.`, Player.draft(P, 3, 'rare'), next, { skipSalt: 20 }), true;
     const pay = 50 + 30 * run.act; P.salt += pay; run.keys = (run.keys || 0) + 1;
-    return UI.draft('Bounty Claimed', `◆ ${pay} bounty paid, and their Vault Key is yours. Choose from their hold.`, Player.draft(P, 3, 'epic', 'legendary').length ? Player.draft(P, 3, 'epic', 'legendary') : Player.draft(P, 3, 'epic'), next, { skipSalt: 40 }), true;
+    return UI.draft('Bounty Claimed', `◆ ${pay} bounty paid, and their Vault Key is yours. Choose from their hold.`, withTrophy(b.cap, Player.draft(P, 3, 'epic', 'legendary').length ? Player.draft(P, 3, 'epic', 'legendary') : Player.draft(P, 3, 'epic')), next, { skipSalt: 40 }), true;
   }
   if (st === 'gauntlet') return vaultPrize(next), true;
   if (st === 'minefield') return UI.draft('Through the Minefield', `◆ ${earned} salvaged. The mines are quiet behind you.`, Player.draft(P, 3, 'rare'), next, { skipSalt: 18 }), true;

@@ -51,7 +51,7 @@ const CAPTAINS = {
     hint: 'She counts her shots. When she stops to reload, so does her luck.',
     turrets: [], phases: [['aimed3', 'charge', 'homing', 'reload', 'lasers'], ['starburst', 'charge', 'aimedStream', 'mines', 'web', 'reload', 'homing']] },
 };
-const CAP_HP = [6800, 42000, 215000];
+const CAP_HP = [9200, 62000, 330000];
 const CAP_ROLE = { elite: 1, arena: 0.9, bounty: 1.15, warden: 1.3, hunter: 1 };
 const capHp = (role) => { const b = C.battle; return CAP_HP[b.act - 1] * (CAP_ROLE[role] || 1) * (1 + 0.09 * b.row) * (0.5 + 0.5 * diff().hp) * threat() * bigScale() * (cond('ironlaw') ? 1.12 : 1); };
 const capPool = (act) => Object.keys(CAPTAINS).filter((k) => CAPTAINS[k].acts.includes(act));
@@ -88,7 +88,7 @@ function raiseWalls(e, k = 0.075) { e.walls = true; for (const ox of [-92, 0, 92
 // place(e, host, dt) overrides where a part sits; mute parts cannot be hurt; decoys burst into shots.
 function addPart(host, o) {
   const e = spawnEnemy('gunner', host.f, { mode: 'part', delay: host.delay, x: host.x + (o.ox || 0), y: host.y + (o.oy || 0) });
-  Object.assign(e, { part: true, champ: null, host, ox: o.ox || 0, oy: o.oy || 0, spr: o.spr, vis: o.vis, r: o.vis * 0.44, size: o.vis, hp: o.hp, maxHp: o.hp, wall: o.wall, gun: o.gun, armor: 0, xp: 5, salt: 1, fireT: rand(1.5, 3), rot: 0, place: o.place, mute: o.mute, decoy: o.decoy, mirror: o.mirror, anchor: o.anchor });
+  Object.assign(e, { part: true, champ: null, host, ox: o.ox || 0, oy: o.oy || 0, spr: o.spr, vis: o.vis, r: o.vis * 0.44, size: o.vis, hp: o.hp, maxHp: o.hp, wall: o.wall, gun: o.gun, armor: 0, xp: 5, salt: 1, fireT: rand(1.5, 3), rot: 0, place: o.place, mute: o.mute, decoy: o.decoy, mirror: o.mirror, anchor: o.anchor, rib: o.rib, thief: o.thief });
   C.enemies.splice(C.enemies.indexOf(e), 1); C.enemies.unshift(e);
   return e;
 }
@@ -114,9 +114,10 @@ function partLost(e) {
   if (e.decoy) { for (let i = 0; i < 10; i++) eShoot(h, i * TAU / 10, 190, 1, 0, 5, e); boom(e.x, e.y, 60); addText(e.x, e.y - 20, 'A FAKE', '#c8b496', 1, true); fxEv('partlost', { x: e.x, y: e.y, r: e.r, decoy: true }); return; }
   h.hp -= h.maxHp * (e.boiler ? 0.12 : 0.03); h.stun = Math.max(h.stun, 0.5); C.shake = Math.max(C.shake, 9); hitstop(0.06); boom(e.x, e.y, 110); gainSurge(10);
   if (P.S.flags.dismantle) P.heal(4 * P.S.healMult);
-  addText(e.x, e.y - 20, e.boiler ? 'BOILER BURST' : e.seg ? 'CAR DERAILED' : e.wall ? 'WALL BROKEN' : e.mirror ? 'MIRROR SHATTERED' : e.anchor ? 'SPINDLE CUT' : 'GUN DESTROYED', '#ffd36a', 1, true);
+  addText(e.x, e.y - 20, e.boiler ? 'BOILER BURST' : e.seg ? 'CAR DERAILED' : e.wall ? 'WALL BROKEN' : e.mirror ? 'MIRROR SHATTERED' : e.rib ? 'BLADE BROKEN' : e.thief ? 'NODE BROKEN' : e.anchor ? 'SPINDLE CUT' : 'GUN DESTROYED', '#ffd36a', 1, true);
   fxEv('partlost', { x: e.x, y: e.y, r: e.r, host: h, spr: e.spr, wall: !!e.wall });
-  addStagger(h, e.boiler ? 0.7 : e.wall ? 0.12 : 0.22);
+  if (e.rib && !partsOf(h, 'rib').length) { openUp(h, 3, 'EXPOSED'); addStagger(h, 0.3); }
+  addStagger(h, e.boiler ? 0.7 : e.rib ? 0.06 : e.wall ? 0.12 : 0.22);
   if (e.wall && !partsOf(h, 'wall').length) { addText(h.x, h.y - 30, 'THE WALL IS DOWN', '#ffd36a', 1.2, true); h.wallT = h.boss ? 0 : 16; breakShip(h); }
   if (h.hp <= 0) killEnemy(h);
 }
@@ -142,8 +143,8 @@ function openUp(e, t, label = 'OPEN') { if (e.dead || e.broken > 0) return; e.op
 
 // Adaptive plating: damage beyond a pace that would end the fight too soon is mostly absorbed, so no build skips a boss.
 // Broken ships have no plating, which is why skill, not just numbers, ends fights early.
-const PACE = { boss: 88, warden: 44, hunter: 34, bounty: 42, arena: 34, elite: 38 };
-const weary = () => 1 + Math.max(0, C.t - 130) / 40; // a very long fight wears the big ship down, so a weak build is never stuck
+const PACE = { boss: 122, warden: 66, hunter: 46, bounty: 58, arena: 46, elite: 56 };
+const weary = () => 1 + Math.max(0, C.t - 190) / 45; // a very long fight wears the big ship down, so a weak build is never stuck
 function plating(e, dmg) {
   const cap = weary() * e.maxHp / ((e.boss ? PACE.boss : PACE[e.role] || 38) * (C.battle.act === 3 ? 1.25 : 1)) * (e.broken > 0 ? 2.6 : e.open > 0 ? 1.5 : 1), dt = C.t - (e.plT ?? C.t); e.plT = C.t;
   e.plB = Math.max(0, (e.plB || 0) - dt * cap); const room = Math.max(0, cap * 1.6 - e.plB), full = Math.min(dmg, room), out = full + (dmg - full) * 0.03;
@@ -577,11 +578,14 @@ const HOUSE_FORMS = {
 const ALIAS = { grid: 'phalanx', stream: 'ribbon2', heavy: 'crossfire', lancers: 'snipers', rams: 'hammer', brood: 'broodnest', flank: 'flankers', escort: 'wheel' };
 FORMS.ribbon2 = (f, act, q) => { FORMS.ribbon(f, act, q); later(1.6, () => FORMS.ribbon(f, act, q)); };
 // The score of a regular fight: open, build, breathe, (build again), climax.
+// A battle is a story in beats: contact, pressure, a turn of events, and the worst of it. Later and denser places add beats.
 function composeBattle(act, row, f, extra) {
-  const used = [], choose = (k) => { const L = HOUSE_FORMS[k], pool = [...(L[f] || []), ...(L.any || [])].filter((t) => !used.includes(t)), t = pick(pool.length ? pool : L[f] || L.any); used.push(t); return t; }, soft = act === 1 && row < 2 ? 0 : 1;
-  const w = [{ beat: 'open', type: choose('open'), q: act > 1 ? 1 : 0 }, { beat: 'build', type: choose('build'), q: act === 1 && row < 5 ? 0 : 1 }];
-  if (soft) w.push({ beat: 'breathe', type: 'ribbon', q: 1 }, { beat: 'build', type: choose('open'), q: 1 });
-  for (let i = 0; i < (row >= 5 && act > 1 ? 1 : 0) + extra; i++) { if (i) w.push({ beat: 'breathe', type: 'ribbon', q: 0 }); w.push({ beat: 'build', type: choose('build'), q: 1 }); }
+  const used = [], choose = (k) => { const L = HOUSE_FORMS[k], pool = [...(L[f] || []), ...(L.any || [])].filter((t) => !used.includes(t)), t = pick(pool.length ? pool : L[f] || L.any); used.push(t); return t; }, soft = act === 1 && row < 2 ? 0 : 1, turn = () => ({ turn: pickTurn({ act, row }) });
+  const q = act === 1 && row < 5 ? 0 : 1, breathe = (k) => ({ beat: 'breathe', type: 'ribbon', q: k });
+  const w = [{ beat: 'open', type: choose('open'), q: act > 1 ? 1 : 0 }, { beat: 'build', type: choose('build'), q }, breathe(soft), { beat: 'build', type: choose('open'), q }, turn(), { beat: 'build', type: choose('build'), q: soft }];
+  if (soft) w.push(breathe(1), { beat: 'build', type: choose('open'), q: 1, with: act > 1 ? pick(HOUSE_FORMS.support) : null });
+  for (let i = 0; i < (act > 1 ? 1 : 0) + extra; i++) { if (i) w.push(breathe(0)); w.push({ beat: 'build', type: choose('build'), q: 1 }); }
+  if (act > 1 && row >= 4) w.push(turn());
   w.push({ beat: 'climax', type: choose('climax'), q: soft, with: pick(HOUSE_FORMS.support) });
   for (const x of w) x.f = f; return w;
 }

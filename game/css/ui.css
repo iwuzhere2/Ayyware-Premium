@@ -149,6 +149,7 @@ img.none{object-fit:contain!important;padding:10%}
 .up{--pc:#fbf3df;--ac:#e2d0a6;--b1:#cdb685;--b2:#d8c496;display:flex;align-items:center;width:100%;flex:1 1 auto;max-height:15rem;min-height:7.600rem;transition:transform .1s}
 .up .clip{background:var(--pc)}
 .up .scn{position:absolute;left:0;top:0;bottom:0;width:39%;background:var(--ac);clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}
+.up .scn canvas.shots{position:absolute;left:0;top:0;width:88%;height:100%;object-fit:contain;z-index:2}
 .up .scn svg{position:absolute;inset:0;width:100%;height:100%}
 .up .slash{position:absolute;left:0;top:0;width:39%;height:100%}.up .slash path{fill:var(--ink)}
 .up .em{position:absolute;z-index:4;left:-.6%;top:50%;width:min(37%,calc(9rem));transform:translateY(-50%) rotate(var(--tilt,-3deg));pointer-events:none}
@@ -282,6 +283,12 @@ input[type=range]::-moz-range-track{height:7px;background:var(--ink)}input[type=
 #surgebtn .f{fill:#fff6e2}
 #surgebtn.ready .spk{display:block}#surgebtn.ready{animation:throb .55s ease-in-out infinite alternate}#surgebtn.ready .f{fill:var(--yel)}
 #surgebtn:active{transform:scale(.93)}
+#deflectbtn{position:absolute;right:calc(max(8px,env(safe-area-inset-right)) + 12px);bottom:calc(var(--sb) + 92px);width:62px;height:62px;pointer-events:auto;display:none;touch-action:none;--cd:0;z-index:5}
+#deflectbtn.lefty{right:auto;left:calc(max(8px,env(safe-area-inset-left)) + 10px);bottom:calc(var(--sb) + 146px)}
+.playing #deflectbtn.can{display:block}
+#deflectbtn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#deflectbtn .k{fill:var(--ink)}#deflectbtn .b{fill:var(--yel)}#deflectbtn .p{fill:#fff6e2;stroke:var(--ink);stroke-width:5;stroke-linejoin:round;paint-order:stroke}
+#deflectbtn .cd{fill:none;stroke:#6b5358;stroke-width:35;stroke-dasharray:110;stroke-dashoffset:calc(110px*(1 - var(--cd)));transform:rotate(-90deg);transform-origin:50px 50px}
+#deflectbtn:active{transform:scale(.92)}
 @keyframes throb{to{transform:scale(1.07) rotate(3deg)}}
 @media (max-height:700px){.head h2{font-size:2.100rem}.up .ds,.up .hint,.up .tags{font-size:15px;line-height:1.17}.up h3{font-size:1.22rem}.up{min-height:6.500rem}.up .scn,.up .slash{width:33%}.up .em,.up.legendary .em{width:32%}.up .tx{margin-left:35%;margin-right:.55rem;gap:.12rem;padding:.45rem 0 .4rem}.up .tags{display:none}.up .rar{font-size:15px}.head{padding-top:0}#dr-sub{font-size:15px;line-height:1.15;margin-top:.15rem;padding:.25rem .65rem .32rem}#draft .cards{padding-top:.95rem;gap:.85rem}.nav{top:28.500%}.nav.next{top:30%}#dl-flow{top:calc(43% + var(--st) + 1.300rem);gap:.7rem}.fig{height:42%}.bal,.narr{font-size:1rem;line-height:1.27}.bal{padding:.75rem 1.100rem .8rem}
   #hl-cover{height:calc(100% - var(--st) - var(--sb) - 14.400rem)}#hl-body{height:calc(100% - 14.400rem + 4px)}#hl-body .txt p{font-size:15px;line-height:1.17;padding:.35rem .65rem .4rem}#hl-body .name{font-size:3rem}#hl-body .ship{top:38%;width:72%}#hullcards{padding-top:.5rem;height:4.200rem}.hullcard{height:3.500rem}.diffs{padding-top:.6rem}.last{min-height:30rem}#title .menu{gap:.6rem}}

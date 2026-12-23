@@ -8,7 +8,7 @@ function newStats(hull) {
     xpGain: 1, saltGain: 1, dodge: 0, auxDmg: 1, auxRate: 1, area: 1, reactDmg: 1, dmgTaken: 1, healMult: 1,
     infuse: per(), pot: one(), dur: one(), vsStatus: per(), reactAmp: {},
     frozenAmp: 0, arcJumps: 1, shockAmp: 0.1, toxinCap: 10, riftAmp: 0.15, implodeSize: 1, echoStore: 0.3, echoDelay: 2,
-    bulletSlow: 0, ccDur: 1, surgeGain: 1, surgeDur: 1, grazeR: 1, chainTime: 1, closeDmg: 0, farDmg: 0, bigDmg: 0, breakMul: 1,
+    bulletSlow: 0, ccDur: 1, surgeGain: 1, surgeDur: 1, grazeR: 1, chainTime: 1, closeDmg: 0, farDmg: 0, bigDmg: 0, breakMul: 1, defR: 1, defRate: 1, defT: 0.3, m: {},
     w: { extra: 0, spread: 0, range: 0, home: 0, grow: 0, twin: 0, size: 0, dmg: 0, gen: 0 },
     flags: {},
   };
@@ -56,6 +56,11 @@ const Player = {
     }
     P.convActive = [];
     for (const cv of CONVERGENCES) if (Player.meets(P, cv.need)) { cv.fx(S); P.convActive.push(cv.id); }
+    // Evolution: the right weapon, far enough along, with the right form
+    const EV = EVOLUTIONS[P.weapon], was = P.evo; P.evo = EV && P.wlevel >= EVO_LEVEL && (S.m[EV.form] || 0) >= 2 ? P.weapon : null;
+    if (P.evo) { for (const k in EV.m) S.m[k] = (S.m[k] || 0) + EV.m[k]; if (EV.fx) EV.fx(S); S.dmg += 0.15; }
+    if (P.evo && was !== P.evo && P.S && window.fxEv) evolved(P, EV);
+    if (P.stolen) S.m[P.stolen] = 0; // the Lattice can borrow a form (see 'theft' in js/sets.js)
     if (S.flags.siegelord) S.dmg += S.armor * 0.03;
     S.rate = Math.max(0.3, S.rate);
     P.S = S;
@@ -123,6 +128,7 @@ const Player = {
   },
   eligible(P, u) {
     if ((P.ups[u.id] || 0) >= u.max) return false;
+    if (u.trophy) return false;
     if (u.req && !u.req(P)) return false;
     return true;
   },
@@ -132,8 +138,9 @@ const Player = {
     const topTags = Object.entries(P.tags || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map((x) => x[0]);
     const out = [];
     const taken = new Set();
+    const forms = !exact && n > 1 && Math.random() < 0.85 ? pool.filter((u) => u.form && W8[u.rarity] > 0) : []; // most drafts put at least one new way to shoot on the table
     for (let k = 0; k < n; k++) {
-      const cands = pool.filter((u) => !taken.has(u.id));
+      const cands = k === 0 && forms.length ? forms : pool.filter((u) => !taken.has(u.id));
       if (!cands.length) break;
       let total = 0;
       const ws = cands.map((u) => {
@@ -141,6 +148,7 @@ const Player = {
         if (u.tags.some((t) => topTags.includes(t))) w *= 1.7; // synergy-seeking
         if (CONVERGENCES.some((c) => (c.need.ups || []).some((r) => r.split(':')[0] === u.id) && Player.convProgress(P, c)[0] > 0)) w *= 1.8;
         if (u.aux) w *= 0.6;
+        const EV = EVOLUTIONS[P.weapon]; if (u.form && EV && EV.form === u.form && !P.evo) w *= 2.2;
         total += w; return w;
       });
       if (total <= 0) break;
@@ -148,11 +156,12 @@ const Player = {
       while (r > ws[i] && i < ws.length - 1) { r -= ws[i]; i++; }
       out.push(cands[i]); taken.add(cands[i].id);
     }
-    return out;
+    return shuffle(out);
   },
   // Which convergences a given upgrade would advance or complete for P
   convHints(P, u) {
-    const res = [];
+    const res = [], EV = EVOLUTIONS[P.weapon];
+    if (u.form && EV && EV.form === u.form && !P.evo) { const h = (P.S.m[u.form] || 0) + 1; res.push({ name: EV.name, done: h >= 2 && P.wlevel >= EVO_LEVEL, h: Math.min(2, h - 1), t: 2, evo: P.wlevel < EVO_LEVEL }); }
     for (const c of CONVERGENCES) {
       if (P.convActive.includes(c.id)) continue;
       const rel = (c.need.ups || []).find((r) => r.split(':')[0] === u.id);
