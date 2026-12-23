@@ -25,7 +25,7 @@ const ACTS = { 0: ['title'], 1: ['dunes', 'dunes', 'graveyard'], 2: ['basalt', '
 let biome = null, sky = null, bRef = null; function setBiome(b, fresh = false) { if (b === biome && !fresh) return; biome = b; fleet.noShade = b === 'rift'; world.set(b, Math.random() * 1000 | 0); sky = skyFor(b) || {}; if (sky.shadowGround) ink.u.shG.value.set(...sky.shadowGround); if (sky.shadowObject) ink.u.shO.value.set(...sky.shadowObject); }
 const lsr = (h) => { const c = new T.Color(h).convertLinearToSRGB(); return [c.r, c.g, c.b]; };
 // ---- entities
-const HULLSZ = { kestrel: 84, strider: 82, bulwark: 98, wraith: 94 }, T4 = (h, a) => [...lsr(h), a], TURNED = T4('#7dff9a', .55), ICE = T4('#c8f2ff', .6), STASIS = T4('#a9a6ff', .55), RAGE = T4('#ff4a24', .28), GHOST = T4('#d9b8ff', .45), WARD = T4('#7fd4f5', .34), WARDHIT = T4('#e8fbff', .62), SHUT = T4('#ffe9a8', .5), HOLO = T4('#6fd0f5', .62);
+const HULLSZ = { kestrel: 84, strider: 82, bulwark: 98, wraith: 94 }, T4 = (h, a) => [...lsr(h), a], TURNED = T4('#7dff9a', .55), ICE = T4('#c8f2ff', .6), STASIS = T4('#a9a6ff', .55), RAGE = T4('#ff4a24', .28), GHOST = T4('#d9b8ff', .45), WARD = T4('#5cc4f0', .2), WARDHIT = T4('#9fe4fa', .36), SHUT = T4('#ffe9a8', .5), HOLO = T4('#6fd0f5', .62);
 const FLAME = { corvane: '#ff8a2a', ashguard: '#ffc23a', lattice: '#a8f07a', riftborn: '#cf8cff', throne: '#7ab4ff' };
 export function modelOf(e) { if (e.type === 'missile') return 'missile'; if (e.spr) return e.spr; if (e.boss) return 'boss_' + e.boss; if (ETYPE[e.type]?.spec) return 'sp_' + e.type; const f = e.ghost ? 'riftborn' : e.f; return 'e_' + f + '_' + (e.elite ? 'heavy' : e.type === 'phantom' ? 'diver' : ['fighter', 'diver', 'gunner', 'heavy', 'carrier'].includes(e.type) ? e.type : 'fighter'); }
 const wx = (gx) => (gx - 270) / 10, wz = (gy) => (gy - 480) / 10;
@@ -38,7 +38,7 @@ function enemy(e, t, dt) {
   let h = e.seg ? -1.1 * e.seg : e._h; if (e.part && e.host && !e.seg) { const hm = fleet.models[modelOf(e.host)], hs = (e.host.vis || 300) / 10; if (hm && hm.top) h = hm.top(-(x - e.host.x) / 10 / hs, -(y - e.host.y) / 10 / hs) * hs * 0.92; }
   const tint = e.turned > 0 ? TURNED : e.shut ? SHUT : e.stasis > 0 ? STASIS : e.frozen > 0 ? ICE : e.ghost ? GHOST : e.shieldHp > 0 && big ? (e.shieldFlash > 0 ? WARDHIT : WARD) : e.enraged ? RAGE : null;
   compose(wx(x), h, wz(y), big ? -0.05 : 0, Math.PI - rot, e._b * (e.boss ? 0.3 : 1), e.cap === 'reaver' && e.role ? [-size, size, size] : size, M);
-  const m = fleet.put(name, M, t + (e.id || 0) * 0.37, e.flash > 0.01 ? 0.75 : 0, tint, e.boss ? 1.6 : e.cap || e.seg ? 2.4 : 7, e.shut ? -1.1 : 0, e.boss || e.seg ? 0.07 : e.cap ? 0.13 : 0.22);
+  const m = fleet.put(name, M, t + (e.id || 0) * 0.37, e.flash > 0.01 ? (big ? 0.22 : 0.7) : 0, tint, e.boss ? 1.6 : e.cap || e.seg ? 2.4 : 7, e.shut ? -1.1 : 0, e.boss || e.seg ? 0.07 : e.cap ? 0.13 : 0.22);
   if (m && m.nodes) flames(m, M, FLAME[e.f] || '#ff8a2a', t + e._h, e.boss || e.cap ? 0.5 : 0.7); else over.put(K.DOT, x, y, size * 4, size * 4, 0, '#8a5a4a');
   if (e.champ) { const c = CHAMPS[e.champ].color; over.put(K.RING, x, y, size * 6.2, size * 6.2, t, c, 1, 0, 0.07); }
   if (e.shieldHp > 0 && !big) { const r = big && e.vis ? e.vis * 0.53 : e.r * 1.45; over.put(K.BUBBLE, x, y, r, big ? r * 0.8 : r, 0, e.shieldFlash > 0 ? '#ffffff' : '#8fdcf5', 0.45 + 0.5 * e.shieldHp / e.shieldMax); }
@@ -103,10 +103,10 @@ window.drawScene = (dt, act = 0, o = {}) => {
   if (o.ships) { const h = store.get('vf_lasthull', 'kestrel'); ship('p_' + (HULLS[h] ? h : 'kestrel'), 270 + Math.sin(clock * 0.7) * 50, H * 0.62 + Math.sin(clock * 1.3) * 10, 130, Math.cos(clock * 0.7) * 0.2, clock, null, 0); } puffs.step(dt, 10); over.end(); fleet.end(); rocks.end(); render();
 };
 // moments the simulation announces
-let hurt = 0, burst = []; export const hurtK = () => hurt;
+let lastTier = 0, hurt = 0, burst = []; export const hurtK = () => hurt;
 window.FX = (type, d = {}) => { const x = d.x ?? P.x, y = d.y ?? P.y;
   if (type === 'surge') { burst.push({ x, y, r: 150, t: 0.4, l: 0.4, c: '#46c2ee' }); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; puffs.puff(x + Math.cos(a) * 40, y + Math.sin(a) * 40, 16, 'dust', Math.cos(a) * 260, Math.sin(a) * 260, 0.6); } }
   else if (type === 'playerHit') hurt = 1; else if (type === 'phase') { burst.push({ x, y, r: 260, t: 0.5, l: 0.5, c: '#ff7a3a' }); puffs.boom(x, y + 40, 150); }
-  else if (type === 'partlost') puffs.boom(x, y, 90); else if (type === 'chain') burst.push({ x, y, r: 90, t: 0.3, l: 0.3, c: '#ffd36a' }); };
+  else if (type === 'partlost') puffs.boom(x, y, 90); else if (type === 'chain' && (d.tier || 0) > lastTier) burst.push({ x, y, r: 90, t: 0.3, l: 0.3, c: '#ffd36a' }); if (type === 'chain') lastTier = d.tier || 0; };
 function bursts(dt) { hurt = Math.max(0, hurt - dt * 2.6); for (let i = burst.length; i--;) { const b = burst[i]; b.t -= dt; if (b.t <= 0) { burst.splice(i, 1); continue; } const k = 1 - b.t / b.l, r = b.r * (0.35 + 0.65 * Math.sqrt(k)); over.put(K.RING, b.x, b.y, r, r, 0, b.c, 1, 0, 0.1 * (1 - k) + 0.02); for (let j = 0; j < 14; j++) { const a = j * 0.449 + b.r, q = r * (1.1 + 0.15 * (j % 3)); over.put(K.SPEED, b.x + Math.sin(a) * q, b.y - Math.cos(a) * q, 3.5 * (1 - k), b.r * 0.22, a, j % 2 ? '#1a1117' : b.c); } } }
 window.Stage3D = { fleet, world, project, setBiome, get q() { return q; }, info: () => R.info.render, frame: () => ({ q, w: rt && rt.width, h: rt && rt.height }) };
